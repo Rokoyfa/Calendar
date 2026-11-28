@@ -4,6 +4,7 @@ import { useHost } from '../../context/HostContext.ts'
 import type { OpenEventRequest } from '../../features/calendar/index.ts'
 import type { CalendarSummary } from '../../features/calendars/index.ts'
 import { isISODate } from '../../utils/date.ts'
+import { isCalendarView, type CalendarView } from '../../domain/calendarView.ts'
 
 const LINK_PARAMS = {
   calendar: 'calendar',
@@ -12,6 +13,7 @@ const LINK_PARAMS = {
   tab: 'tab',
   task: 'task',
   plan: 'plan',
+  view: 'view',
 } as const
 
 export function useCalendarLink(calendars: readonly CalendarSummary[], selectCalendar: (calendarId: string) => void) {
@@ -29,6 +31,12 @@ export function useCalendarLink(calendars: readonly CalendarSummary[], selectCal
         ? { eventId, date, tab: tab === 'chat' && features.chat ? 'chat' : undefined }
         : undefined,
     [eventId, date, tab, features.chat],
+  )
+  const view = searchParams.get(LINK_PARAMS.view)
+  const openDate = useMemo<{ date: string; view?: CalendarView } | undefined>(
+    () =>
+      !eventId && !taskId && isISODate(date) ? { date, view: isCalendarView(view) ? view : undefined } : undefined,
+    [eventId, taskId, date, view],
   )
   const calendarExists = calendars.some((calendar) => calendar.id === calendarId)
 
@@ -49,5 +57,5 @@ export function useCalendarLink(calendars: readonly CalendarSummary[], selectCal
     [setSearchParams],
   )
 
-  return { calendarId, openEvent, taskId, plan, clear }
+  return { calendarId, openEvent, openDate, taskId, plan, clear }
 }

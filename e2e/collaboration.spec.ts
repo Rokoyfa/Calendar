@@ -52,7 +52,7 @@ test('protects against overwriting a change made in the meantime', async ({ brow
   const anna2 = { ...anna }
   await api(anna2, 'PUT', `/events/${event.id}`, eventInput(calendarId, { title: 'Sitzung (Anna)' }))
   await dialog.locator('input[name=title]').fill('Sitzung (Ben)')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(dialog.locator('.eventConflict[role=alert]')).toBeVisible()
   await dialog.getByRole('button', { name: 'Trotzdem speichern' }).click()
   await expect(page.locator('dialog[open]')).toHaveCount(0)

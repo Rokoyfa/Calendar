@@ -41,6 +41,7 @@ The fields of `CalendarOptions` are the options in [Options](02-options.md); `Ca
 | `Task`, `TaskInput`, `TaskPerson`, `TaskQuery`, `TaskRepository` | Tasks, see [Tasks](29-tasks.md) |
 | `FreeBusyRepository`, `FreeBusyQuery`, `FreeBusyPerson`, `BusyInterval` | Busy time of attendees, see [Finding a common time](30-finding-a-common-time.md) |
 | `PushRepository`, `PushSubscriptionInput` | Push subscriptions, see [App and push notifications](31-app-and-push-notifications.md) |
+| `TemplateRepository`, `Template`, `TemplateInput`, `TemplateKind`, `EventTemplateContent`, `TaskTemplateContent` | Templates, see [Templates and daily overview](32-templates-and-daily-overview.md) |
 
 ## Data adapters
 

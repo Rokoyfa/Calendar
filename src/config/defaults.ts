@@ -48,6 +48,8 @@ export const DEFAULT_FEATURES = {
   freeBusy: true,
   push: true,
   tips: true,
+  dailyDigest: true,
+  templates: true,
 }
 
 export type CalendarFeatures = typeof DEFAULT_FEATURES

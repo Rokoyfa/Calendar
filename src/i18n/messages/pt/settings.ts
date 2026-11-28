@@ -12,6 +12,7 @@ export const settings: Messages['settings'] = {
     security: 'Segurança',
     connections: 'Conexões',
     planning: 'Planejamento',
+    templates: 'Modelos',
   },
   dataExport: {
     title: 'Seus dados',
@@ -36,6 +37,19 @@ export const settings: Messages['settings'] = {
   holidaysAuto: (name) => `Automático: ${name} (recomendado)`,
   holidaysOff: 'Sem feriados',
   holidaysWholeCountry: 'Todo o país',
+  digest: {
+    title: 'Resumo do dia',
+    description: 'Toda manhã um breve resumo do seu dia: eventos, tarefas com prazo e sobreposições.',
+    channel: 'Enviar',
+    channels: {
+      off: 'Desligado',
+      push: 'Como notificação push',
+      email: 'Por e-mail',
+      both: 'Notificação push e e-mail',
+    },
+    time: 'Às',
+    hint: 'Só nos dias com eventos ou tarefas com prazo. O horário segue o seu fuso horário.',
+  },
   notifications: {
     title: 'E-mails sobre eventos',
     description:

@@ -821,11 +821,18 @@ button.miniDay:hover {
 }
 
 .isDraggingEvent,
-.isDraggingEvent * {
+.isDraggingEvent *,
+.isDraggingTask,
+.isDraggingTask * {
   cursor: grabbing !important;
 }
 
+.main[data-placing] .slot {
+  cursor: copy;
+}
+
 .isDraggingEvent .slot:hover,
+.isDraggingTask .slot:hover,
 .isDraggingEvent .allDayLane:hover {
   background-color: transparent;
 }

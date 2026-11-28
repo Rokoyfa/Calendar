@@ -41,6 +41,7 @@ import type {
 import type { TaskRepository } from '../../tasks/index.ts'
 import type { FreeBusyRepository } from '../../freebusy/index.ts'
 import type { PushRepository } from '../../push/index.ts'
+import type { TemplateRepository } from '../../templates/index.ts'
 
 export type EventQuery = DateRange & { calendarIds: readonly string[] }
 
@@ -213,6 +214,7 @@ export type StorageRepositories = {
   tasks?: TaskRepository
   freeBusy?: FreeBusyRepository
   push?: PushRepository
+  templates?: TemplateRepository
 }
 
 export type StorageContextValue = StorageRepositories & {

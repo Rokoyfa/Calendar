@@ -1,4 +1,22 @@
 export const tasks = {
+  tray: {
+    title: 'Plan tasks',
+    hint: 'Drag a task onto a time, or select it and then click a time in the calendar.',
+    placing: (title: string) => `Click a time for “${title}”. Esc cancels.`,
+    empty: 'No open tasks.',
+    due: (date: string) => `due ${date}`,
+    left: (effort: string) => `${effort} left`,
+    planned: 'Fully planned',
+    deadline: {
+      title: 'Move the due date?',
+      message: (title: string, due: string, end: string) =>
+        `“${title}” is due by ${due}, but the block only ends ${end}. Move the due date to the end of the block?`,
+      confirm: 'Move and plan',
+      pending: 'Moving …',
+      notAllowed: (title: string) =>
+        `The block ends after the due date of “${title}”, and you may not change the task. Choose an earlier time.`,
+    },
+  },
   kind: { label: 'Type', event: 'Event', task: 'Task' },
   newTask: 'New task',
   create: 'Create',

@@ -5,7 +5,7 @@ import { AccountSettings, DataExportSection, SecuritySettings, useAuth } from '.
 import { CalendarSettings, InvitationList, useCalendars } from '../features/calendars/index.ts'
 import { useFeatures } from '../context/HostContext.ts'
 import { CustomColorSettings } from '../features/events/index.ts'
-import { NotificationSettings, PreferencesSettings } from '../features/preferences/index.ts'
+import { DailyDigestSettings, NotificationSettings, PreferencesSettings } from '../features/preferences/index.ts'
 import { HolidaySettings } from '../features/holidays/index.ts'
 import { TaskPlanningSettings } from '../features/tasks/index.ts'
 import { ExternalCalendarSettings, useExternalCalendars } from '../features/external/index.ts'
@@ -19,6 +19,7 @@ import { PeerCalendarSettings, PeerInvitationList, usePeerCalendars } from '../f
 import { FreeBusySettings, useFreeBusyRepository } from '../features/freebusy/index.ts'
 import { PushSettings } from '../features/push/index.ts'
 import { AppInstallSettings } from '../features/pwa/index.ts'
+import { TemplateSettings, useTemplates } from '../features/templates/index.ts'
 import { useStorage } from '../features/storage/index.ts'
 import { useI18n } from '../i18n/index.ts'
 import { compact } from '../utils/list.ts'
@@ -29,6 +30,7 @@ type SettingsTab =
   | 'invitations'
   | 'appearance'
   | 'planning'
+  | 'templates'
   | 'notifications'
   | 'account'
   | 'security'
@@ -37,7 +39,7 @@ type SettingsTab =
 export function SettingsPage() {
   const { m } = useI18n()
   const { enabled, method, user } = useAuth()
-  const { teams, holidays, customColors, emailNotifications, dataExport, tasks } = useFeatures()
+  const { teams, holidays, customColors, emailNotifications, dataExport, tasks, dailyDigest } = useFeatures()
   const { exportData, security } = useAuth()
   const { invitations } = useCalendars()
   const external = useExternalCalendars()
@@ -46,6 +48,7 @@ export function SettingsPage() {
   const peers = usePeerCalendars()
   const freeBusy = useFreeBusyRepository()
   const hasPush = useStorage().push !== undefined
+  const hasTemplates = useTemplates().isAvailable
   const tabs = compact<TabDefinition<SettingsTab>>([
     {
       value: 'calendars',
@@ -96,6 +99,11 @@ export function SettingsPage() {
       label: m.settings.tabs.planning,
       content: <TaskPlanningSettings />,
     },
+    hasTemplates && {
+      value: 'templates',
+      label: m.settings.tabs.templates,
+      content: <TemplateSettings />,
+    },
     (emailNotifications || hasPush) &&
       enabled &&
       user && {
@@ -105,6 +113,9 @@ export function SettingsPage() {
           <>
             {emailNotifications && <NotificationSettings emailVerified={user.emailVerified} />}
             <PushSettings />
+            {dailyDigest && (
+              <DailyDigestSettings canPush={hasPush} canEmail={emailNotifications} emailVerified={user.emailVerified} />
+            )}
           </>
         ),
       },

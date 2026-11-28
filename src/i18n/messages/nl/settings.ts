@@ -12,6 +12,7 @@ export const settings: Messages['settings'] = {
     security: 'Beveiliging',
     connections: 'Koppelingen',
     planning: 'Planning',
+    templates: 'Sjablonen',
   },
   dataExport: {
     title: 'Jouw gegevens',
@@ -36,6 +37,14 @@ export const settings: Messages['settings'] = {
   holidaysAuto: (name) => `Automatisch: ${name} (aanbevolen)`,
   holidaysOff: 'Geen feestdagen',
   holidaysWholeCountry: 'Heel het land',
+  digest: {
+    title: 'Dagoverzicht',
+    description: 'Elke ochtend een kort overzicht van je dag: afspraken, taken met een deadline en overlappingen.',
+    channel: 'Versturen',
+    channels: { off: 'Uit', push: 'Als pushmelding', email: 'Per e-mail', both: 'Pushmelding en e-mail' },
+    time: 'Om',
+    hint: 'Alleen op dagen met afspraken of taken met een deadline. De tijd volgt je tijdzone.',
+  },
   notifications: {
     title: 'E-mails over afspraken',
     description: 'E-mails naar je bevestigde adres. Herinneringen per e-mail komen ook als de agenda gesloten is.',

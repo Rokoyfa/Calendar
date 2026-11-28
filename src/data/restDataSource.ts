@@ -5,6 +5,7 @@ import {
 } from '../features/authorization/index.ts'
 import { RemoteAttachmentRepository } from '../features/attachments/index.ts'
 import { RemoteCategoryRepository } from '../features/categories/index.ts'
+import { RemoteTemplateRepository } from '../features/templates/index.ts'
 import { RemoteColorRepository, RemotePreferencesRepository } from '../features/preferences/index.ts'
 import { RemoteChatRepository, toSocketUrl } from '../features/chat/index.ts'
 import { RemoteEventRepository, RemoteHistoryRepository } from '../features/events/index.ts'
@@ -94,6 +95,7 @@ export function restDataSource({
       tasks: new RemoteTaskRepository(api),
       freeBusy: new RemoteFreeBusyRepository(api),
       push: new RemotePushRepository(api),
+      templates: new RemoteTemplateRepository(api),
     }
   }
 

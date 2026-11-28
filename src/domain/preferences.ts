@@ -16,6 +16,10 @@ export const PLANNING_DISTRIBUTIONS = ['even', 'early', 'late'] as const
 
 export type PlanningDistribution = (typeof PLANNING_DISTRIBUTIONS)[number]
 
+export const DAILY_DIGESTS = ['off', 'push', 'email', 'both'] as const
+
+export type DailyDigest = (typeof DAILY_DIGESTS)[number]
+
 export const PLANNING_COUNTRY_AUTO = 'auto'
 
 const PLANNING_COUNTRY_PATTERN = /^[A-Z]{2}$/
@@ -50,11 +54,14 @@ export type Preferences = {
   planningDayStart: string
   planningDayEnd: string
   shareFreeBusy: boolean
+  dailyDigest: DailyDigest
+  dailyDigestTime: string
 }
 
 export type PlanningPreferenceKey = 'planningDistribution' | 'planningCountry' | 'planningDayStart' | 'planningDayEnd'
 
-type OptionalPreferenceKey = PlanningPreferenceKey | 'shareFreeBusy' | 'emailTaskDue'
+type OptionalPreferenceKey =
+  PlanningPreferenceKey | 'shareFreeBusy' | 'emailTaskDue' | 'dailyDigest' | 'dailyDigestTime'
 
 export type StoredPreferences = Omit<Preferences, OptionalPreferenceKey> &
   Partial<Pick<Preferences, OptionalPreferenceKey>>
@@ -76,6 +83,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   planningDayStart: '08:00',
   planningDayEnd: '20:00',
   shareFreeBusy: true,
+  dailyDigest: 'off',
+  dailyDigestTime: '07:00',
 }
 
 const COMPACT_MAX_WIDTH = 700
@@ -100,6 +109,8 @@ export const parsePreferences = (value: unknown): Preferences => {
     planningDayStart,
     planningDayEnd,
     shareFreeBusy,
+    dailyDigest,
+    dailyDigestTime,
   } = asRecord(value)
   const hasWindow =
     typeof planningDayStart === 'string' &&
@@ -124,6 +135,8 @@ export const parsePreferences = (value: unknown): Preferences => {
     planningDayStart: hasWindow ? planningDayStart : DEFAULT_PREFERENCES.planningDayStart,
     planningDayEnd: hasWindow ? planningDayEnd : DEFAULT_PREFERENCES.planningDayEnd,
     shareFreeBusy: typeof shareFreeBusy === 'boolean' ? shareFreeBusy : DEFAULT_PREFERENCES.shareFreeBusy,
+    dailyDigest: isOneOf(DAILY_DIGESTS, dailyDigest) ? dailyDigest : DEFAULT_PREFERENCES.dailyDigest,
+    dailyDigestTime: isPlanningTime(dailyDigestTime) ? dailyDigestTime : DEFAULT_PREFERENCES.dailyDigestTime,
   }
 }
 

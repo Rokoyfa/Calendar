@@ -66,12 +66,24 @@ export function AnchoredPopover({
   useEffect(() => {
     const popover = ref.current
     if (!popover) return
+    let isEscaping = false
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      isEscaping = true
+      setTimeout(() => {
+        isEscaping = false
+      })
+    }
     const handleBeforeToggle = (event: Event) => {
-      if (event instanceof globalThis.ToggleEvent && event.newState === 'closed' && isOpening.current)
+      if (event instanceof globalThis.ToggleEvent && event.newState === 'closed' && isOpening.current && !isEscaping)
         shouldReopen.current = true
     }
+    popover.addEventListener('keydown', handleKeyDown, true)
     popover.addEventListener('beforetoggle', handleBeforeToggle)
-    return () => popover.removeEventListener('beforetoggle', handleBeforeToggle)
+    return () => {
+      popover.removeEventListener('keydown', handleKeyDown, true)
+      popover.removeEventListener('beforetoggle', handleBeforeToggle)
+    }
   }, [])
 
   const handleToggle = (event: ToggleEvent<HTMLDivElement>) => {

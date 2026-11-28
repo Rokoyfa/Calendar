@@ -8,7 +8,7 @@ import { Modal } from '../../../components/Modal.tsx'
 import { SegmentedControl } from '../../../components/SegmentedControl.tsx'
 import { SelectField } from '../../../components/SelectField.tsx'
 import { Tabs, type TabDefinition } from '../../../components/Tabs.tsx'
-import { ErrorMessage } from '../../../components/StatusMessage.tsx'
+import { ActionFeedback } from '../../../components/StatusMessage.tsx'
 import { TextField } from '../../../components/TextField.tsx'
 import { useAsyncAction } from '../../../hooks/useAsyncAction.ts'
 import { useAsyncResource } from '../../../hooks/useAsyncResource.ts'
@@ -49,6 +49,14 @@ import {
   type TaskErrors,
 } from '../utils/taskForm.ts'
 import { TextArea } from '../../../components/Input.tsx'
+import { toISODate } from '../../../utils/date.ts'
+import {
+  applyTaskTemplate,
+  SaveTemplateButton,
+  TemplateChips,
+  toTaskTemplateContent,
+  type TaskTemplate,
+} from '../../templates/index.ts'
 
 const TaskPlanModal = lazy(async () => ({ default: (await import('./TaskPlanModal.tsx')).TaskPlanModal }))
 
@@ -122,6 +130,7 @@ export function TaskModal({
   const [isPlanOpen, setIsPlanOpen] = useState(resumePlan !== undefined)
   const [hasPlanned, setHasPlanned] = useState(false)
   const hasFutureBlocks = useHasFutureBlocks(planning ? initialTask : null, planning)
+  const [savedTemplate, setSavedTemplate] = useState<string | null>(null)
 
   const loadPeople = useCallback(
     async () => (loadAssignees ? loadAssignees(calendarId) : NO_PEOPLE),
@@ -210,6 +219,22 @@ export function TaskModal({
     }
     void save(input)
   }
+
+  const applyTemplate = ({ content }: TaskTemplate) => {
+    const today = toISODate(new Date())
+    update(applyTaskTemplate(values, content, today))
+    if (content.estimateMinutes !== null) changeEstimate(toEstimateParts(content.estimateMinutes))
+  }
+
+  const toTemplate = (name: string) =>
+    ({
+      kind: 'task',
+      name,
+      content: toTaskTemplateContent(
+        normalizeTaskInput({ ...values, estimateMinutes: toEstimateMinutes(estimate) ?? null }),
+        toISODate(new Date()),
+      ),
+    }) as const
 
   const canPlan = planning !== undefined && task !== null && !isTaskDone(task) && canProgress
   const hasUnsavedPlanChanges =
@@ -362,10 +387,14 @@ export function TaskModal({
               }}
             />
           )}
+          {!task && isEditable && <TemplateChips<TaskTemplate> kind="task" onApply={applyTemplate} />}
           <Tabs label={text.tabsLabel} tabs={tabs} value={activeTab} stable onChange={setActiveTab} />
           {completedText && <p className="formHint">{completedText}</p>}
           {canPlan && planHint === text.plan.saveFirst && <p className="formHint">{planHint}</p>}
-          <ErrorMessage message={saveError ?? progress.error} />
+          <ActionFeedback
+            error={saveError ?? progress.error}
+            success={savedTemplate !== null && m.templates.saved(savedTemplate)}
+          />
           <div className="modalActions">
             {isEditable && (
               <Button type="submit" isPending={isPending} pendingLabel={m.common.saving}>
@@ -383,6 +412,14 @@ export function TaskModal({
                   {hasPlanned || hasFutureBlocks ? text.plan.again : text.plan.open}
                 </Button>
               </span>
+            )}
+            {isEditable && (
+              <SaveTemplateButton
+                defaultName={values.title.trim()}
+                disabled={isPending}
+                toTemplate={toTemplate}
+                onSaved={setSavedTemplate}
+              />
             )}
             {task && access.canDelete(task) && (
               <Button variant="danger" disabled={isPending} onClick={() => setIsDeleteOpen(true)}>

@@ -86,7 +86,7 @@ test('shows private events only as busy time and public events with their title'
 
   const dialog = await openEvent(viewer, 'Belegt')
   await expect(dialog).toContainText('Aus dem Kalender von Anna')
-  await expect(dialog.getByRole('button', { name: 'Speichern' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Speichern', exact: true })).toHaveCount(0)
   await expect(dialog.getByRole('button', { name: 'Löschen' })).toHaveCount(0)
   await viewer.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
@@ -95,7 +95,7 @@ test('shows private events only as busy time and public events with their title'
   await showView(owner, 'Woche')
   const event = await openEvent(owner, 'Arzt')
   await event.getByText('Sichtbar für Personen, mit denen du deinen Kalender teilst').click()
-  await event.getByRole('button', { name: 'Speichern' }).click()
+  await event.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(event).toHaveCount(0)
   await viewer.reload()
   await showView(viewer, 'Woche')

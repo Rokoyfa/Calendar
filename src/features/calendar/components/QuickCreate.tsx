@@ -4,18 +4,29 @@ import { Button } from '../../../components/Button.tsx'
 import { EVENT_TITLE_MAX_LENGTH, formatEventPeriod, type EventInput } from '../../../domain/event.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import { Input } from '../../../components/Input.tsx'
+import { TemplateChips, type EventTemplate } from '../../templates/index.ts'
 
 type QuickCreateProps = {
   draft: EventInput
   anchor: PopoverAnchor
   calendarName?: string
   onTitleChange: (title: string) => void
+  onApplyTemplate: (template: EventTemplate) => void
   onSave: (title: string) => Promise<boolean>
   onMore: (title: string) => void
   onClose: () => void
 }
 
-export function QuickCreate({ draft, anchor, calendarName, onTitleChange, onSave, onMore, onClose }: QuickCreateProps) {
+export function QuickCreate({
+  draft,
+  anchor,
+  calendarName,
+  onTitleChange,
+  onApplyTemplate,
+  onSave,
+  onMore,
+  onClose,
+}: QuickCreateProps) {
   const i18n = useI18n()
   const text = i18n.m.calendar.quickCreate
   const [isSaving, setIsSaving] = useState(false)
@@ -45,6 +56,7 @@ export function QuickCreate({ draft, anchor, calendarName, onTitleChange, onSave
           value={title}
           onChange={(event) => onTitleChange(event.target.value)}
         />
+        <TemplateChips<EventTemplate> kind="event" onApply={onApplyTemplate} />
         <p className="quickCreateWhen">{formatEventPeriod(draft, i18n)}</p>
         {calendarName && <p className="quickCreateCalendar">{text.inCalendar(calendarName)}</p>}
         <div className="quickCreateActions">

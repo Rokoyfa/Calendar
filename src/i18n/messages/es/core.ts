@@ -106,6 +106,9 @@ export const errors: Messages['errors'] = {
   taskNotFound: 'No se encontró la tarea.',
   taskChanged: 'Otra persona ha cambiado esta tarea mientras tanto. Vuelve a cargarla.',
   tooManyTasks: 'Este calendario ya tiene 5000 tareas.',
+  saveTemplatesFailed: 'No se pudieron guardar las plantillas en este navegador.',
+  templateExists: 'Ya existe una plantilla con este nombre.',
+  tooManyTemplates: 'Puedes guardar como máximo 50 plantillas.',
   invalidAssignee: 'Las tareas solo se pueden asignar a miembros del calendario.',
   status: {
     400: 'La solicitud no era válida.',

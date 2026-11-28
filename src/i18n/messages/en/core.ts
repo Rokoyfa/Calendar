@@ -113,6 +113,9 @@ export const errors: Record<ErrorCode, string> & {
   taskNotFound: 'The task could not be found.',
   taskChanged: 'Someone else has changed this task in the meantime. Please reload it.',
   tooManyTasks: 'This calendar already has 5000 tasks.',
+  saveTemplatesFailed: 'The templates could not be saved in this browser.',
+  templateExists: 'A template with this name already exists.',
+  tooManyTemplates: 'You can save at most 50 templates.',
   invalidAssignee: 'Tasks can only be assigned to members of the calendar.',
   status: {
     400: 'The request was invalid.',

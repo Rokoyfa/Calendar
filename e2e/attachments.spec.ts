@@ -12,7 +12,7 @@ test('uploads, downloads and deletes an attachment', async ({ browser }) => {
   await dialog
     .locator('input[name=attachments]')
     .setInputFiles({ name: 'Tagesordnung.txt', mimeType: 'text/plain', buffer: Buffer.from('Punkt 1') })
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.locator('dialog[open]')).toHaveCount(0)
 
   dialog = await openEvent(page, 'Mit Agenda')

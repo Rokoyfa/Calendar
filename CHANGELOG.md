@@ -13,6 +13,8 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 - With `caldav` and `tasks`, the CalDAV collections now also contain the tasks as `VTODO` (`supported-calendar-component-set` lists both). A backend that implements `api/caldav.md` has to add this, see the new section "Tasks (VTODO)" there; tasks gain a `UID` and a resource name for it, which never appear in the JSON API.
 - `push` is on by default and needs the endpoints `GET /push/key`, `POST /push/subscriptions` and `POST /push/subscriptions/remove` plus a service worker on the page; without a service worker the setting only explains that push is not set up. `DataRepositories` gains an optional `push` repository. Turn it off with `features: { push: false }` or `feature-push="false"`.
 - `freeBusy` is on by default and needs the new endpoint `POST /free-busy`. Without it the dialog says that the server does not offer it; to hide the button use `features: { freeBusy: false }` or `feature-free-busy="false"`. The preferences gain `shareFreeBusy` (default `true`), optional in `StoredPreferences`, and `DataRepositories` gains an optional `freeBusy` repository (see section 30 of the developer guide).
+- The preferences gain `dailyDigest` (`off`, `push`, `email`, `both`, default `off`) and `dailyDigestTime` (`HH:MM`, default `07:00`), both optional in `StoredPreferences`. The feature `dailyDigest` is on by default; sending the overview is up to the backend (see section 32 of the developer guide). Turn it off with `features: { dailyDigest: false }` or `feature-daily-digest="false"`.
+- The feature `templates` is on by default and needs the endpoints tagged "Templates" (`/templates`). `DataRepositories` gains an optional `templates` repository, the data export gains `templates`. Turn it off with `features: { templates: false }` or `feature-templates="false"`.
 - A click on an event now opens a preview instead of the full dialog, and a click in the grid opens the quick entry. Tests or scripts that click an event and expect the dialog have to click **Edit** in the preview first. The new feature `tips` is on by default; turn it off with `features: { tips: false }` or `feature-tips="false"`.
 
 ### Added
@@ -35,7 +37,10 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 - Jump to a date from a month picker behind the title
 - Swipe left or right on touch screens for the next or previous period
 - `?` and **Keyboard shortcuts** in the calendar menu list all shortcuts
-- More shortcuts: `G` jump to a date, `S` switch calendar, `1`–`6` views in order, `F` filter, `R` reload, `Ctrl+K` search, `Ctrl+P` print the calendar, `Ctrl+Enter` saves any form, `Esc` cancels the planning preview, and on a focused event or in the preview `E` edit, `Ctrl+D` duplicate, `Delete` delete (`⌘` instead of `Ctrl` on Apple devices)
+- More shortcuts: `P` plan tasks, `G` jump to a date, `S` switch calendar, `1`–`6` views in order, `F` filter, `R` reload, `Ctrl+K` search, `Ctrl+P` print the calendar, `Ctrl+Enter` saves any form, `Esc` cancels the planning preview, and on a focused event or in the preview `E` edit, `Ctrl+D` duplicate, `Delete` delete (`⌘` instead of `Ctrl` on Apple devices)
+- Templates for events and tasks: **Save as template** in the dialogs, one click on a template chip in the quick entry or a new dialog fills in title, duration, place, reminders, checklist and more; managed under Settings › **Templates**
+- Daily overview: every morning at a chosen time the day's events, overlaps and due tasks by push notification and/or email, with a link that opens the day
+- **Plan tasks** in the calendar's group of the menu (`P`): a strip of open tasks with their unplanned effort above the day and week views; drag a task onto a time or select it and click a time to block that time. Fully planned tasks cannot be placed again, and a block after the due date offers to move the due date
 - Feature `tips`: a guided tour on first use that highlights each control in turn and explains it, including tasks and automatic planning, once per user and device and again any time from **Tour** in the calendar menu
 
 ### Changed
@@ -46,7 +51,7 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 - On phones the view switcher fits all views down to 320 px in every language
 - Dragging to create, swiping and keyboard entry update the calendar at once, so a quick follow-up input lands where expected
 - Browser tests: windows opened by the helpers are closed after every test again, which removes the random crashes and timeouts in long runs
-- Keyboard entry in the grid: arrow keys always move from the focused time slot, and typing right after `Enter` goes into the quick entry instead of triggering shortcuts
+- Keyboard entry in the grid: arrow keys always move from the focused time slot, and typing right after `Enter` goes into the quick entry instead of triggering shortcuts; `Esc` closes the quick entry even right after it opened
 - Internal: text buttons, add chips, "+N more", file pickers, external and icon links and all inputs come from shared components (`TextButton`, `AddChip`, `MoreButton`, `FileButton`, `ExternalLink`, `IconLink`, `Input`, `TextArea`, `Select`, `Checkbox`, `Radio`, `FileInput`). CSS class `linkButton` is now `textButton`, `chatAction` is `textButton--subtle`, `categoryAdd` is `addChip`
 
 ## 2.2.0 – 2026-11-25

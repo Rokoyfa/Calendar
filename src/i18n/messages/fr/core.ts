@@ -106,6 +106,9 @@ export const errors: Messages['errors'] = {
   taskNotFound: 'La tâche est introuvable.',
   taskChanged: 'Quelqu’un a modifié cette tâche entre-temps. Rechargez-la.',
   tooManyTasks: 'Ce calendrier contient déjà 5000\u00a0tâches.',
+  saveTemplatesFailed: 'Les modèles n’ont pas pu être enregistrés dans ce navigateur.',
+  templateExists: 'Un modèle portant ce nom existe déjà.',
+  tooManyTemplates: 'Vous pouvez enregistrer au maximum 50\u00a0modèles.',
   invalidAssignee: 'Les tâches ne peuvent être attribuées qu’aux membres du calendrier.',
   status: {
     400: 'La requête n’était pas valide.',

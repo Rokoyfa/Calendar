@@ -16,11 +16,12 @@ import {
   type CalendarEvent,
   type EventInput,
   type EventOccurrence,
+  type EventPeriod,
 } from '../../../domain/event.ts'
 import { useActionError } from '../../../hooks/useActionError.ts'
 import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts.ts'
 import { useI18n } from '../../../i18n/index.ts'
-import { addDaysToISODate, MINUTES_PER_HOUR, toISODate } from '../../../utils/date.ts'
+import { addDaysToISODate, MINUTES_PER_HOUR, timeToMinutes, toISODate } from '../../../utils/date.ts'
 import { isCaldavCalendarId } from '../../caldav/index.ts'
 import { CategoryFilterModal, useCategories } from '../../categories/index.ts'
 import { ChatProvider, type ChatAccess } from '../../chat/index.ts'
@@ -38,7 +39,16 @@ import {
   useTaskEditor,
   type TaskAccess,
   type TaskSetup,
+  deadlineFor,
+  isAfterDeadline,
+  limitPeriod,
+  periodFrom,
+  placedBlockMinutes,
+  toPlacedBlockInput,
+  toTaskInput,
+  type Task,
 } from '../../tasks/index.ts'
+import { applyEventTemplate } from '../../templates/index.ts'
 import { VIEW_SHORTCUTS } from '../constants/views.ts'
 import { CurrentUserEmailContext } from '../context/CurrentUserContext.ts'
 import { DraggingEventContext } from '../context/DragContext.ts'
@@ -80,6 +90,11 @@ import { QuickCreate } from './QuickCreate.tsx'
 import { TimeGridView } from './TimeGridView.tsx'
 import { UndoNotice } from './UndoNotice.tsx'
 import { YearView } from './YearView.tsx'
+import { CalendarTaskTray, type TrayTask } from './CalendarTaskTray.tsx'
+import { ConfirmModal } from '../../../components/ConfirmModal.tsx'
+import { insertIntoGroup } from '../utils/menuItems.ts'
+import { CheckIcon } from '../../../components/Icons.tsx'
+import type { DragPoint } from '../utils/eventDrag.ts'
 
 const VIEW_COMPONENTS: Record<CalendarView, ComponentType<CalendarViewProps>> = {
   day: TimeGridView,
@@ -114,6 +129,8 @@ type CalendarProps = {
   isHistoryAvailable?: (calendarId: string) => boolean
   canSetVisibility?: (calendarId: string) => boolean
   openEvent?: OpenEventRequest
+  openDate?: { date: string; view?: CalendarView }
+  onOpenDateDone?: () => void
   onOpenEventDone?: () => void
   tasks?: TaskSetup
 }
@@ -151,6 +168,8 @@ export function Calendar({
   canSetVisibility = NEVER,
   openEvent: linkedEvent,
   onOpenEventDone,
+  openDate,
+  onOpenDateDone,
   tasks,
 }: CalendarProps) {
   const i18n = useI18n()
@@ -174,7 +193,7 @@ export function Calendar({
     goToToday,
     goToDate,
     show,
-  } = useCalendarView(initialView, linkedEvent?.date)
+  } = useCalendarView(openDate?.view ?? initialView, linkedEvent?.date ?? openDate?.date)
   const [tasksUnsupported, setTasksUnsupported] = useState(false)
   const markTasksUnsupported = useCallback(() => setTasksUnsupported(true), [])
   const taskSetup = useMemo(
@@ -214,6 +233,17 @@ export function Calendar({
     if (target === wanted || target !== view) show(target, date)
     else goToDate(date)
   }
+  const openDateRef = useRef((request: { date: string; view?: CalendarView }) =>
+    showView(request.view ?? view, request.date),
+  )
+  useEffect(() => {
+    openDateRef.current = (request) => showView(request.view ?? view, request.date)
+  })
+  useEffect(() => {
+    if (!openDate) return
+    openDateRef.current(openDate)
+    onOpenDateDone?.()
+  }, [openDate, onOpenDateDone])
   const taskEditor = useTaskEditor()
   const isTaskView = view === 'tasks'
   const eventData = useEvents({
@@ -245,6 +275,23 @@ export function Calendar({
   const [dragPreview, setDragPreview] = useState<DragPreview | null>(null)
   const [peek, setPeek] = useState<{ occurrence: EventOccurrence; anchor: PopoverAnchor } | null>(null)
   const [quickDraft, setQuickDraft] = useState<{ input: EventInput; anchor: PopoverAnchor } | null>(null)
+  const isTimeGrid = view === 'day' || view === 'week'
+  const planningCalendarId = taskSetup?.planning?.calendarId
+  const blockCalendarId =
+    planningCalendarId !== undefined && calendarIds.includes(planningCalendarId) ? planningCalendarId : targetCalendarId
+  const canPlaceTasks = hasTasks && canCreate && !isPeerCalendarId(blockCalendarId)
+  const blockCalendarIds = useMemo(
+    () => [...new Set([blockCalendarId, ...(planningCalendarId === undefined ? [] : [planningCalendarId])])],
+    [blockCalendarId, planningCalendarId],
+  )
+  const [isTrayOpen, setTrayOpen] = useState(false)
+  const showTray = isTrayOpen && canPlaceTasks && isTimeGrid && !planPreview.preview
+  const [placingTask, setPlacingTask] = useState<TrayTask | null>(null)
+  const placing = showTray ? placingTask : null
+  const [taskDrop, setTaskDrop] = useState<{ task: Task; period: EventPeriod } | null>(null)
+  const [pendingPlacement, setPendingPlacement] = useState<{ task: Task; period: EventPeriod } | null>(null)
+  const [isPlacing, setIsPlacing] = useState(false)
+  const shownPlacement = pendingPlacement ?? taskDrop
   const draftEvent = useMemo(
     () =>
       quickDraft
@@ -253,8 +300,14 @@ export function Calendar({
             targetCalendarId,
             quickDraft.input.title || i18n.m.calendar.quickCreate.untitled,
           )
-        : null,
-    [quickDraft, targetCalendarId, i18n],
+        : shownPlacement
+          ? toDraftEvent(
+              toPlacedBlockInput(shownPlacement.task, shownPlacement.period, viewerTimeZone),
+              blockCalendarId,
+              shownPlacement.task.title,
+            )
+          : null,
+    [quickDraft, shownPlacement, targetCalendarId, blockCalendarId, viewerTimeZone, i18n],
   )
   const { occurrences, draggableByKey, segmentsByDate } = useCalendarOccurrences({
     events,
@@ -399,6 +452,61 @@ export function Calendar({
     onDrop: actions.drop,
   })
 
+  const toggleTray = () => {
+    setTrayOpen((current) => !current)
+    setPlacingTask(null)
+  }
+  const pointPeriod = ({ remaining }: TrayTask, point: DragPoint) =>
+    periodFrom(point.date, point.minutes, placedBlockMinutes(remaining))
+  const createBlock = (task: Task, period: EventPeriod, moveDeadline: boolean) => {
+    setIsPlacing(true)
+    return attempt(async () => {
+      if (moveDeadline && taskRepository)
+        await taskRepository.update(task.id, { ...toTaskInput(task), ...deadlineFor(task, period) }, task.version)
+      await eventData.createEvent(toPlacedBlockInput(task, period, viewerTimeZone), blockCalendarId)
+    })
+      .then((done) => {
+        if (!done) invalidate()
+      })
+      .finally(() => {
+        setIsPlacing(false)
+        setTaskDrop(null)
+        setPendingPlacement(null)
+      })
+  }
+  const placeTask = ({ task, remaining }: TrayTask, wanted: EventPeriod) => {
+    setPlacingTask(null)
+    const period = limitPeriod(wanted, remaining)
+    if (!isAfterDeadline(task, period)) return void createBlock(task, period, false)
+    if (!taskSetup?.access.canEdit(task)) {
+      setTaskDrop(null)
+      setActionError(i18n.m.tasks.tray.deadline.notAllowed(task.title))
+      return
+    }
+    setTaskDrop(null)
+    setPendingPlacement({ task, period })
+  }
+  const formatWallTime = (date: string, time: string | null) =>
+    time === null ? i18n.format.fullDay(date) : `${i18n.format.fullDay(date)}, ${i18n.format.time(timeToMinutes(time))}`
+
+  const planTasksItem: CalendarMenuItem | null =
+    canPlaceTasks && isTimeGrid
+      ? {
+          key: 'planTasks',
+          group:
+            menuItems?.find((item) => item.group)?.group ??
+            i18n.m.calendar.menu.calendarGroup(
+              calendarNames.get(targetCalendarId) ?? eventSources.get(targetCalendarId)?.name ?? '',
+            ),
+          label: i18n.m.tasks.tray.title,
+          icon: <CheckIcon size={18} />,
+          shortcut: features.shortcuts ? 'P' : undefined,
+          badge: isTrayOpen ? i18n.m.calendar.menu.active : undefined,
+          onSelect: toggleTray,
+        }
+      : null
+  const withPlanTasksItem = planTasksItem ? insertIntoGroup(menuItems ?? [], planTasksItem) : menuItems
+
   const selectView = (wanted: CalendarView) => (views.includes(wanted) ? () => setView(wanted) : undefined)
   const rootElement = useRootElement()
   const clickControl = (selector: string) => () => {
@@ -457,7 +565,8 @@ export function Calendar({
           'mod+d': onFocusedEvent('duplicate'),
           Delete: onFocusedEvent('remove'),
           Backspace: onFocusedEvent('remove'),
-          Escape: planPreview.preview ? planPreview.end : undefined,
+          Escape: planPreview.preview ? planPreview.end : placing ? () => setPlacingTask(null) : undefined,
+          p: canPlaceTasks && isTimeGrid ? toggleTray : undefined,
           [VIEW_SHORTCUTS.day]: selectView('day'),
           [VIEW_SHORTCUTS.week]: selectView('week'),
           [VIEW_SHORTCUTS.month]: selectView('month'),
@@ -494,8 +603,19 @@ export function Calendar({
   const selectEvent = (occurrence: EventOccurrence) => {
     if (!isPlanPreviewEvent(occurrence) && !isDraftEvent(occurrence)) setPeek({ occurrence, anchor: pointerAnchor() })
   }
-  const startCreate = (input: EventInput) => {
+  const startCreate = (input: EventInput, isSingleSlot = false) => {
     if (!canCreate) return
+    if (placing) {
+      const { startDate, start, endDate, end } = input
+      if (!input.allDay)
+        placeTask(
+          placing,
+          isSingleSlot
+            ? periodFrom(startDate, timeToMinutes(start), placedBlockMinutes(placing.remaining))
+            : { startDate, start, endDate, end },
+        )
+      return
+    }
     if (isPeerCalendarId(targetCalendarId)) editor.openDraft(input)
     else setQuickDraft({ input, anchor: pointerAnchor() })
   }
@@ -539,10 +659,29 @@ export function Calendar({
                     headerAccessory
                   )
                 }
-                menuItems={menuItems}
+                menuItems={withPlanTasksItem}
                 onShortcuts={features.shortcuts ? openShortcutHelp : undefined}
                 onTour={tourScope !== null ? () => setTourStart('manual') : undefined}
               />
+
+              {pendingPlacement && (
+                <ConfirmModal
+                  title={i18n.m.tasks.tray.deadline.title}
+                  confirmLabel={i18n.m.tasks.tray.deadline.confirm}
+                  pendingLabel={i18n.m.tasks.tray.deadline.pending}
+                  tone="neutral"
+                  onConfirm={async () => {
+                    await createBlock(pendingPlacement.task, pendingPlacement.period, true)
+                  }}
+                  onClose={() => setPendingPlacement(null)}
+                >
+                  {i18n.m.tasks.tray.deadline.message(
+                    pendingPlacement.task.title,
+                    formatWallTime(pendingPlacement.task.dueDate ?? '', pendingPlacement.task.dueTime),
+                    formatWallTime(pendingPlacement.period.endDate, pendingPlacement.period.end),
+                  )}
+                </ConfirmModal>
+              )}
 
               {planPreview.preview && (
                 <TaskPlanPreviewBar
@@ -560,14 +699,39 @@ export function Calendar({
                 today={today}
                 categories={hasCategories ? categories : undefined}
                 onCreateCategory={hasCategories && !readOnly ? createCategory : undefined}
-                includeList={isTaskView}
+                includeList={isTaskView || showTray}
                 editor={taskEditor}
                 onSwitchToEvent={canCreate ? switchToEvent : undefined}
                 onPlanPreview={views.includes('week') || views.includes('day') ? planPreview.start : undefined}
                 onUnsupported={markTasksUnsupported}
                 onError={setActionError}
               >
-                <main ref={mainRef} className="main scrollArea" data-view={view}>
+                {showTray && (
+                  <CalendarTaskTray
+                    scrollerRef={mainRef}
+                    blockCalendarIds={blockCalendarIds}
+                    placing={placing?.task ?? null}
+                    isSaving={isPlacing}
+                    isPaused={pendingPlacement !== null}
+                    onPick={setPlacingTask}
+                    onPreview={(item, point) =>
+                      setTaskDrop(
+                        point
+                          ? { task: item.task, period: limitPeriod(pointPeriod(item, point), item.remaining) }
+                          : null,
+                      )
+                    }
+                    onDrop={(item, point) => placeTask(item, pointPeriod(item, point))}
+                    onCancelDrag={() => setTaskDrop(null)}
+                    onClose={toggleTray}
+                  />
+                )}
+                <main
+                  ref={mainRef}
+                  className="main scrollArea"
+                  data-view={view}
+                  data-placing={placing ? 'task' : undefined}
+                >
                   <ViewComponent
                     anchor={anchor}
                     dates={dates}
@@ -575,9 +739,12 @@ export function Calendar({
                     currentMinutes={now.getHours() * MINUTES_PER_HOUR + now.getMinutes()}
                     segmentsByDate={segmentsByDate}
                     canCreate={canCreateInView}
-                    onCreate={(date, hour) => startCreate(createEventInput(date, hour, viewerTimeZone))}
+                    onCreate={(date, hour) => startCreate(createEventInput(date, hour, viewerTimeZone), true)}
                     onCreateRange={({ first, last }) =>
-                      startCreate(createEventInputForSlots(first, last, viewerTimeZone))
+                      startCreate(
+                        createEventInputForSlots(first, last, viewerTimeZone),
+                        first.date === last.date && first.hour === last.hour,
+                      )
                     }
                     onCreateAllDay={(date) => startCreate(createAllDayEventInput(date))}
                     onEventSelect={selectEvent}
@@ -623,6 +790,12 @@ export function Calendar({
                   }
                   onTitleChange={(title) =>
                     setQuickDraft((current) => current && { ...current, input: { ...current.input, title } })
+                  }
+                  onApplyTemplate={(template) =>
+                    setQuickDraft(
+                      (current) =>
+                        current && { ...current, input: applyEventTemplate(current.input, template.content) },
+                    )
                   }
                   onSave={(title) => saveQuickDraft({ ...quickDraft.input, title })}
                   onMore={(title) => {
@@ -692,6 +865,7 @@ export function Calendar({
                   hasPrint={features.print && !isTaskView}
                   canSwitchCalendar={shortcutHelp.canSwitchCalendar}
                   hasDuplicate={features.duplicate && canCreate}
+                  canPlanTasks={canPlaceTasks && isTimeGrid}
                   onClose={() => setShortcutHelp(null)}
                 />
               )}

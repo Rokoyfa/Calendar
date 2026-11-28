@@ -1,6 +1,24 @@
 import type { Messages } from '../types.ts'
 
 export const tasks: Messages['tasks'] = {
+  tray: {
+    title: 'Aufgaben einplanen',
+    hint: 'Zieh eine Aufgabe auf eine Uhrzeit oder wähle sie aus und klick dann auf eine Uhrzeit im Kalender.',
+    placing: (title: string) => `Klick auf eine Uhrzeit für „${title}“. Esc bricht ab.`,
+    empty: 'Keine offenen Aufgaben.',
+    due: (date: string) => `fällig ${date}`,
+    left: (effort: string) => `noch ${effort}`,
+    planned: 'Vollständig eingeplant',
+    deadline: {
+      title: 'Fälligkeit verschieben?',
+      message: (title: string, due: string, end: string) =>
+        `„${title}“ ist bis ${due} fällig, der Block endet aber erst ${end}. Soll die Fälligkeit auf das Ende des Blocks verschoben werden?`,
+      confirm: 'Verschieben und einplanen',
+      pending: 'Wird verschoben …',
+      notAllowed: (title: string) =>
+        `Der Block endet nach der Fälligkeit von „${title}“ und du darfst die Aufgabe nicht ändern. Wähl eine frühere Zeit.`,
+    },
+  },
   kind: { label: 'Art', event: 'Termin', task: 'Aufgabe' },
   newTask: 'Neue Aufgabe',
   create: 'Erstellen',

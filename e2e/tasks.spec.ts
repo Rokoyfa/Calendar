@@ -50,12 +50,12 @@ test('creates a task with all fields in the dialog and moves it on the board', a
   await dialog.getByRole('tab', { name: 'Details' }).click()
   await dialog.locator('textarea[name=notes]').fill('Alles für das Finanzamt')
   await dialog.getByText('Finanzen').click()
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(dialog.getByRole('tab', { name: 'Allgemein' })).toHaveAttribute('aria-selected', 'true')
   await expect(dialog.getByText('Bitte ganze Stunden von 0 bis 99 und Minuten von 0 bis 59 eingeben.')).toBeVisible()
   await dialog.getByLabel('Stunden', { exact: true }).fill('1')
   await dialog.getByLabel('Minuten', { exact: true }).fill('30')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(dialog).toHaveCount(0)
 
   const group = page.locator('.taskGroup--inProgress')
@@ -114,7 +114,7 @@ test('switches a new event into a task and deletes it again', async ({ browser }
   await expect(dialog.locator('.modalTitle')).toHaveText('Neue Aufgabe')
   await expect(dialog.locator('input[name=title]')).toHaveValue('Geschenk kaufen')
   await expect(dialog.locator('input[name=dueDate]')).toHaveValue(today())
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.locator(`.day[data-date="${today()}"] .taskChip`, { hasText: 'Geschenk kaufen' })).toBeVisible()
   expect((await tasksOf(user, calendarId)).map(({ title }) => title)).toEqual(['Geschenk kaufen'])
 
@@ -151,7 +151,7 @@ test('assigns a team task to a viewer who is notified and may only move it forwa
   await dialog.locator('input[name=dueDate]').fill(today())
   await dialog.getByRole('tab', { name: 'Details' }).click()
   await dialog.getByLabel('Zuständig').selectOption({ label: 'Moritz' })
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.locator('.taskRow', { hasText: 'Müll rausbringen' })).toContainText('Zuständig: Moritz')
   const [created] = await tasksOf(owner, team.id)
   expect(created.assignee?.name).toBe('Moritz')
@@ -167,7 +167,7 @@ test('assigns a team task to a viewer who is notified and may only move it forwa
   await expect(view.locator('input[name=title]')).toBeDisabled()
   await expect(view.getByLabel('Priorität')).toBeDisabled()
   await expect(view.getByRole('button', { name: 'Löschen' })).toHaveCount(0)
-  await expect(view.getByRole('button', { name: 'Speichern' })).toHaveCount(0)
+  await expect(view.getByRole('button', { name: 'Speichern', exact: true })).toHaveCount(0)
   await view.getByRole('tab', { name: 'Checkliste (1)' }).click()
   await view.getByRole('checkbox', { name: 'Erledigt: Gelber Sack' }).check()
   await expect(view.getByText('1 von 1 erledigt')).toBeVisible()
@@ -218,7 +218,7 @@ test('repeats a task weekly and creates the next one when it is done', async ({ 
   await expect(
     dialog.getByText('Erledigst du die Aufgabe, wird die nächste mit der nächsten Fälligkeit angelegt.'),
   ).toBeVisible()
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.locator('.taskRow', { hasText: 'Wochenbericht' }).locator('.taskRecurrence')).toBeVisible()
 
   await page.locator('.taskRow', { hasText: 'Wochenbericht' }).getByRole('checkbox').click()

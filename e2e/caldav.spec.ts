@@ -53,7 +53,7 @@ test('shows and edits the events of a connected CalDAV account', async ({ browse
   const dialog = await openEvent(page, 'Fremdtermin')
   await expect(dialog).toContainText('Aus dem CalDAV-Kalender „Persönlich“. Änderungen werden dort gespeichert.')
   await dialog.locator('input[name=title]').fill('Fremdtermin geändert')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.locator('.eventOpen[aria-label^="Fremdtermin geändert,"]').first()).toBeVisible()
   const ownEvents = await api<{ title: string }[]>(
     owner,

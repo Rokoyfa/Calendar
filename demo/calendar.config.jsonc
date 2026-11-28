@@ -169,7 +169,15 @@
     "push": true,
 
     // A guided tour on first use, once per user and device, again from the menu.
-    "tips": true
+    "tips": true,
+
+    // A morning overview of the day by push notification or email, at a time each user picks.
+    // Sent by the backend; needs push or emailNotifications.
+    "dailyDigest": true,
+
+    // Templates for events and tasks, picked in the quick entry and the dialog. Needs the /templates
+    // endpoints in remote mode.
+    "templates": true
   },
 
   // Shows events without letting anyone create, change, move, delete or import them.

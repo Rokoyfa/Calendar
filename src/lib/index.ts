@@ -81,3 +81,11 @@ export type {
 } from '../features/tasks/index.ts'
 export type { BusyInterval, FreeBusyPerson, FreeBusyQuery, FreeBusyRepository } from '../features/freebusy/index.ts'
 export type { PushRepository, PushSubscriptionInput } from '../features/push/index.ts'
+export type {
+  EventTemplateContent,
+  TaskTemplateContent,
+  Template,
+  TemplateInput,
+  TemplateKind,
+  TemplateRepository,
+} from '../features/templates/index.ts'

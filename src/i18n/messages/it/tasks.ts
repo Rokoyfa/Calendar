@@ -1,6 +1,24 @@
 import type { Messages } from '../types.ts'
 
 export const tasks: Messages['tasks'] = {
+  tray: {
+    title: 'Pianifica attività',
+    hint: 'Trascina un’attività su un orario, oppure selezionala e poi fai clic su un orario del calendario.',
+    placing: (title: string) => `Fai clic su un orario per «${title}». Esc annulla.`,
+    empty: 'Nessuna attività aperta.',
+    due: (date: string) => `scade ${date}`,
+    left: (effort: string) => `mancano ${effort}`,
+    planned: 'Pianificata del tutto',
+    deadline: {
+      title: 'Spostare la scadenza?',
+      message: (title: string, due: string, end: string) =>
+        `«${title}» scade ${due}, ma il blocco termina ${end}. Spostare la scadenza alla fine del blocco?`,
+      confirm: 'Sposta e pianifica',
+      pending: 'Spostamento …',
+      notAllowed: (title: string) =>
+        `Il blocco termina dopo la scadenza di «${title}» e non puoi modificare l’attività. Scegli un orario precedente.`,
+    },
+  },
   kind: { label: 'Tipo', event: 'Evento', task: 'Attività' },
   newTask: 'Nuova attività',
   create: 'Crea',

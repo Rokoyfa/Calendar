@@ -22,6 +22,7 @@ const PROBES: Probe[] = [
   { feature: 'reminders', place: 'newEvent', name: 'Erinnerung', role: 'label' },
   { feature: 'timeZones', place: 'newEvent', name: 'Zeitzone', role: 'label' },
   { feature: 'duplicate', place: 'editEvent', name: 'Duplizieren', role: 'button' },
+  { feature: 'templates', place: 'editEvent', name: 'Als Vorlage speichern', role: 'button' },
   { feature: 'links', place: 'details', name: 'Webseite & Links', role: 'text' },
   { feature: 'attachments', place: 'details', name: 'Anhänge', role: 'text' },
   { feature: 'externalCalendars', place: 'settings', name: 'Verbindungen', role: 'tab' },
@@ -29,6 +30,7 @@ const PROBES: Probe[] = [
   { feature: 'caldav', place: 'settings', name: 'Verbindungen', role: 'tab' },
   { feature: 'emailNotifications', place: 'settings', name: 'Benachrichtigungen', role: 'tab' },
   { feature: 'dataExport', place: 'settings', name: 'Daten', role: 'tab' },
+  { feature: 'templates', place: 'settings', name: 'Vorlagen', role: 'tab' },
   { feature: 'twoFactor', place: 'settings', name: 'Zwei-Faktor-Anmeldung', role: 'heading', tab: 'security' },
   { feature: 'teams', place: 'settings', name: 'Kalender erstellen', role: 'text' },
   { feature: 'customColors', place: 'settings', name: 'Eigene Farben', role: 'heading', tab: 'appearance' },
@@ -126,7 +128,7 @@ test('the calendar works with every optional feature turned off', async ({ brows
   await page.getByRole('button', { name: 'Neuer Termin', exact: true }).click()
   const dialog = page.locator('dialog[open]')
   await dialog.locator('input[name=title]').fill('Lauf')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect(page.locator('.eventOpen[aria-label^="Lauf,"]')).toHaveCount(1)
   await expect

@@ -559,3 +559,113 @@
   background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 22%) 0 6px, transparent 6px 12px);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--event-color, var(--color-accent)) 35%, transparent);
 }
+
+.taskTray {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 var(--space-4) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-grid);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.taskTrayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.taskTrayTitle {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.taskTrayHint {
+  flex: 1;
+  min-width: 12rem;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.taskTrayList {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  list-style: none;
+  scrollbar-color: var(--color-grid) transparent;
+}
+
+.taskTrayItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 11rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+  color: var(--color-text);
+  text-align: start;
+  cursor: grab;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.taskTrayItem:disabled {
+  border-style: solid;
+  border-color: var(--color-grid);
+  background: var(--color-surface);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.taskTrayItem:not(:disabled):hover {
+  border-color: var(--color-accent);
+}
+
+.taskTrayItem[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-brand);
+}
+
+.taskTrayItem.isOverdue:not([aria-pressed='true']) {
+  border-color: color-mix(in srgb, var(--color-red) 60%, transparent);
+}
+
+.taskTrayItemTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.taskTrayItemMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  opacity: 0.8;
+}
+
+.taskTrayItem--high .taskTrayItemTitle::before,
+.taskTrayItem--urgent .taskTrayItemTitle::before {
+  content: '!';
+  margin-right: 2px;
+  color: var(--color-red);
+}
+
+.taskTrayItem[aria-pressed='true'] .taskTrayItemTitle::before {
+  color: inherit;
+}

@@ -78,6 +78,9 @@ const ERROR_CODES = [
   'taskNotFound',
   'taskChanged',
   'tooManyTasks',
+  'saveTemplatesFailed',
+  'templateExists',
+  'tooManyTemplates',
   'invalidAssignee',
 ] as const
 

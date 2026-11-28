@@ -11,6 +11,7 @@ import { caldav } from './caldav.ts'
 import { bookings } from './bookings.ts'
 import { peers } from './peers.ts'
 import { tasks } from './tasks.ts'
+import { templates } from './templates.ts'
 import { calendar, views } from './calendar.ts'
 import { colors, common, errors, recurrence, themes, validation } from './core.ts'
 
@@ -35,4 +36,5 @@ export const fr: Messages = {
   bookings,
   peers,
   tasks,
+  templates,
 }

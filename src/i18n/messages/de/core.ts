@@ -106,6 +106,9 @@ export const errors: Messages['errors'] = {
   taskNotFound: 'Die Aufgabe wurde nicht gefunden.',
   taskChanged: 'Jemand hat diese Aufgabe inzwischen geändert. Lade sie neu.',
   tooManyTasks: 'Dieser Kalender hat schon 5000 Aufgaben.',
+  saveTemplatesFailed: 'Die Vorlagen konnten nicht lokal gespeichert werden.',
+  templateExists: 'Eine Vorlage mit diesem Namen gibt es schon.',
+  tooManyTemplates: 'Du kannst höchstens 50 Vorlagen speichern.',
   invalidAssignee: 'Aufgaben lassen sich nur Mitgliedern des Kalenders zuweisen.',
   status: {
     400: 'Die Anfrage war ungültig.',

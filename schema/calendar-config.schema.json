@@ -232,6 +232,16 @@
           "type": "boolean",
           "default": true,
           "description": "A guided tour on first use that highlights and explains the main controls, including tasks and automatic planning. Each user sees it once per device; it can be started again from the calendar menu."
+        },
+        "dailyDigest": {
+          "type": "boolean",
+          "default": true,
+          "description": "A morning overview of the day by push notification or email: events, tasks due and overlaps, at a time each user picks under Settings > Notifications. Sent by the backend, so it needs the push or emailNotifications feature; not available in local mode."
+        },
+        "templates": {
+          "type": "boolean",
+          "default": true,
+          "description": "Templates for events and tasks: saved from the dialog, picked in the quick entry and the dialog, managed under Settings > Templates. Needs the /templates endpoints in remote mode."
         }
       }
     },

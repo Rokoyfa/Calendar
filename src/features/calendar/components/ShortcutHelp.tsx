@@ -16,6 +16,7 @@ type ShortcutHelpProps = {
   hasPrint: boolean
   canSwitchCalendar: boolean
   hasDuplicate: boolean
+  canPlanTasks: boolean
   onClose: () => void
 }
 
@@ -33,6 +34,7 @@ export function ShortcutHelp({
   hasPrint,
   canSwitchCalendar,
   hasDuplicate,
+  canPlanTasks,
   onClose,
 }: ShortcutHelpProps) {
   const { m } = useI18n()
@@ -74,6 +76,7 @@ export function ShortcutHelp({
       title: text.actions,
       rows: compact<Row>([
         canCreate && { keys: one('N'), label: m.calendar.newEvent },
+        canPlanTasks && { keys: one('P'), label: m.tasks.tray.title },
         hasSearch && { keys: [['/'], [mod, 'K']], label: m.calendar.search.open },
         hasFilter && { keys: one('F'), label: m.calendar.filter.title },
         hasPrint && { keys: one(mod, 'P'), label: m.calendar.print.open },

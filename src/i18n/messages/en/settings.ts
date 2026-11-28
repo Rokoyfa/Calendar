@@ -10,6 +10,7 @@ export const settings = {
     security: 'Security',
     connections: 'Connections',
     planning: 'Planning',
+    templates: 'Templates',
   },
   dataExport: {
     title: 'Your data',
@@ -33,6 +34,14 @@ export const settings = {
   holidaysAuto: (name: string) => `Automatic: ${name} (recommended)`,
   holidaysOff: 'No holidays',
   holidaysWholeCountry: 'Whole country',
+  digest: {
+    title: 'Daily overview',
+    description: 'Every morning a short overview of your day: events, tasks due and overlaps.',
+    channel: 'Send',
+    channels: { off: 'Off', push: 'As push notification', email: 'By email', both: 'Push notification and email' },
+    time: 'At',
+    hint: 'Only on days with events or tasks due. The time follows your time zone.',
+  },
   notifications: {
     title: 'Emails about events',
     description: 'Emails to your verified address. Reminders by email are sent even when the calendar is closed.',

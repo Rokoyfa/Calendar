@@ -107,6 +107,9 @@ export const errors: Messages['errors'] = {
   taskNotFound: 'Nie znaleziono zadania.',
   taskChanged: 'Ktoś inny zmienił w międzyczasie to zadanie. Wczytaj je ponownie.',
   tooManyTasks: 'Ten kalendarz ma już 5000 zadań.',
+  saveTemplatesFailed: 'Nie udało się zapisać szablonów w tej przeglądarce.',
+  templateExists: 'Szablon o tej nazwie już istnieje.',
+  tooManyTemplates: 'Możesz zapisać maksymalnie 50 szablonów.',
   invalidAssignee: 'Zadania można przypisywać tylko członkom kalendarza.',
   status: {
     400: 'Żądanie było nieprawidłowe.',

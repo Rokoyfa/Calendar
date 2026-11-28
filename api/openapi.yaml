@@ -136,6 +136,8 @@ info:
     | `seriesDeleted` | 409 | A detached event is restored while its series is in the trash |
     | `tooManyColors` | 409 | More than 12 custom colors |
     | `categoryExists` | 409 | A category with this name exists in the calendar |
+    | `templateExists` | 409 | The user has a template of this kind with this name (compared without case and accents) |
+    | `tooManyTemplates` | 409 | More than 50 templates per user |
     | `uidTaken` | 409 | Another event in the calendar already has this `uid` |
     | `tenantLimitReached` | 409 | The tenant reached its limit of users, teams or attachment storage |
     | `tooManyCategories` | 409 | More than 30 categories in a calendar |
@@ -196,6 +198,8 @@ tags:
     description: Deleted events stay in the trash of their calendar for 30 days and can be restored.
   - name: Categories
     description: Categories belong to one calendar. Events carry their ids in `categoryIds`.
+  - name: Templates
+    description: Personal templates for events and tasks. They hold only what fits every calendar, so built-in categories but no calendar categories.
   - name: Attachments
     description: Files on events. Only for members of the event's calendar, never through public links or subscriptions.
   - name: Sharing
@@ -1965,6 +1969,8 @@ paths:
                 planningDayStart: { $ref: '#/components/schemas/PlanningTime' }
                 planningDayEnd: { $ref: '#/components/schemas/PlanningTime' }
                 shareFreeBusy: { type: boolean }
+                dailyDigest: { $ref: '#/components/schemas/DailyDigest' }
+                dailyDigestTime: { $ref: '#/components/schemas/PlanningTime' }
       responses:
         '401': { $ref: '#/components/responses/Problem' }
         '200': { $ref: '#/components/responses/Preferences' }
@@ -2010,6 +2016,73 @@ paths:
       responses:
         '401': { $ref: '#/components/responses/Problem' }
         '200': { $ref: '#/components/responses/Colors' }
+  /templates:
+    get:
+      tags: [Templates]
+      x-feature: templates
+      summary: Templates of the user
+      description: Sorted by kind and name.
+      responses:
+        '401': { $ref: '#/components/responses/Problem' }
+        '200':
+          description: Templates
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Template' } }
+    post:
+      tags: [Templates]
+      x-feature: templates
+      summary: Create a template
+      description: '`409` with `templateExists` when the user has a template of this kind with this name, `409` with `tooManyTemplates` from 50 templates.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TemplateInput' }
+      responses:
+        '401': { $ref: '#/components/responses/Problem' }
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Template' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /templates/{templateId}:
+    parameters:
+      - { name: templateId, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Templates]
+      x-feature: templates
+      summary: Rename a template or replace its content
+      description: The kind stays. Fields left out stay unchanged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { $ref: '#/components/schemas/TemplateName' }
+                content: { oneOf: [{ $ref: '#/components/schemas/EventTemplateContent' }, { $ref: '#/components/schemas/TaskTemplateContent' }] }
+      responses:
+        '401': { $ref: '#/components/responses/Problem' }
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Template' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Templates]
+      x-feature: templates
+      summary: Delete a template
+      responses:
+        '401': { $ref: '#/components/responses/Problem' }
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Problem' }
   /categories:
     get:
       tags: [Categories]
@@ -3441,6 +3514,52 @@ components:
       type: string
       enum: [work, leisure, household, family, health, sport, learning]
       description: Built-in category. The widget shows translated names; only `work` counts as work for the task planner.
+    TemplateName:
+      type: string
+      minLength: 1
+      maxLength: 60
+      description: Trimmed on the server, unique per user and kind (without case and accents)
+    EventTemplateContent:
+      type: object
+      properties:
+        title: { type: string, maxLength: 100, default: '', description: 'Title the event gets, empty to keep the one typed' }
+        allDay: { type: boolean, default: false }
+        durationMinutes:
+          oneOf: [{ type: integer, minimum: 5, maximum: 1440 }, { type: 'null' }]
+          description: Required unless allDay; null for all-day templates
+        location: { type: string, maxLength: 200, default: '' }
+        description: { type: string, maxLength: 2000, default: '' }
+        color: { oneOf: [{ $ref: '#/components/schemas/EventColor' }, { type: 'null' }], default: null, description: null keeps the calendar color }
+        visibility: { type: string, enum: [private, public], default: private }
+        builtinCategories: { type: array, items: { $ref: '#/components/schemas/BuiltinCategory' } }
+        reminders: { type: array, maxItems: 5, items: { type: integer, minimum: 0, maximum: 40320 }, description: Minutes before the start }
+    TaskTemplateContent:
+      type: object
+      properties:
+        title: { type: string, maxLength: 200, default: '' }
+        notes: { type: string, maxLength: 2000, default: '' }
+        estimateMinutes: { oneOf: [{ type: integer, minimum: 1, maximum: 5999 }, { type: 'null' }], default: null }
+        priority: { type: string, enum: [low, normal, high, urgent], default: normal }
+        builtinCategories: { type: array, items: { $ref: '#/components/schemas/BuiltinCategory' } }
+        checklist: { type: array, maxItems: 50, items: { type: string, minLength: 1, maxLength: 200 } }
+        dueInDays: { oneOf: [{ type: integer, minimum: 0, maximum: 365 }, { type: 'null' }], default: null, description: 'Due date in days from the day the task is created, null for no due date' }
+    TemplateInput:
+      type: object
+      required: [kind, name, content]
+      properties:
+        kind: { type: string, enum: [event, task] }
+        name: { $ref: '#/components/schemas/TemplateName' }
+        content: { oneOf: [{ $ref: '#/components/schemas/EventTemplateContent' }, { $ref: '#/components/schemas/TaskTemplateContent' }], description: Content matching the kind }
+    Template:
+      type: object
+      required: [id, kind, name, content, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [event, task] }
+        name: { $ref: '#/components/schemas/TemplateName' }
+        content: { oneOf: [{ $ref: '#/components/schemas/EventTemplateContent' }, { $ref: '#/components/schemas/TaskTemplateContent' }] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
     Category:
       type: object
       required: [id, calendarId, name]
@@ -3523,6 +3642,7 @@ components:
         user: { $ref: '#/components/schemas/User' }
         preferences: { type: object }
         colors: { type: array, items: { type: string } }
+        templates: { type: array, items: { $ref: '#/components/schemas/Template' } }
         memberships: { type: array, items: { type: object } }
         calendars: { type: array, items: { type: object } }
         categories: { type: array, items: { type: object } }
@@ -4036,7 +4156,7 @@ components:
         messages: { type: object, description: Text overrides per language }
     Preferences:
       type: object
-      required: [theme, defaultView, mobileDefaultView, locale, timeZone, holidays, emailInvites, emailChanges, emailReminders, emailChat, emailTaskDue, planningDistribution, planningCountry, planningDayStart, planningDayEnd, shareFreeBusy]
+      required: [theme, defaultView, mobileDefaultView, locale, timeZone, holidays, emailInvites, emailChanges, emailReminders, emailChat, emailTaskDue, planningDistribution, planningCountry, planningDayStart, planningDayEnd, shareFreeBusy, dailyDigest, dailyDigestTime]
       properties:
         theme: { $ref: '#/components/schemas/Theme' }
         defaultView: { $ref: '#/components/schemas/CalendarView' }
@@ -4054,3 +4174,10 @@ components:
         planningDayStart: { allOf: [{ $ref: '#/components/schemas/PlanningTime' }], default: '08:00', description: Earliest time of day for planned task blocks }
         planningDayEnd: { allOf: [{ $ref: '#/components/schemas/PlanningTime' }], default: '20:00', description: 'Latest time of day for planned task blocks, at least one hour after the start' }
         shareFreeBusy: { type: boolean, default: true, description: 'Team members and people the user shares the personal calendar with can see when the user is busy, see POST /free-busy' }
+        dailyDigest: { $ref: '#/components/schemas/DailyDigest' }
+        dailyDigestTime: { allOf: [{ $ref: '#/components/schemas/PlanningTime' }], default: '07:00', description: 'Local time of the daily overview in the time zone of the user' }
+    DailyDigest:
+      type: string
+      enum: ['off', push, email, both]
+      default: 'off'
+      description: 'x-feature dailyDigest. Daily overview of the day (events of the personal view, tasks due or overdue the user is responsible for, number of overlaps) at dailyDigestTime: as push notification (needs push), by email to the confirmed address (needs emailNotifications) or both. Sent once a day and only on days with events or tasks; when the backend was down at that time, it is sent up to two hours late and otherwise skipped. The link opens the day view of that date (?date=YYYY-MM-DD&view=day).'

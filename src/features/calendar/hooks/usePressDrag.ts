@@ -25,12 +25,22 @@ type PressDragHandlers<T> = {
 
 type PressDragOptions<T> = PressDragHandlers<T> & {
   containerRef: RefObject<HTMLElement | null>
+  scrollerRef?: RefObject<HTMLElement | null>
   enabled: boolean
   delay: PressDelay
+  mouseMoveActivates?: boolean
   vibrateMs?: number
 }
 
-export function usePressDrag<T>({ containerRef, enabled, delay, vibrateMs = 10, ...handlers }: PressDragOptions<T>) {
+export function usePressDrag<T>({
+  containerRef,
+  scrollerRef,
+  enabled,
+  delay,
+  mouseMoveActivates = false,
+  vibrateMs = 10,
+  ...handlers
+}: PressDragOptions<T>) {
   const latest = useRef(handlers)
 
   useEffect(() => {
@@ -41,8 +51,10 @@ export function usePressDrag<T>({ containerRef, enabled, delay, vibrateMs = 10, 
     const container = containerRef.current
     if (!container || !enabled) return
 
-    const scroller = container.closest<HTMLElement>('.scrollArea') ?? container
+    const scroller = scrollerRef?.current ?? container.closest<HTMLElement>('.scrollArea') ?? container
     let press: T | null = null
+    let isMousePress = false
+    let hasEnteredScroller = false
     let isActive = false
     let pressTimer: ReturnType<typeof setTimeout> | undefined
     let frame = 0
@@ -54,6 +66,11 @@ export function usePressDrag<T>({ containerRef, enabled, delay, vibrateMs = 10, 
     const autoScroll = () => {
       if (!isActive || !press) return
       if (lastPoint) {
+        const { top, bottom, left, right } = scroller.getBoundingClientRect()
+        const isInside = lastPoint.x >= left && lastPoint.x <= right
+        if (isInside && lastPoint.y > top + EDGE_PX && lastPoint.y < bottom - EDGE_PX) hasEnteredScroller = true
+      }
+      if (lastPoint && hasEnteredScroller) {
         const { top, bottom } = scroller.getBoundingClientRect()
         const step = lastPoint.y < top + EDGE_PX ? -SCROLL_STEP_PX : lastPoint.y > bottom - EDGE_PX ? SCROLL_STEP_PX : 0
         if (step !== 0) {
@@ -95,12 +112,15 @@ export function usePressDrag<T>({ containerRef, enabled, delay, vibrateMs = 10, 
       press = null
       isActive = false
       pressPoint = null
+      hasEnteredScroller = false
     }
 
-    const begin = (target: EventTarget | null, point: Point, wait: number) => {
+    const begin = (target: EventTarget | null, point: Point, wait: number, isMouse: boolean) => {
       press = latest.current.start(target, point)
       if (!press) return false
+      isMousePress = isMouse
       pressPoint = lastPoint = point
+      if (isMouse && mouseMoveActivates) return true
       if (wait > 0) pressTimer = setTimeout(activate, wait)
       else activate()
       return true
@@ -108,19 +128,19 @@ export function usePressDrag<T>({ containerRef, enabled, delay, vibrateMs = 10, 
 
     const track = (point: Point) => {
       lastPoint = point
-      if (isActive && press) latest.current.move(press, point)
-      else if (
-        pressTimer &&
-        pressPoint &&
-        Math.hypot(point.x - pressPoint.x, point.y - pressPoint.y) > MOVE_TOLERANCE_PX
-      )
-        finish(false)
+      if (isActive && press) return latest.current.move(press, point)
+      if (!press || !pressPoint || Math.hypot(point.x - pressPoint.x, point.y - pressPoint.y) <= MOVE_TOLERANCE_PX)
+        return
+      if (isMousePress && mouseMoveActivates) {
+        activate()
+        if (press) latest.current.move(press, point)
+      } else if (pressTimer) finish(false)
     }
 
     const handlePointerDown = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || event.button !== 0 || press) return
-      if (begin(event.target, { x: event.clientX, y: event.clientY }, delay.mouse) && delay.mouse === 0)
-        event.preventDefault()
+      const started = begin(event.target, { x: event.clientX, y: event.clientY }, delay.mouse, true)
+      if (started && (delay.mouse === 0 || mouseMoveActivates)) event.preventDefault()
     }
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -153,7 +173,7 @@ export function usePressDrag<T>({ containerRef, enabled, delay, vibrateMs = 10, 
       if (press) return
       const touch = event.touches[0]
       const target = toHTMLElement(event.target)
-      if (!target || !begin(target, { x: touch.clientX, y: touch.clientY }, delay.touch)) return
+      if (!target || !begin(target, { x: touch.clientX, y: touch.clientY }, delay.touch, false)) return
       touchTarget = target
       touchTarget.addEventListener('touchmove', handleTouchMove, { passive: false })
       touchTarget.addEventListener('touchend', handleTouchEnd)
@@ -193,5 +213,5 @@ export function usePressDrag<T>({ containerRef, enabled, delay, vibrateMs = 10, 
       container.removeEventListener('contextmenu', handleContextMenu)
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [containerRef, enabled, delay.mouse, delay.touch, vibrateMs])
+  }, [containerRef, scrollerRef, enabled, delay.mouse, delay.touch, mouseMoveActivates, vibrateMs])
 }

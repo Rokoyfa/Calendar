@@ -1,6 +1,24 @@
 import type { Messages } from '../types.ts'
 
 export const tasks: Messages['tasks'] = {
+  tray: {
+    title: 'Planifier des tâches',
+    hint: 'Faites glisser une tâche sur une heure, ou sélectionnez-la puis cliquez sur une heure du calendrier.',
+    placing: (title: string) => `Cliquez sur une heure pour «\u00a0${title}\u00a0». Échap annule.`,
+    empty: 'Aucune tâche ouverte.',
+    due: (date: string) => `échéance ${date}`,
+    left: (effort: string) => `reste ${effort}`,
+    planned: 'Entièrement planifiée',
+    deadline: {
+      title: 'Déplacer l’échéance\u00a0?',
+      message: (title: string, due: string, end: string) =>
+        `«\u00a0${title}\u00a0» est à rendre ${due}, mais le bloc se termine ${end}. Déplacer l’échéance à la fin du bloc\u00a0?`,
+      confirm: 'Déplacer et planifier',
+      pending: 'Déplacement …',
+      notAllowed: (title: string) =>
+        `Le bloc se termine après l’échéance de «\u00a0${title}\u00a0» et vous ne pouvez pas modifier la tâche. Choisissez une heure plus tôt.`,
+    },
+  },
   kind: { label: 'Type', event: 'Événement', task: 'Tâche' },
   newTask: 'Nouvelle tâche',
   create: 'Créer',

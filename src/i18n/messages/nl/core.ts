@@ -106,6 +106,9 @@ export const errors: Messages['errors'] = {
   taskNotFound: 'De taak is niet gevonden.',
   taskChanged: 'Iemand anders heeft deze taak intussen gewijzigd. Laad hem opnieuw.',
   tooManyTasks: 'Deze agenda heeft al 5000 taken.',
+  saveTemplatesFailed: 'De sjablonen konden niet in deze browser worden opgeslagen.',
+  templateExists: 'Er bestaat al een sjabloon met deze naam.',
+  tooManyTemplates: 'Je kunt maximaal 50 sjablonen opslaan.',
   invalidAssignee: 'Taken kunnen alleen aan leden van de agenda worden toegewezen.',
   status: {
     400: 'Het verzoek was ongeldig.',

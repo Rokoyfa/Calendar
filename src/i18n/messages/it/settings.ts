@@ -12,6 +12,7 @@ export const settings: Messages['settings'] = {
     security: 'Sicurezza',
     connections: 'Connessioni',
     planning: 'Pianificazione',
+    templates: 'Modelli',
   },
   dataExport: {
     title: 'I tuoi dati',
@@ -37,6 +38,14 @@ export const settings: Messages['settings'] = {
   holidaysAuto: (name) => `Automatico: ${name} (consigliato)`,
   holidaysOff: 'Nessuna festività',
   holidaysWholeCountry: 'Tutto il paese',
+  digest: {
+    title: 'Riepilogo del giorno',
+    description: 'Ogni mattina un breve riepilogo della tua giornata: eventi, attività in scadenza e sovrapposizioni.',
+    channel: 'Invia',
+    channels: { off: 'Disattivato', push: 'Come notifica push', email: 'Via email', both: 'Notifica push ed email' },
+    time: 'Alle',
+    hint: 'Solo nei giorni con eventi o attività in scadenza. L’ora segue il tuo fuso orario.',
+  },
   notifications: {
     title: 'Email sugli eventi',
     description: 'Email al tuo indirizzo confermato. I promemoria via email arrivano anche se il calendario è chiuso.',

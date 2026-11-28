@@ -107,6 +107,9 @@ export const errors: Messages['errors'] = {
   taskNotFound: 'A tarefa não foi encontrada.',
   taskChanged: 'Outra pessoa alterou esta tarefa enquanto isso. Recarregue-a.',
   tooManyTasks: 'Este calendário já tem 5000 tarefas.',
+  saveTemplatesFailed: 'Não foi possível salvar os modelos neste navegador.',
+  templateExists: 'Já existe um modelo com este nome.',
+  tooManyTemplates: 'Você pode salvar no máximo 50 modelos.',
   invalidAssignee: 'As tarefas só podem ser atribuídas a membros do calendário.',
   status: {
     400: 'A solicitação era inválida.',

@@ -33,7 +33,7 @@ type EventPress = {
   preview: EventPeriod
 }
 
-const findDragPoint = (scope: Document | ShadowRoot, { x, y }: Point, unit: DragUnit): DragPoint | null => {
+export const findDragPoint = (scope: Document | ShadowRoot, { x, y }: Point, unit: DragUnit): DragPoint | null => {
   const cell = scope.elementFromPoint(x, y)?.closest<HTMLElement>('[data-date]')
   const date = cell?.dataset.date
   if (!cell || !date) return null

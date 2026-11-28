@@ -26,7 +26,7 @@ test('adds an event right in the grid and opens all options when wanted', async 
   const quick = page.locator('.quickCreate')
   await expect(quick.locator('.quickCreateWhen')).toContainText('14:00')
   await expect(page.locator('.eventPlanned')).toHaveCount(1)
-  await expect(quick.getByRole('button', { name: 'Speichern' })).toBeDisabled()
+  await expect(quick.getByRole('button', { name: 'Speichern', exact: true })).toBeDisabled()
   await page.keyboard.type('Zahnarzt')
   await page.keyboard.press('Enter')
   await expect(quick).toHaveCount(0)

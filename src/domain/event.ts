@@ -165,7 +165,7 @@ export const getEventColorAttributes = (
 const isReminder = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 0 && (value as number) <= MAX_REMINDER_MINUTES
 
-const parseReminders = (value: unknown) =>
+export const parseReminders = (value: unknown) =>
   Array.isArray(value) ? [...new Set(value.filter(isReminder))].sort((a, b) => a - b).slice(0, MAX_REMINDERS) : []
 
 const parseAttendee = (value: unknown): Attendee | null => {

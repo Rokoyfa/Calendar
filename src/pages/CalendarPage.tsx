@@ -199,6 +199,8 @@ export function CalendarPage() {
         canSetVisibility={canSetVisibility}
         openEvent={link.openEvent}
         onOpenEventDone={link.clear}
+        openDate={link.openDate}
+        onOpenDateDone={link.clear}
         menuItems={menuItems}
         tasks={activePeer ? undefined : tasks}
         headerAccessory={

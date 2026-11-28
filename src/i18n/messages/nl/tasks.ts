@@ -1,6 +1,24 @@
 import type { Messages } from '../types.ts'
 
 export const tasks: Messages['tasks'] = {
+  tray: {
+    title: 'Taken inplannen',
+    hint: 'Sleep een taak naar een tijd, of selecteer hem en klik daarna op een tijd in de agenda.',
+    placing: (title: string) => `Klik op een tijd voor ‘${title}’. Esc annuleert.`,
+    empty: 'Geen open taken.',
+    due: (date: string) => `vervalt ${date}`,
+    left: (effort: string) => `nog ${effort}`,
+    planned: 'Volledig ingepland',
+    deadline: {
+      title: 'Vervaldatum verschuiven?',
+      message: (title: string, due: string, end: string) =>
+        `‘${title}’ vervalt ${due}, maar het blok eindigt ${end}. De vervaldatum naar het einde van het blok verschuiven?`,
+      confirm: 'Verschuiven en inplannen',
+      pending: 'Bezig met verschuiven …',
+      notAllowed: (title: string) =>
+        `Het blok eindigt na de vervaldatum van ‘${title}’ en je mag de taak niet wijzigen. Kies een eerder tijdstip.`,
+    },
+  },
   kind: { label: 'Soort', event: 'Afspraak', task: 'Taak' },
   newTask: 'Nieuwe taak',
   create: 'Maken',

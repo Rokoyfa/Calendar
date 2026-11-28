@@ -23,5 +23,19 @@ export type {
   TaskRepository,
   TaskSetup,
 } from './types/task.ts'
-export { isPlanPreviewEvent, toPlanPreviewEvents } from './utils/planBlocks.ts'
+export {
+  deadlineFor,
+  isAfterDeadline,
+  isPlanPreviewEvent,
+  limitPeriod,
+  periodFrom,
+  remainingMinutes,
+  placedBlockMinutes,
+  toPlacedBlockInput,
+  toPlanPreviewEvents,
+} from './utils/planBlocks.ts'
+export { TaskTray } from './components/TaskTray.tsx'
+export { useOpenTasks } from './hooks/useOpenTasks.ts'
 export { TaskPlanPreviewActions, TaskPlanPreviewBar } from './components/TaskPlanPreviewBar.tsx'
+export { toTaskInput } from './utils/task.ts'
+export { usePlannedMinutes } from './hooks/usePlannedMinutes.ts'

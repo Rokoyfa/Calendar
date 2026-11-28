@@ -1,6 +1,24 @@
 import type { Messages } from '../types.ts'
 
 export const tasks: Messages['tasks'] = {
+  tray: {
+    title: 'Planejar tarefas',
+    hint: 'Arraste uma tarefa para um horário, ou selecione-a e depois clique em um horário do calendário.',
+    placing: (title: string) => `Clique em um horário para “${title}”. Esc cancela.`,
+    empty: 'Nenhuma tarefa aberta.',
+    due: (date: string) => `vence ${date}`,
+    left: (effort: string) => `faltam ${effort}`,
+    planned: 'Totalmente planejada',
+    deadline: {
+      title: 'Mover o prazo?',
+      message: (title: string, due: string, end: string) =>
+        `“${title}” vence ${due}, mas o bloco termina ${end}. Mover o prazo para o fim do bloco?`,
+      confirm: 'Mover e planejar',
+      pending: 'Movendo …',
+      notAllowed: (title: string) =>
+        `O bloco termina depois do prazo de “${title}” e você não pode alterar a tarefa. Escolha um horário mais cedo.`,
+    },
+  },
   kind: { label: 'Tipo', event: 'Evento', task: 'Tarefa' },
   newTask: 'Nova tarefa',
   create: 'Criar',

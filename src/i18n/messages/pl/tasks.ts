@@ -1,6 +1,24 @@
 import type { Messages } from '../types.ts'
 
 export const tasks: Messages['tasks'] = {
+  tray: {
+    title: 'Zaplanuj zadania',
+    hint: 'Przeciągnij zadanie na godzinę albo je wybierz i kliknij godzinę w kalendarzu.',
+    placing: (title: string) => `Kliknij godzinę dla „${title}”. Esc anuluje.`,
+    empty: 'Brak otwartych zadań.',
+    due: (date: string) => `termin ${date}`,
+    left: (effort: string) => `zostało ${effort}`,
+    planned: 'W pełni zaplanowane',
+    deadline: {
+      title: 'Przesunąć termin?',
+      message: (title: string, due: string, end: string) =>
+        `Termin „${title}” to ${due}, ale blok kończy się ${end}. Przesunąć termin na koniec bloku?`,
+      confirm: 'Przesuń i zaplanuj',
+      pending: 'Przesuwanie …',
+      notAllowed: (title: string) =>
+        `Blok kończy się po terminie „${title}”, a nie możesz zmienić zadania. Wybierz wcześniejszą godzinę.`,
+    },
+  },
   kind: { label: 'Rodzaj', event: 'Wydarzenie', task: 'Zadanie' },
   newTask: 'Nowe zadanie',
   create: 'Utwórz',

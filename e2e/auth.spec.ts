@@ -18,7 +18,7 @@ test('works without an account in local mode', async ({ page }) => {
   await page.getByRole('button', { name: 'Neuer Termin', exact: true }).click()
   const dialog = page.locator('dialog[open]')
   await dialog.locator('input[name=title]').fill('Ohne Konto')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.getByText('Ohne Konto')).toBeVisible()
   await page.reload()
   await expect(page.getByText('Ohne Konto')).toBeVisible()

@@ -106,6 +106,9 @@ export const errors: Messages['errors'] = {
   taskNotFound: 'L’attività non è stata trovata.',
   taskChanged: 'Qualcun altro ha modificato questa attività nel frattempo. Ricaricala.',
   tooManyTasks: 'Questo calendario ha già 5000 attività.',
+  saveTemplatesFailed: 'Impossibile salvare i modelli in questo browser.',
+  templateExists: 'Esiste già un modello con questo nome.',
+  tooManyTemplates: 'Puoi salvare al massimo 50 modelli.',
   invalidAssignee: 'Le attività possono essere assegnate solo ai membri del calendario.',
   status: {
     400: 'La richiesta non era valida.',

@@ -34,7 +34,7 @@ test('creates an event in another calendar chosen in the dialog', async ({ brows
   const dialog = page.locator('dialog[open]')
   await dialog.locator('input[name=title]').fill('Planung')
   await chooseCalendar(dialog, 'Projekt')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect.poll(async () => (await eventsOf(user, teamId)).map((event) => event.title)).toEqual(['Planung'])
   expect((await eventsOf(user, 'personal')).map((event) => event.title)).toEqual([])
@@ -49,7 +49,7 @@ test('moves an event to another calendar and back with undo', async ({ browser }
   const dialog = await openEvent(page, 'Sitzung')
   await chooseCalendar(dialog, 'Verein')
   await dialog.locator('input[name=title]').fill('Sitzung (Verein)')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect
     .poll(async () => (await eventsOf(user, teamId)).map((event) => event.title))
@@ -104,7 +104,7 @@ test('keeps a custom repetition from another program when the title changes', as
   await expect(dialog).toContainText('Eigene Regel')
   await dialog.getByRole('tab', { name: 'Allgemein' }).click()
   await dialog.locator('input[name=title]').fill('Monatsabschluss (Team)')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await page.locator('dialog[open]').getByRole('button', { name: 'Alle Termine' }).click()
   await expect
     .poll(async () => (await eventsOf(user, 'personal')).map((event) => [event.title, event.recurrence?.rule]))

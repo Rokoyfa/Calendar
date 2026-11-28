@@ -15,6 +15,7 @@ import { withEventCallbacks, type EventCallbacks } from './eventCallbacks.ts'
 import { ExternalCalendarsProvider } from '../features/external/index.ts'
 import { PushSync } from '../features/push/index.ts'
 import { PageSync } from '../features/pwa/index.ts'
+import { TemplatesProvider } from '../features/templates/index.ts'
 
 type EventCallbacksRef = RefObject<EventCallbacks>
 
@@ -71,6 +72,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       tasks: tasks ? repositories.tasks : undefined,
       freeBusy: freeBusy && isAuthenticated ? repositories.freeBusy : undefined,
       push: push && notifications && isAuthenticated ? repositories.push : undefined,
+      templates: repositories.templates,
     }),
     [
       repositories,
@@ -101,8 +103,10 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
           <ExternalCalendarsProvider>
             <CaldavProvider>
               <PeerCalendarsProvider>
-                {children}
-                {reminders && <ReminderNotices />}
+                <TemplatesProvider>
+                  {children}
+                  {reminders && <ReminderNotices />}
+                </TemplatesProvider>
               </PeerCalendarsProvider>
             </CaldavProvider>
           </ExternalCalendarsProvider>

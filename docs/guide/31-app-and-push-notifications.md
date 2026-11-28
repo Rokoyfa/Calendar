@@ -18,4 +18,4 @@ What your backend has to enforce:
 
 ---
 
-[← Previous](30-finding-a-common-time.md) · [Contents](../../DEVELOPER_GUIDE.md)
+[← Previous](30-finding-a-common-time.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](32-templates-and-daily-overview.md)

@@ -8,6 +8,7 @@ Standardmäßig wird **nur der localStorage** des Browsers verwendet. Die Daten 
 | `calendar.colors.v1` | Eigene Farben als Hex-Werte    |
 | `calendar.tasks.v1`  | Aufgaben als JSON-Array        |
 | `calendar.taskLayout.v1` | Aufgaben als Liste oder Board |
+| `calendar.templates.v1` | Vorlagen für Termine und Aufgaben |
 
 ## Datenmodell eines Termins
 

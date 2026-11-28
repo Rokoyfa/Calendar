@@ -5,7 +5,7 @@ import { useI18n } from '../../../i18n/index.ts'
 import { SegmentedControl } from '../../../components/SegmentedControl.tsx'
 import { Button } from '../../../components/Button.tsx'
 import { Form } from '../../../components/Form.tsx'
-import { ErrorMessage } from '../../../components/StatusMessage.tsx'
+import { ActionFeedback } from '../../../components/StatusMessage.tsx'
 import { Modal } from '../../../components/Modal.tsx'
 import { Tabs, type TabDefinition } from '../../../components/Tabs.tsx'
 import { useAsyncAction } from '../../../hooks/useAsyncAction.ts'
@@ -45,6 +45,13 @@ import { compact } from '../../../utils/list.ts'
 import { RequestDecision, type RequestDecisionOptions } from './RequestDecision.tsx'
 import { FindTimeModal, useFreeBusyRepository, type FoundTime } from '../../freebusy/index.ts'
 import { convertWallTime } from '../../../utils/timeZone.ts'
+import {
+  applyEventTemplate,
+  SaveTemplateButton,
+  TemplateChips,
+  toEventTemplateContent,
+  type EventTemplate,
+} from '../../templates/index.ts'
 
 const NO_CATEGORIES: readonly Category[] = []
 
@@ -162,6 +169,8 @@ export function EventModal({
   const { run: remove, isPending: isDeleting, error: deleteError } = useAsyncAction(async () => onDelete?.())
   const freeBusy = useFreeBusyRepository()
   const [isFindingTime, setFindingTime] = useState(false)
+  const [savedTemplate, setSavedTemplate] = useState<string | null>(null)
+  const canUseTemplates = !readOnly && !isRequest
 
   const eventTimeZone = values.timeZone ?? viewerTimeZone
   const canFindTime =
@@ -377,11 +386,22 @@ export function EventModal({
               }}
             />
           )}
+          {mode === 'create' && canUseTemplates && (
+            <TemplateChips<EventTemplate>
+              kind="event"
+              onApply={(template) =>
+                update(applyEventTemplate(values, template.content), ['title', 'startDate', 'start', 'endDate', 'end'])
+              }
+            />
+          )}
           {notice && <p className="formHint eventNotice">{notice}</p>}
           {decision && <RequestDecision {...decision} />}
           <Tabs label={m.events.tabsLabel} tabs={tabs} value={activeTab} stable onChange={setActiveTab} />
 
-          <ErrorMessage message={submitError ?? deleteError} />
+          <ActionFeedback
+            error={submitError ?? deleteError}
+            success={savedTemplate !== null && m.templates.saved(savedTemplate)}
+          />
           <EventSaveConflict
             remoteChange={remoteChange}
             hasConflict={conflict !== null}
@@ -405,6 +425,18 @@ export function EventModal({
               <Button variant="outline" disabled={isPending || isDeleting} onClick={() => onDuplicate(values)}>
                 {m.events.duplicate}
               </Button>
+            )}
+            {canUseTemplates && (
+              <SaveTemplateButton
+                defaultName={values.title.trim()}
+                disabled={isPending || isDeleting}
+                toTemplate={(name) => ({
+                  kind: 'event',
+                  name,
+                  content: toEventTemplateContent(normalizeEventInput(values)),
+                })}
+                onSaved={setSavedTemplate}
+              />
             )}
             <Button variant="secondary" onClick={onClose}>
               {readOnly ? m.common.close : m.common.cancel}

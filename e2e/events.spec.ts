@@ -11,12 +11,12 @@ test('creates, edits and deletes an event', async ({ browser }) => {
   await dialog.locator('input[name=start]').fill('10:00')
   await dialog.locator('input[name=endDate]').fill(today())
   await dialog.locator('input[name=end]').fill('11:30')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.locator('.eventOpen[aria-label^="Training,"]')).toHaveCount(1)
 
   dialog = await openEvent(page, 'Training')
   await dialog.locator('input[name=title]').fill('Training (verlegt)')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.locator('.eventOpen[aria-label^="Training (verlegt),"]')).toHaveCount(1)
 
   dialog = await openEvent(page, 'Training (verlegt)')
@@ -36,7 +36,7 @@ test('changes only one occurrence of a series', async ({ browser }) => {
   await showView(page, 'Woche')
   const dialog = await openEvent(page, 'Lauftreff')
   await dialog.locator('input[name=title]').fill('Lauftreff (Wald)')
-  await dialog.getByRole('button', { name: 'Speichern' }).click()
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await page.locator('dialog[open]').getByRole('button', { name: 'Nur dieser Termin' }).click()
   await expect(page.locator('.eventOpen[aria-label^="Lauftreff (Wald),"]')).toHaveCount(1)
   const { data } = await api<{ title: string }[]>(
