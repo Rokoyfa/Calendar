@@ -19,6 +19,14 @@ export class LocalCategoryRepository implements CategoryRepository {
     this.#categories = new LocalStorageList(storageKey, parseCategory, 'saveCategoriesFailed')
   }
 
+  async listAll() {
+    return this.#categories.read()
+  }
+
+  async clear() {
+    this.#categories.write([])
+  }
+
   async list(calendarIds: readonly string[]) {
     return this.#categories.read().filter((category) => calendarIds.includes(category.calendarId))
   }

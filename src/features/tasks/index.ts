@@ -1,5 +1,5 @@
 export { TasksProvider } from './components/TasksProvider.tsx'
-export { TasksView } from './components/TasksView.tsx'
+export { LazyTasksView } from './components/LazyTasksView.tsx'
 export { TaskPlanningSettings } from './components/TaskPlanningSettings.tsx'
 export { DayTasks, TaskChip } from './components/DayTasks.tsx'
 export { useTaskEditor, type TaskEditor } from './hooks/useTaskEditor.ts'

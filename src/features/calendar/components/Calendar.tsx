@@ -1,4 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
 import type { PopoverAnchor } from '../../../components/AnchoredPopover.tsx'
 import { ErrorMessage } from '../../../components/StatusMessage.tsx'
 import { useHost } from '../../../context/HostContext.ts'
@@ -35,7 +45,7 @@ import {
   TaskPlanPreviewActions,
   TaskPlanPreviewBar,
   TasksProvider,
-  TasksView,
+  LazyTasksView,
   useTaskEditor,
   type TaskAccess,
   type TaskSetup,
@@ -72,29 +82,29 @@ import { useUndo } from '../hooks/useUndo.ts'
 import type { EventSources } from '../types/eventSource.ts'
 import type { CalendarView, CalendarViewProps } from '../types/view.ts'
 import { isDraftEvent, toDraftEvent } from '../utils/draftEvent.ts'
-import { buildPrintDocument } from '../utils/print.ts'
-import { printDocument } from '../utils/printDocument.ts'
-import { readTourSeen, writeTourSeen } from '../utils/tour.ts'
+import { readTourSeen, writeTourSeen } from '../utils/tourSeen.ts'
 import { getEventActions } from '../utils/editorAccess.ts'
 import { useRootElement } from '../../../context/RootElementContext.ts'
-import { AgendaView } from './AgendaView.tsx'
 import { CalendarEventEditor } from './CalendarEventEditor.tsx'
 import { CalendarEventPeek } from './CalendarEventPeek.tsx'
 import { CalendarHeader } from './CalendarHeader.tsx'
 import type { CalendarMenuItem } from './CalendarMenu.tsx'
-import { EventSearchModal } from './EventSearchModal.tsx'
 import { MonthView } from './MonthView.tsx'
-import { OnboardingTour } from './OnboardingTour.tsx'
-import { ShortcutHelp } from './ShortcutHelp.tsx'
 import { QuickCreate } from './QuickCreate.tsx'
 import { TimeGridView } from './TimeGridView.tsx'
 import { UndoNotice } from './UndoNotice.tsx'
-import { YearView } from './YearView.tsx'
-import { CalendarTaskTray, type TrayTask } from './CalendarTaskTray.tsx'
+import type { TrayTask } from './CalendarTaskTray.tsx'
 import { ConfirmModal } from '../../../components/ConfirmModal.tsx'
 import { insertIntoGroup } from '../utils/menuItems.ts'
 import { CheckIcon } from '../../../components/Icons.tsx'
 import type { DragPoint } from '../utils/eventDrag.ts'
+
+const AgendaView = lazy(async () => ({ default: (await import('./AgendaView.tsx')).AgendaView }))
+const YearView = lazy(async () => ({ default: (await import('./YearView.tsx')).YearView }))
+const CalendarTaskTray = lazy(async () => ({ default: (await import('./CalendarTaskTray.tsx')).CalendarTaskTray }))
+const EventSearchModal = lazy(async () => ({ default: (await import('./EventSearchModal.tsx')).EventSearchModal }))
+const OnboardingTour = lazy(async () => ({ default: (await import('./OnboardingTour.tsx')).OnboardingTour }))
+const ShortcutHelp = lazy(async () => ({ default: (await import('./ShortcutHelp.tsx')).ShortcutHelp }))
 
 const VIEW_COMPONENTS: Record<CalendarView, ComponentType<CalendarViewProps>> = {
   day: TimeGridView,
@@ -102,7 +112,7 @@ const VIEW_COMPONENTS: Record<CalendarView, ComponentType<CalendarViewProps>> = 
   month: MonthView,
   year: YearView,
   agenda: AgendaView,
-  tasks: TasksView,
+  tasks: LazyTasksView,
 }
 
 type CalendarProps = {
@@ -388,7 +398,11 @@ export function Calendar({
 
   const closeEditor = editor.close
 
-  const print = () =>
+  const print = async () => {
+    const [{ buildPrintDocument }, { printDocument }] = await Promise.all([
+      import('../utils/print.ts'),
+      import('../utils/printDocument.ts'),
+    ])
     printDocument(
       buildPrintDocument({
         title,
@@ -403,6 +417,7 @@ export function Calendar({
         texts: { allDay: i18n.m.events.allDay, empty: i18n.m.calendar.print.empty },
       }),
     )
+  }
 
   const { openEdit: openTaskEdit } = taskEditor
   const planningDistribution = usePreferences().preferences.planningDistribution
@@ -707,24 +722,26 @@ export function Calendar({
                 onError={setActionError}
               >
                 {showTray && (
-                  <CalendarTaskTray
-                    scrollerRef={mainRef}
-                    blockCalendarIds={blockCalendarIds}
-                    placing={placing?.task ?? null}
-                    isSaving={isPlacing}
-                    isPaused={pendingPlacement !== null}
-                    onPick={setPlacingTask}
-                    onPreview={(item, point) =>
-                      setTaskDrop(
-                        point
-                          ? { task: item.task, period: limitPeriod(pointPeriod(item, point), item.remaining) }
-                          : null,
-                      )
-                    }
-                    onDrop={(item, point) => placeTask(item, pointPeriod(item, point))}
-                    onCancelDrag={() => setTaskDrop(null)}
-                    onClose={toggleTray}
-                  />
+                  <Suspense fallback={null}>
+                    <CalendarTaskTray
+                      scrollerRef={mainRef}
+                      blockCalendarIds={blockCalendarIds}
+                      placing={placing?.task ?? null}
+                      isSaving={isPlacing}
+                      isPaused={pendingPlacement !== null}
+                      onPick={setPlacingTask}
+                      onPreview={(item, point) =>
+                        setTaskDrop(
+                          point
+                            ? { task: item.task, period: limitPeriod(pointPeriod(item, point), item.remaining) }
+                            : null,
+                        )
+                      }
+                      onDrop={(item, point) => placeTask(item, pointPeriod(item, point))}
+                      onCancelDrag={() => setTaskDrop(null)}
+                      onClose={toggleTray}
+                    />
+                  </Suspense>
                 )}
                 <main
                   ref={mainRef}
@@ -732,25 +749,27 @@ export function Calendar({
                   data-view={view}
                   data-placing={placing ? 'task' : undefined}
                 >
-                  <ViewComponent
-                    anchor={anchor}
-                    dates={dates}
-                    today={today}
-                    currentMinutes={now.getHours() * MINUTES_PER_HOUR + now.getMinutes()}
-                    segmentsByDate={segmentsByDate}
-                    canCreate={canCreateInView}
-                    onCreate={(date, hour) => startCreate(createEventInput(date, hour, viewerTimeZone), true)}
-                    onCreateRange={({ first, last }) =>
-                      startCreate(
-                        createEventInputForSlots(first, last, viewerTimeZone),
-                        first.date === last.date && first.hour === last.hour,
-                      )
-                    }
-                    onCreateAllDay={(date) => startCreate(createAllDayEventInput(date))}
-                    onEventSelect={selectEvent}
-                    onShowDay={(date) => showView('day', date)}
-                    onShowMonth={(date) => showView('month', date)}
-                  />
+                  <Suspense fallback={null}>
+                    <ViewComponent
+                      anchor={anchor}
+                      dates={dates}
+                      today={today}
+                      currentMinutes={now.getHours() * MINUTES_PER_HOUR + now.getMinutes()}
+                      segmentsByDate={segmentsByDate}
+                      canCreate={canCreateInView}
+                      onCreate={(date, hour) => startCreate(createEventInput(date, hour, viewerTimeZone), true)}
+                      onCreateRange={({ first, last }) =>
+                        startCreate(
+                          createEventInputForSlots(first, last, viewerTimeZone),
+                          first.date === last.date && first.hour === last.hour,
+                        )
+                      }
+                      onCreateAllDay={(date) => startCreate(createAllDayEventInput(date))}
+                      onEventSelect={selectEvent}
+                      onShowDay={(date) => showView('day', date)}
+                      onShowMonth={(date) => showView('month', date)}
+                    />
+                  </Suspense>
                 </main>
               </TasksProvider>
 
@@ -855,32 +874,38 @@ export function Calendar({
               )}
 
               {shortcutHelp && features.shortcuts && (
-                <ShortcutHelp
-                  views={views}
-                  canNavigate={!definition.isFixed}
-                  canCreate={canCreateHere}
-                  hasSearch={features.search}
-                  hasUndo={features.undo}
-                  hasFilter={hasCategories && !isTaskView}
-                  hasPrint={features.print && !isTaskView}
-                  canSwitchCalendar={shortcutHelp.canSwitchCalendar}
-                  hasDuplicate={features.duplicate && canCreate}
-                  canPlanTasks={canPlaceTasks && isTimeGrid}
-                  onClose={() => setShortcutHelp(null)}
-                />
+                <Suspense fallback={null}>
+                  <ShortcutHelp
+                    views={views}
+                    canNavigate={!definition.isFixed}
+                    canCreate={canCreateHere}
+                    hasSearch={features.search}
+                    hasUndo={features.undo}
+                    hasFilter={hasCategories && !isTaskView}
+                    hasPrint={features.print && !isTaskView}
+                    canSwitchCalendar={shortcutHelp.canSwitchCalendar}
+                    hasDuplicate={features.duplicate && canCreate}
+                    canPlanTasks={canPlaceTasks && isTimeGrid}
+                    onClose={() => setShortcutHelp(null)}
+                  />
+                </Suspense>
               )}
 
               {tourStart && tourScope !== null && (
-                <OnboardingTour options={tourOptions} focusOnStart={tourStart === 'manual'} onClose={closeTour} />
+                <Suspense fallback={null}>
+                  <OnboardingTour options={tourOptions} focusOnStart={tourStart === 'manual'} onClose={closeTour} />
+                </Suspense>
               )}
 
               {isSearchOpen && features.search && (
-                <EventSearchModal
-                  calendarIds={calendarIds}
-                  today={today}
-                  onSelect={openSearchResult}
-                  onClose={() => setIsSearchOpen(false)}
-                />
+                <Suspense fallback={null}>
+                  <EventSearchModal
+                    calendarIds={calendarIds}
+                    today={today}
+                    onSelect={openSearchResult}
+                    onClose={() => setIsSearchOpen(false)}
+                  />
+                </Suspense>
               )}
 
               {actions.pendingDrop && (

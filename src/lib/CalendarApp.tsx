@@ -3,7 +3,7 @@ import type { CalendarDataSource } from '../data/index.ts'
 import { useFeatures } from '../context/HostContext.ts'
 import { AuthProvider, useAuth } from '../features/authorization/index.ts'
 import { CalendarsProvider } from '../features/calendars/index.ts'
-import { PreferencesProvider } from '../features/preferences/index.ts'
+import { PreferencesProvider, TimeZoneSync } from '../features/preferences/index.ts'
 import { ReminderNotices } from '../features/reminders/index.ts'
 import { StorageProvider, type EventRepository } from '../features/storage/index.ts'
 import { CaldavProvider, CaldavEventRepository, withCaldavEvents } from '../features/caldav/index.ts'
@@ -95,6 +95,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       <PushSync />
       <PreferencesProvider>
         <PageSync />
+        <TimeZoneSync />
         <CalendarsProvider
           key={user?.id ?? 'guest'}
           storageScope={user?.id ?? 'guest'}

@@ -38,10 +38,14 @@ export function CalendarTaskTray({
     [tasks, planned.data],
   )
   const [initialData] = useState(planned.data)
-  const [lockedData, setLockedData] = useState<ReadonlyMap<string, number> | null>(null)
-  if (isSaving && lockedData !== planned.data) setLockedData(planned.data)
-  const isLocked =
-    isSaving || isPaused || lockedData === planned.data || (planned.isLoading && planned.data === initialData)
+  const [wasSaving, setWasSaving] = useState(isSaving)
+  const [isAwaitingRefresh, setIsAwaitingRefresh] = useState(false)
+  if (wasSaving !== isSaving) {
+    setWasSaving(isSaving)
+    if (!isSaving) setIsAwaitingRefresh(true)
+  }
+  if (isAwaitingRefresh && !isSaving && !planned.isLoading) setIsAwaitingRefresh(false)
+  const isLocked = isSaving || isPaused || isAwaitingRefresh || (planned.isLoading && planned.data === initialData)
   const toItem = (task: Task): TrayTask => ({ task, remaining: remaining.get(task.id) ?? null })
   useTaskDrop<TrayTask>({
     trayRef,

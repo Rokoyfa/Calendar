@@ -24,7 +24,7 @@ With the feature `dailyDigest`, Settings › Notifications › **Daily overview*
 
 The calendar only stores the choice in the preferences: `dailyDigest` is `off` (default), `push`, `email` or `both`, `dailyDigestTime` is `HH:MM` (default `07:00`), both optional in `StoredPreferences`. Sending is up to the backend:
 
-- **When.** Once per day at `dailyDigestTime` in the user's time zone. Skip days without events and due tasks, and skip a day whose time lies more than two hours back (after a restart), instead of sending late.
+- **When.** Once per day at `dailyDigestTime` in the user's time zone: `timeZone`, or while that is `auto` the `detectedTimeZone` the calendar reports from the browser (never the server's own zone). Skip days without events and due tasks, and skip a day whose time lies more than two hours back (after a restart), instead of sending late.
 - **What.** Events of the calendars in the user's personal view and events they are invited to and have not declined, without pending requests; overlapping pairs; open tasks due by that day where the user is responsible (the assignee, else the creator). Keep it short, at most 20 of each.
 - **Where.** Push only to the user's subscriptions, email only to a verified address and only with `emailNotifications`. Link to `/?date=YYYY-MM-DD&view=day`; the calendar opens that day in the day view.
 

@@ -28,6 +28,8 @@ const task = (fields: Partial<TaskInput> = {}): TaskInput => ({
   checklist: [],
   assigneeId: null,
   recurrence: null,
+  seriesDate: null,
+  seriesTime: null,
   ...fields,
 })
 

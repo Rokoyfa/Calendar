@@ -34,6 +34,8 @@ export type TaskInput = {
   checklist: TaskChecklistInput[]
   assigneeId: string | null
   recurrence: Recurrence | null
+  seriesDate: string | null
+  seriesTime: string | null
 }
 
 export type Task = Omit<TaskInput, 'assigneeId' | 'checklist'> & {

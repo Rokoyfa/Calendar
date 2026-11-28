@@ -60,7 +60,7 @@ const myDataSource: CalendarDataSource = {
 - `connect` returns the repositories for the current state. It is called again on sign-in and sign-out.
 - `createAuthRepository` is optional. Without it there is no sign-in in the widget.
 - `holidays`, `chat`, `categories` and `shared` are optional. Without `chat` there is no chat, without `categories` no categories, without `shared` public links cannot be opened, and without `holidays` they are computed in the browser.
-- `mode: 'remote'` makes the calendar offer to move local events into the account after sign-in.
+- `mode: 'remote'` makes the calendar offer to move local events, tasks and templates (with categories and custom colors) into the account after sign-in. An interrupted move continues where it stopped, without creating anything twice.
 - Optional methods switch their feature on: `events.search`, `events.respond`, `events.setReminders`, `events.subscribe` (live updates), `events.listTrash` / `restore` / `purge` (trash), `events.move` (moving events to another calendar), `calendars.getFeed` / `createFeed` / `deleteFeed`, `calendars.getShare` / `createShare` / `deleteShare`. Without `search` the calendar searches the last and next year itself.
 - Call `onUnauthorized` when a session has run out. `getLanguage` returns the current language for your requests.
 - Errors with a known `code` are shown translated, others with their `message`.

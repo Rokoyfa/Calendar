@@ -1,5 +1,5 @@
 export { StorageProvider } from './context/StorageProvider.tsx'
-export { LocalImportPrompt } from './components/LocalImportPrompt.tsx'
+export { LazyLocalImportPrompt } from './components/LazyLocalImportPrompt.tsx'
 export { useColorRepository, usePreferencesRepository, useStorage } from './hooks/useStorage.ts'
 export type {
   AttachmentRepository,

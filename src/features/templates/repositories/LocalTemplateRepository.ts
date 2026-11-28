@@ -17,6 +17,10 @@ export class LocalTemplateRepository implements TemplateRepository {
     return this.#templates.read()
   }
 
+  async clear() {
+    this.#templates.write([])
+  }
+
   async create(input: TemplateInput) {
     const templates = this.#templates.read()
     if (templates.length >= MAX_TEMPLATES) throw new AppError('tooManyTemplates')

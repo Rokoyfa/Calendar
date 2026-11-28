@@ -188,11 +188,11 @@ src/
    ├─ tasks/                   Aufgaben: Typen, Repositories (lokal und REST), TasksProvider, TaskModal, TasksView, DayTasks, Planer (taskPlanner, workingTimeLaw, TaskPlanModal, TaskPlanningSettings)
    ├─ holidays/                Feiertage: useHolidays (Region auflösen, Quelle wählen), HolidaySettings, Bibliothek date-holidays (lazy)
    ├─ storage/                 Datenspeicherung
-   │  ├─ components/           LocalImportPrompt: lokale Termine ins Konto übernehmen
+   │  ├─ components/           LocalImportPrompt (lazy): lokale Termine, Aufgaben und Vorlagen ins Konto übernehmen
    │  ├─ context/              StorageContext, StorageProvider (inkl. version/invalidate zum Neuladen)
    │  ├─ hooks/                useStorage, useColorRepository, usePreferencesRepository
    │  ├─ types/                storage.ts: alle Repository-Schnittstellen (Vertrag der Daten-Adapter)
-   │  └─ utils/                copyEvents (Termine samt Serien-Verknüpfung kopieren)
+   │  └─ utils/                importLocalData (lokale Daten ins Konto übernehmen, mit Fortschritt)
    ├─ calendars/               Kalenderauswahl (persönlich und Teams), vorbereitet für den Team-Modus
    │  ├─ components/           CalendarSwitcher (Button und Fenster), ActiveCalendarIndicator (Plakette im Kopf),
    │  │                        CalendarPreview (Monatsvorschau), InvitationList (offene Einladungen),

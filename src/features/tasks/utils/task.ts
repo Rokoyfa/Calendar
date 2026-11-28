@@ -34,6 +34,8 @@ export const EMPTY_TASK_INPUT: TaskInput = {
   checklist: [],
   assigneeId: null,
   recurrence: null,
+  seriesDate: null,
+  seriesTime: null,
 }
 
 export const isTaskStatus = (value: unknown): value is TaskStatus =>
@@ -80,6 +82,13 @@ export const nextTaskOccurrence = (dueDate: string, recurrence: Recurrence) => {
   }
 }
 
+type SeriesFields = Pick<TaskInput, 'dueDate' | 'dueTime' | 'recurrence' | 'seriesDate' | 'seriesTime'>
+
+export const seriesPlace = ({ dueDate, dueTime, recurrence, seriesDate, seriesTime }: SeriesFields) =>
+  !dueDate || !recurrence || !seriesDate || (seriesDate === dueDate && seriesTime === dueTime)
+    ? { seriesDate: null, seriesTime: null }
+    : { seriesDate, seriesTime }
+
 export const parseTask = (value: unknown): Task | null => {
   if (!isRecord(value)) return null
   const id = filledTextOrNull(value.id)
@@ -110,6 +119,13 @@ export const parseTask = (value: unknown): Task | null => {
     updatedAt: textOrEmpty(value.updatedAt),
     version: positiveInteger(value.version),
     recurrence: dueDate ? parseTaskRecurrence(value.recurrence) : null,
+    ...seriesPlace({
+      dueDate,
+      dueTime: dueDate && isTime(value.dueTime) ? value.dueTime : null,
+      recurrence: dueDate ? parseTaskRecurrence(value.recurrence) : null,
+      seriesDate: isISODate(value.seriesDate) ? value.seriesDate : null,
+      seriesTime: isTime(value.seriesTime) ? value.seriesTime : null,
+    }),
   }
 }
 
@@ -128,6 +144,8 @@ export const toTaskInput = (task: Task): TaskInput => ({
   checklist: task.checklist.map((item) => ({ ...item })),
   assigneeId: task.assignee?.id ?? null,
   recurrence: task.recurrence,
+  seriesDate: task.seriesDate,
+  seriesTime: task.seriesTime,
 })
 
 export const normalizeTaskInput = (input: TaskInput): TaskInput => ({
@@ -143,6 +161,7 @@ export const normalizeTaskInput = (input: TaskInput): TaskInput => ({
   checklist: input.checklist.map((item) => ({ ...item, title: item.title.trim() })).filter((item) => item.title !== ''),
   assigneeId: input.assigneeId,
   recurrence: input.dueDate && input.recurrence ? { ...input.recurrence, rule: null, dates: [] } : null,
+  ...seriesPlace({ ...input, dueTime: input.dueDate ? input.dueTime : null }),
 })
 
 export const isTaskDone = (task: Pick<Task, 'status'>) => task.status === 'done'

@@ -1971,6 +1971,7 @@ paths:
                 shareFreeBusy: { type: boolean }
                 dailyDigest: { $ref: '#/components/schemas/DailyDigest' }
                 dailyDigestTime: { $ref: '#/components/schemas/PlanningTime' }
+                detectedTimeZone: { oneOf: [{ type: string, maxLength: 64 }, { type: 'null' }] }
       responses:
         '401': { $ref: '#/components/responses/Problem' }
         '200': { $ref: '#/components/responses/Preferences' }
@@ -3721,7 +3722,20 @@ components:
             (`rule` null, `dates` empty). When the task becomes `done`, the next task of the series is created with the next
             due date after `dueDate`, a copy of the task with status `open` and an unchecked checklist; it takes over the
             recurrence (`count` one lower) and the finished task loses it. `count: 1` or a next date after `until` ends the
-            series.
+            series. The next date is counted from `seriesDate` when it is set, otherwise from `dueDate`; the next task then
+            gets `seriesTime` as its due time.
+        seriesDate:
+          oneOf: [{ $ref: '#/components/schemas/ISODate' }, { type: 'null' }]
+          default: null
+          description: |
+            Only for repeating tasks: the date this occurrence had in the series when its due date was moved on its own
+            (for example when a planned block ends after the due date). The series keeps its rhythm from this date, so
+            only this occurrence moves. `null` (together with `seriesTime`) when date and time equal `dueDate` and
+            `dueTime`; `400` without `recurrence`. The next task of the series starts with `null`.
+        seriesTime:
+          oneOf: [{ $ref: '#/components/schemas/Time' }, { type: 'null' }]
+          default: null
+          description: The due time this occurrence had in the series, given with `seriesDate`. The next task takes it as `dueTime`.
     TaskStatus:
       type: string
       enum: [open, inProgress, waiting, done]
@@ -3756,7 +3770,7 @@ components:
           items: { $ref: '#/components/schemas/ISODate' }
     Task:
       type: object
-      required: [id, calendarId, title, notes, dueDate, dueTime, estimateMinutes, status, priority, categoryIds, builtinCategories, checklist, assignee, recurrence, completedAt, completedBy, createdBy, createdAt, updatedAt, version]
+      required: [id, calendarId, title, notes, dueDate, dueTime, estimateMinutes, status, priority, categoryIds, builtinCategories, checklist, assignee, recurrence, seriesDate, seriesTime, completedAt, completedBy, createdBy, createdAt, updatedAt, version]
       properties:
         id: { type: string }
         calendarId: { type: string }
@@ -3781,6 +3795,8 @@ components:
         assignee:
           oneOf: [{ type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }, { type: 'null' }]
         recurrence: { oneOf: [{ $ref: '#/components/schemas/Recurrence' }, { type: 'null' }] }
+        seriesDate: { oneOf: [{ $ref: '#/components/schemas/ISODate' }, { type: 'null' }] }
+        seriesTime: { oneOf: [{ $ref: '#/components/schemas/Time' }, { type: 'null' }] }
         completedAt: { oneOf: [{ type: string, format: date-time }, { type: 'null' }] }
         completedBy:
           oneOf: [{ type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }, { type: 'null' }]
@@ -4156,7 +4172,7 @@ components:
         messages: { type: object, description: Text overrides per language }
     Preferences:
       type: object
-      required: [theme, defaultView, mobileDefaultView, locale, timeZone, holidays, emailInvites, emailChanges, emailReminders, emailChat, emailTaskDue, planningDistribution, planningCountry, planningDayStart, planningDayEnd, shareFreeBusy, dailyDigest, dailyDigestTime]
+      required: [theme, defaultView, mobileDefaultView, locale, timeZone, holidays, emailInvites, emailChanges, emailReminders, emailChat, emailTaskDue, planningDistribution, planningCountry, planningDayStart, planningDayEnd, shareFreeBusy, dailyDigest, dailyDigestTime, detectedTimeZone]
       properties:
         theme: { $ref: '#/components/schemas/Theme' }
         defaultView: { $ref: '#/components/schemas/CalendarView' }
@@ -4176,6 +4192,13 @@ components:
         shareFreeBusy: { type: boolean, default: true, description: 'Team members and people the user shares the personal calendar with can see when the user is busy, see POST /free-busy' }
         dailyDigest: { $ref: '#/components/schemas/DailyDigest' }
         dailyDigestTime: { allOf: [{ $ref: '#/components/schemas/PlanningTime' }], default: '07:00', description: 'Local time of the daily overview in the time zone of the user' }
+        detectedTimeZone:
+          oneOf: [{ type: string, maxLength: 64 }, { type: 'null' }]
+          default: null
+          description: |
+            IANA time zone of the browser the user last used, sent by the calendar when it differs from the stored value.
+            While `timeZone` is `auto`, the backend uses it for everything it schedules or formats for the user (daily
+            overview, reminders, due tasks, planning, free/busy) instead of its own time zone. `400` for an unknown zone.
     DailyDigest:
       type: string
       enum: ['off', push, email, both]

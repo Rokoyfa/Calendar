@@ -103,3 +103,25 @@ test('skips empty days and days that were missed for too long', async () => {
   await api(null, 'POST', '/dev/daily-digests', { at: berlinInstant(later, '11:05') })
   expect(await digestsTo(user)).toHaveLength(0)
 })
+
+test('uses the time zone of the browser while the setting is automatic', async ({ browser }) => {
+  const user = await createUser('Ines')
+  await api(user, 'PATCH', '/preferences', { dailyDigest: 'email', dailyDigestTime: '06:30' })
+  await openAs(browser, user)
+  await expect
+    .poll(
+      async () => (await api<{ detectedTimeZone: string | null }>(user, 'GET', '/preferences')).data.detectedTimeZone,
+    )
+    .toBe('Europe/Berlin')
+  const day = addDays(today(), 4)
+  await api(
+    user,
+    'POST',
+    '/events',
+    eventInput('personal', { title: 'Frühstück', startDate: day, endDate: day, start: '08:00', end: '09:00' }),
+  )
+  await api(null, 'POST', '/dev/daily-digests', { at: berlinInstant(day, '06:20') })
+  expect(await digestsTo(user)).toHaveLength(0)
+  await api(null, 'POST', '/dev/daily-digests', { at: berlinInstant(day, '06:35') })
+  expect(await digestsTo(user)).toHaveLength(1)
+})

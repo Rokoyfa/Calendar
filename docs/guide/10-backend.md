@@ -85,6 +85,8 @@ type PublicHoliday = { date: string; name: string } // GET /holidays, only with 
 // and the task planning: planningDistribution ('even' | 'early' | 'late'), planningCountry ('auto' or a country such as 'DE'),
 // planningDayStart and planningDayEnd ('HH:MM', at least one hour apart)
 // and shareFreeBusy (boolean, default true): whether others may see when the user is busy, see section 30
+// and detectedTimeZone (IANA zone or null): the browser's zone, sent by the component whenever it changes; while timeZone
+// is 'auto', use it for everything you schedule or format for the user (reminders, due tasks, daily overview), not your server's zone
 type Problem = { code: string; message: string }   // every error response
 ```
 

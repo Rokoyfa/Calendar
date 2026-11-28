@@ -1,4 +1,4 @@
-import { isErrorCode, type ErrorCode } from './appError.ts'
+import { isAppError, isErrorCode, type ErrorCode } from './appError.ts'
 
 export type ApiErrorKind = 'http' | 'timeout' | 'network' | 'aborted' | 'parse'
 
@@ -82,6 +82,9 @@ export class ApiError extends Error {
 }
 
 export const isApiError = (error: unknown): error is ApiError => error instanceof ApiError
+
+export const hasErrorCode = (error: unknown, code: ErrorCode) =>
+  (isAppError(error) || isApiError(error)) && error.code === code
 
 export const isUnsupportedEndpoint = (error: unknown) =>
   isApiError(error) && (error.status === 404 || error.status === 405 || error.status === 501)

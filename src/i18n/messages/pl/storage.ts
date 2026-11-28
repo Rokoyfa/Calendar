@@ -2,9 +2,16 @@ import type { Messages } from '../types.ts'
 import { plural } from './grammar.ts'
 
 export const storage: Messages['storage'] = {
-  importTitle: 'Przenieść lokalne wydarzenia?',
-  importMessage: (count) =>
-    `W tej przeglądarce ${count === 1 ? 'jest zapisane jedno wydarzenie' : `zapisano ${count} ${plural(count, 'wydarzenie', 'wydarzenia', 'wydarzeń')}`} bez konta. Czy przenieść je na Twoje konto? Potem ${count === 1 ? 'będzie dostępne' : 'będą dostępne'} na wszystkich Twoich urządzeniach i ${count === 1 ? 'zostanie usunięte' : 'zostaną usunięte'} z tej przeglądarki.`,
+  importTitle: 'Przenieść lokalne dane?',
+  importMessage: (summary) =>
+    `Zapisane w tej przeglądarce bez konta: ${summary}. Czy przenieść wszystko na Twoje konto? Potem będzie dostępne na wszystkich Twoich urządzeniach i zostanie usunięte z tej przeglądarki.`,
+  counts: {
+    events: (count) =>
+      count === 1 ? 'jedno wydarzenie' : `${count} ${plural(count, 'wydarzenie', 'wydarzenia', 'wydarzeń')}`,
+    tasks: (count) => (count === 1 ? 'jedno zadanie' : `${count} ${plural(count, 'zadanie', 'zadania', 'zadań')}`),
+    templates: (count) =>
+      count === 1 ? 'jeden szablon' : `${count} ${plural(count, 'szablon', 'szablony', 'szablonów')}`,
+  },
   importing: 'Przenoszenie …',
   importConfirm: 'Przenieś na moje konto',
   keepLocal: 'Zostaw tylko w tej przeglądarce',

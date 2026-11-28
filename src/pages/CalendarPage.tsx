@@ -13,7 +13,7 @@ import {
   useCalendars,
 } from '../features/calendars/index.ts'
 import { usePreferences } from '../features/preferences/index.ts'
-import { LocalImportPrompt } from '../features/storage/index.ts'
+import { LazyLocalImportPrompt } from '../features/storage/index.ts'
 import { useI18n } from '../i18n/index.ts'
 import { useHost } from '../context/HostContext.ts'
 import { useRootElement } from '../context/RootElementContext.ts'
@@ -212,7 +212,7 @@ export function CalendarPage() {
           </>
         }
       />
-      {user && <LocalImportPrompt userId={user.id} />}
+      {user && <LazyLocalImportPrompt userId={user.id} />}
     </div>
   )
 }

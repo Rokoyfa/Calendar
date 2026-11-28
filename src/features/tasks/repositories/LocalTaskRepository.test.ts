@@ -132,4 +132,17 @@ describe('LocalTaskRepository', () => {
     await repository.setStatus(next.id, 'done')
     expect(await repository.list({ calendarIds: ['personal'], completed: false })).toEqual([])
   })
+
+  it('continues the series from its own date when one occurrence was moved', async () => {
+    const repository = new LocalTaskRepository('test.tasks')
+    const recurrence = { ...createRecurrence('weekly', '2026-11-30'), weekdays: [0] }
+    const task = await repository.create(
+      'personal',
+      input({ dueDate: '2026-12-02', dueTime: '18:00', recurrence, seriesDate: '2026-11-30', seriesTime: '09:00' }),
+    )
+    expect(task.seriesDate).toBe('2026-11-30')
+    await repository.setStatus(task.id, 'done')
+    const [next] = await repository.list({ calendarIds: ['personal'], completed: false })
+    expect(next).toMatchObject({ dueDate: '2026-12-07', dueTime: '09:00', seriesDate: null, seriesTime: null })
+  })
 })

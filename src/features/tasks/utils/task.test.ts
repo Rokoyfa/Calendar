@@ -34,6 +34,8 @@ const task = (fields: Partial<Task>): Task => ({
   updatedAt: '2026-11-01T10:00:00.000Z',
   version: 1,
   recurrence: null,
+  seriesDate: null,
+  seriesTime: null,
   ...fields,
 })
 
@@ -78,6 +80,8 @@ describe('task utils', () => {
         ],
         assigneeId: null,
         recurrence: null,
+        seriesDate: '2026-01-01',
+        seriesTime: null,
       }),
     ).toEqual({
       title: 'A',
@@ -92,6 +96,8 @@ describe('task utils', () => {
       checklist: [{ title: 'Erst', done: false }],
       assigneeId: null,
       recurrence: null,
+      seriesDate: null,
+      seriesTime: null,
     })
   })
 

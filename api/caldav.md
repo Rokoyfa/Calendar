@@ -83,6 +83,9 @@ events or one task; a `PUT` that mixes them, or that turns an event resource int
   they are when a program changes the task.
 - **Done:** marking a repeating task done creates the next task as on the web (a new resource with its own `UID`) and
   removes the `RRULE` from the finished one; its future planned blocks go to the trash.
+- **Moved occurrence:** when one occurrence of a repeating task was moved on its own (`seriesDate`), the `VTODO` carries
+  its moved `DUE`; the server still counts the next task from the series date. A program that changes `DUE` moves
+  the whole series again (`seriesDate` is cleared).
 - **Permissions and limits:** as on the web. Editing needs `update_own_entry`/`update_any_entry`, an assignee without
   them can change the status only on the web. More than 5000 tasks in a calendar answer `507`.
 

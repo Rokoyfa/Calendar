@@ -172,7 +172,14 @@ export function TaskModal({
   })
 
   const update = (changes: Partial<TaskInput>) => {
-    setValues((current) => ({ ...current, ...changes }))
+    setValues((current) => ({
+      ...current,
+      ...changes,
+      ...(('dueDate' in changes && changes.dueDate !== current.dueDate) ||
+      ('dueTime' in changes && changes.dueTime !== current.dueTime)
+        ? { seriesDate: null, seriesTime: null }
+        : {}),
+    }))
     setErrors((current) => ({ ...current, ...Object.fromEntries(Object.keys(changes).map((key) => [key, undefined])) }))
   }
 

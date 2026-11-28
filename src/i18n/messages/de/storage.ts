@@ -1,9 +1,14 @@
 import type { Messages } from '../types.ts'
 
 export const storage: Messages['storage'] = {
-  importTitle: 'Lokale Termine übernehmen?',
-  importMessage: (count) =>
-    `In diesem Browser ${count === 1 ? 'ist ein Termin' : `sind ${count} Termine`} ohne Konto gespeichert. Sollen sie in dein Konto übernommen werden? Danach sind sie auf allen Geräten verfügbar und werden hier lokal entfernt.`,
+  importTitle: 'Lokale Daten übernehmen?',
+  importMessage: (summary) =>
+    `In diesem Browser sind ohne Konto gespeichert: ${summary}. Sollen sie in dein Konto übernommen werden? Danach sind sie auf allen Geräten verfügbar und werden hier lokal entfernt.`,
+  counts: {
+    events: (count) => (count === 1 ? 'ein Termin' : `${count} Termine`),
+    tasks: (count) => (count === 1 ? 'eine Aufgabe' : `${count} Aufgaben`),
+    templates: (count) => (count === 1 ? 'eine Vorlage' : `${count} Vorlagen`),
+  },
   importing: 'Wird übernommen …',
   importConfirm: 'In mein Konto übernehmen',
   keepLocal: 'Nur in diesem Browser behalten',

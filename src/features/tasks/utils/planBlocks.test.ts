@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createRecurrence } from '../../../domain/recurrence.ts'
 import {
   deadlineFor,
   isAfterDeadline,
@@ -35,17 +36,39 @@ describe('placing task blocks', () => {
   })
 
   it('moves the due date to the end of the block', () => {
-    expect(deadlineFor({ dueTime: '12:00' }, periodFrom('2026-12-03', 14 * 60, 90))).toEqual({
+    const plain = { dueDate: '2026-12-01', recurrence: null, seriesDate: null, seriesTime: null }
+    expect(deadlineFor({ ...plain, dueTime: '12:00' }, periodFrom('2026-12-03', 14 * 60, 90))).toEqual({
       dueDate: '2026-12-03',
       dueTime: '15:30',
+      seriesDate: null,
+      seriesTime: null,
     })
-    expect(deadlineFor({ dueTime: null }, periodFrom('2026-12-03', 14 * 60, 90))).toEqual({
+    expect(deadlineFor({ ...plain, dueTime: null }, periodFrom('2026-12-03', 14 * 60, 90))).toEqual({
       dueDate: '2026-12-03',
       dueTime: null,
+      seriesDate: null,
+      seriesTime: null,
     })
-    expect(deadlineFor({ dueTime: '08:00' }, periodFrom('2026-12-03', 22 * 60, 120))).toEqual({
+    expect(deadlineFor({ ...plain, dueTime: '08:00' }, periodFrom('2026-12-03', 22 * 60, 120))).toEqual({
       dueDate: '2026-12-03',
       dueTime: null,
+      seriesDate: null,
+      seriesTime: null,
     })
+  })
+
+  it('keeps the place in the series when one occurrence of a repeating task moves', () => {
+    const recurrence = createRecurrence('weekly', '2026-12-01')
+    const moved = deadlineFor(
+      { dueDate: '2026-12-01', dueTime: '09:00', recurrence, seriesDate: null, seriesTime: null },
+      periodFrom('2026-12-02', 600, 60),
+    )
+    expect(moved).toEqual({ dueDate: '2026-12-02', dueTime: '11:00', seriesDate: '2026-12-01', seriesTime: '09:00' })
+    expect(
+      deadlineFor(
+        { dueDate: '2026-12-02', dueTime: '11:00', recurrence, seriesDate: '2026-12-01', seriesTime: '09:00' },
+        periodFrom('2026-12-04', 600, 60),
+      ).seriesDate,
+    ).toBe('2026-12-01')
   })
 })

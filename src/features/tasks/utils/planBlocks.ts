@@ -39,11 +39,16 @@ export const isAfterDeadline = (task: Pick<Task, 'dueDate' | 'dueTime'>, period:
   return daysBetween(task.dueDate, end.date) * MINUTES_PER_DAY + end.minutes > due
 }
 
-export const deadlineFor = (task: Pick<Task, 'dueTime'>, period: EventPeriod) => {
+export const deadlineFor = (
+  task: Pick<Task, 'dueDate' | 'dueTime' | 'recurrence' | 'seriesDate' | 'seriesTime'>,
+  period: EventPeriod,
+) => {
   const end = wallEnd(period)
   return {
     dueDate: end.date,
     dueTime: task.dueTime === null || end.minutes === MINUTES_PER_DAY ? null : minutesToTime(end.minutes),
+    seriesDate: task.recurrence ? (task.seriesDate ?? task.dueDate) : null,
+    seriesTime: task.recurrence ? (task.seriesDate ? task.seriesTime : task.dueTime) : null,
   }
 }
 

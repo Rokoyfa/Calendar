@@ -56,12 +56,13 @@ export type Preferences = {
   shareFreeBusy: boolean
   dailyDigest: DailyDigest
   dailyDigestTime: string
+  detectedTimeZone: string | null
 }
 
 export type PlanningPreferenceKey = 'planningDistribution' | 'planningCountry' | 'planningDayStart' | 'planningDayEnd'
 
 type OptionalPreferenceKey =
-  PlanningPreferenceKey | 'shareFreeBusy' | 'emailTaskDue' | 'dailyDigest' | 'dailyDigestTime'
+  PlanningPreferenceKey | 'shareFreeBusy' | 'emailTaskDue' | 'dailyDigest' | 'dailyDigestTime' | 'detectedTimeZone'
 
 export type StoredPreferences = Omit<Preferences, OptionalPreferenceKey> &
   Partial<Pick<Preferences, OptionalPreferenceKey>>
@@ -85,6 +86,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   shareFreeBusy: true,
   dailyDigest: 'off',
   dailyDigestTime: '07:00',
+  detectedTimeZone: null,
 }
 
 const COMPACT_MAX_WIDTH = 700
@@ -111,6 +113,7 @@ export const parsePreferences = (value: unknown): Preferences => {
     shareFreeBusy,
     dailyDigest,
     dailyDigestTime,
+    detectedTimeZone,
   } = asRecord(value)
   const hasWindow =
     typeof planningDayStart === 'string' &&
@@ -137,6 +140,7 @@ export const parsePreferences = (value: unknown): Preferences => {
     shareFreeBusy: typeof shareFreeBusy === 'boolean' ? shareFreeBusy : DEFAULT_PREFERENCES.shareFreeBusy,
     dailyDigest: isOneOf(DAILY_DIGESTS, dailyDigest) ? dailyDigest : DEFAULT_PREFERENCES.dailyDigest,
     dailyDigestTime: isPlanningTime(dailyDigestTime) ? dailyDigestTime : DEFAULT_PREFERENCES.dailyDigestTime,
+    detectedTimeZone: isTimeZone(detectedTimeZone) ? detectedTimeZone : null,
   }
 }
 

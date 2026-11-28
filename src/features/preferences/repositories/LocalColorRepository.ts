@@ -25,6 +25,10 @@ export class LocalColorRepository implements ColorRepository {
     return this.#colors.update(() => [...colors, normalized])
   }
 
+  async clear() {
+    this.#colors.write([])
+  }
+
   async remove(color: HexColor) {
     const normalized = normalizeHexColor(color)
     return this.#colors.update((colors) => colors.filter((entry) => entry !== normalized))

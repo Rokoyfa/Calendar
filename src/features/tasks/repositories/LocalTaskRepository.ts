@@ -33,6 +33,8 @@ const taskFields = (input: TaskInput, current: Task | null) => {
     builtinCategories,
     checklist,
     recurrence,
+    seriesDate,
+    seriesTime,
   } = normalizeTaskInput(input)
   const known = new Set(current?.checklist.map((item) => item.id) ?? [])
   const used = new Set<string>()
@@ -53,13 +55,15 @@ const taskFields = (input: TaskInput, current: Task | null) => {
     builtinCategories,
     checklist: items,
     recurrence,
+    seriesDate,
+    seriesTime,
     completedAt: completion(current, status),
   }
 }
 
 const nextInSeries = (task: Task): Task | null => {
   if (!task.recurrence || !task.dueDate) return null
-  const next = nextTaskOccurrence(task.dueDate, task.recurrence)
+  const next = nextTaskOccurrence(task.seriesDate ?? task.dueDate, task.recurrence)
   if (!next) return null
   const timestamp = new Date().toISOString()
   return {
@@ -67,7 +71,10 @@ const nextInSeries = (task: Task): Task | null => {
     id: createId(),
     status: 'open',
     dueDate: next.dueDate,
+    dueTime: task.seriesDate ? task.seriesTime : task.dueTime,
     recurrence: next.recurrence,
+    seriesDate: null,
+    seriesTime: null,
     checklist: task.checklist.map((item) => ({ ...item, id: createId(), done: false })),
     completedAt: null,
     completedBy: null,
@@ -86,6 +93,14 @@ export class LocalTaskRepository implements TaskRepository {
   constructor(storageKey = DEFAULT_STORAGE_KEY, blocks?: TaskBlockStore) {
     this.#tasks = new LocalStorageList(storageKey, parseTask, 'saveTasksFailed')
     this.#blocks = blocks
+  }
+
+  async listAll() {
+    return this.#tasks.read()
+  }
+
+  async clear() {
+    this.#tasks.write([])
   }
 
   async list({ calendarIds, from, to, completed }: TaskQuery) {

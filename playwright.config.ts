@@ -38,6 +38,7 @@ export default defineConfig({
         TENANT_CONFIG_FILE: join(dataDir, 'tenant-config.json'),
         CREDENTIAL_KEY_FILE: join(dataDir, 'credential.key'),
         ALLOW_PRIVATE_NETWORK_FETCH: 'true',
+        TZ: 'UTC',
       },
     },
     {
