@@ -1,13 +1,16 @@
 import type { ApiClient } from '../../../utils/api.ts'
+import type { LiveSocket } from '../../../utils/liveSocket.ts'
 import type { PollRepository } from '../../storage/index.ts'
 import type { PollAnswerInput, PollSettings, StoredPollAnswer } from '../utils/poll.ts'
 
 class LazyPollRepository implements PollRepository {
   readonly #api: ApiClient
+  readonly #socket: LiveSocket | undefined
   #loaded: Promise<PollRepository> | null = null
 
-  constructor(api: ApiClient) {
+  constructor(api: ApiClient, socket?: LiveSocket) {
     this.#api = api
+    this.#socket = socket
   }
 
   #repository() {
@@ -15,6 +18,13 @@ class LazyPollRepository implements PollRepository {
       ({ RemotePollRepository }) => new RemotePollRepository(this.#api),
     )
     return this.#loaded
+  }
+
+  subscribe(listener: (pollId: string) => void) {
+    if (!this.#socket) return () => undefined
+    return this.#socket.subscribe((message) => {
+      if (message.type === 'poll.changed' && typeof message.pollId === 'string') listener(message.pollId)
+    })
   }
 
   async list() {
@@ -66,4 +76,5 @@ class LazyPollRepository implements PollRepository {
   }
 }
 
-export const createLazyPollRepository = (api: ApiClient): PollRepository => new LazyPollRepository(api)
+export const createLazyPollRepository = (api: ApiClient, socket?: LiveSocket): PollRepository =>
+  new LazyPollRepository(api, socket)

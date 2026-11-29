@@ -294,6 +294,75 @@ test('notifies invited members and lets them answer in the calendar', async ({ b
   expect(inbox.notifications.filter(({ kind }) => kind === 'pollInvitation')).toEqual([])
 })
 
+test('updates invitations and votes live', async ({ browser }) => {
+  const anna = await createUser('Anna')
+  const ben = await createUser('Ben')
+  const calendarId = await createTeamCalendar(anna, 'Projekt', [ben])
+  const options = [1, 2].map((days) => ({ date: addDays(today(), days), start: '09:00' }))
+  const { data: poll } = await api<ListedPoll>(anna, 'POST', '/polls', {
+    calendarId,
+    title: 'Live',
+    durationMinutes: 30,
+    timeZone: 'Europe/Berlin',
+    options,
+  })
+  const annaPage = await openAs(browser, anna)
+  await showCalendar(annaPage, 'Projekt')
+  await openMenuItem(annaPage, 'Terminumfragen')
+  const details = annaPage.locator('dialog[open]')
+  await details.getByRole('button', { name: /Live/ }).click()
+  await expect(details.getByRole('tab', { name: 'Ergebnis (0)' })).toBeVisible()
+
+  const benPage = await newPageAs(browser, ben)
+  await benPage.goto('/')
+  const bell = benPage.locator('.notificationButton')
+  await expect(bell).toBeVisible()
+  const badgeBefore = await bell.locator('.notificationBadge').count()
+  await api(anna, 'POST', `/polls/${poll.id}/invite`, { emails: [ben.email] })
+  await expect(bell.locator('.notificationBadge')).toHaveText(String(badgeBefore ? 2 : 1))
+  await bell.click()
+  await benPage
+    .locator('.notificationItem', { hasText: 'Anna fragt, wann dir „Live“ passt' })
+    .locator('.notificationOpen')
+    .click()
+  const answer = benPage.locator('dialog[open]')
+  await answer.locator('.pollVote').nth(0).getByRole('button', { name: 'Ja', exact: true }).click()
+  await answer.getByRole('button', { name: 'Antwort senden' }).click()
+  await expect(answer.getByRole('status')).toContainText('deine Antwort ist gespeichert')
+
+  await expect(details.getByRole('tab', { name: 'Ergebnis (1)' })).toBeVisible()
+  await expect(details.locator('.pollResult').nth(0)).toContainText('Ja: Ben')
+
+  await api(null, 'POST', `/poll/${poll.token}/responses`, { name: 'Gast', votes: { [poll.options[0].id]: 'yes' } })
+  await expect(answer.locator('.pollVote').nth(0)).toContainText('2× Ja')
+  await expect(details.locator('.pollResult').nth(0)).toContainText('Ja: Ben und Gast')
+
+  await details.locator('.pollResult').nth(0).getByRole('button', { name: 'Diese Zeit wählen' }).click()
+  await annaPage
+    .locator('dialog[open]', { has: annaPage.getByRole('heading', { name: 'Diese Zeit festlegen?' }) })
+    .getByRole('button', { name: 'Diese Zeit wählen' })
+    .click()
+  await expect(answer.getByRole('heading', { name: 'Die Zeit steht fest' })).toBeVisible()
+})
+
+test('refreshes the public poll page on its own', async ({ page }) => {
+  const anna = await createUser('Anna')
+  const options = [1, 2].map((days) => ({ date: addDays(today(), days), start: '09:00' }))
+  const { data: poll } = await api<ListedPoll>(anna, 'POST', '/polls', {
+    calendarId: 'personal',
+    title: 'Offen',
+    durationMinutes: 30,
+    timeZone: 'Europe/Berlin',
+    options,
+  })
+  await page.clock.install()
+  await page.goto(`/poll/${poll.token}`)
+  await expect(page.locator('.pollVote').nth(0)).toContainText('0× Ja')
+  await api(null, 'POST', `/poll/${poll.token}/responses`, { name: 'Eva', votes: { [poll.options[0].id]: 'yes' } })
+  await page.clock.fastForward(31_000)
+  await expect(page.locator('.pollVote').nth(0)).toContainText('1× Ja')
+})
+
 test('shows the time spent per calendar, category and day', async ({ browser }) => {
   const anna = await createUser('Anna')
   await api(

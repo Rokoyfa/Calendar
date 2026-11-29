@@ -85,7 +85,7 @@ export function restDataSource({
       categories: new RemoteCategoryRepository(api),
       shared: new RemoteSharedCalendarRepository(api),
       bookings: createLazyBookingRepository(api),
-      polls: createLazyPollRepository(api),
+      polls: createLazyPollRepository(api, liveUpdates ? socket : undefined),
       personalSharing: new RemotePersonalSharingRepository(api),
       attachments: new RemoteAttachmentRepository(api),
       chat: chat && socket ? new RemoteChatRepository(api, socket) : undefined,

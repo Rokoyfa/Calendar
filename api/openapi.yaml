@@ -195,6 +195,9 @@ tags:
       Live updates come over a WebSocket at `{base}/chat/socket`, see the Developer Guide section “Event chat”.
       The same WebSocket carries `{ type: 'task.changed', calendarId, taskId, version, changedBy }` after every task
       change (`version` is `null` when the task was deleted or moved away).
+      The same WebSocket carries `{ type: 'poll.changed', pollId }` to the creator of a poll, everyone who answered it
+      with their account and every confirmed account whose address was invited, after every answer and every change,
+      closing or deletion of the poll.
       The same WebSocket carries `{ type: 'event.changed', calendarId, eventId, version, changedBy }` after every change
       to an event (`version` is `null` when it was deleted), see the Developer Guide section “Live updates”.
   - name: Tenant

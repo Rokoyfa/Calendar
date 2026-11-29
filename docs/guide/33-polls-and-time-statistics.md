@@ -22,6 +22,7 @@ What your backend has to do:
 - `GET /polls/{pollId}/invitation` only answers people whose confirmed address was invited, who answered with their account or who created the poll (`404` with `pollNotFound` for everyone else), with the current `token`. Inviting the confirmed address of an account in the tenant creates the notification `pollInvitation` with `poll: { id, title }`; it disappears with the poll.
 - Sending the link by email needs a confirmed address of the creator (`403` with `emailNotVerified`), at most 100 invited addresses per poll (`409` with `tooManyPollInvitees`) and a limit per user and hour.
 - After closing nothing about the poll changes any more (`409` with `pollClosed`). Remove closed polls after 90 days and open ones whose times all lie more than 30 days back.
+- **Live updates.** With `liveUpdates`, send `{ "type": "poll.changed", "pollId" }` over the WebSocket to the creator, everyone who answered with their account and every confirmed account whose address was invited, after every answer and every change, new link, closing or deletion. The poll list and the answer dialog then reload. The public page without sign-in has no WebSocket and reloads the poll every 30 seconds while it is visible, and when it becomes visible again.
 - Include the user's polls (without link and invited addresses) and the answers they gave while signed in in the data export.
 
 Turn the feature off with `features: { polls: false }` or `feature-polls="false"`.

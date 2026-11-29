@@ -189,6 +189,7 @@ export interface PollRepository {
   removeResponse(id: string, responseId: string): Promise<Poll>
   getPublic(token: string, stored: StoredPollAnswer | null): Promise<PublicPoll>
   getInvitation(id: string): Promise<PollInvitation>
+  subscribe?(listener: (pollId: string) => void): () => void
   answer(token: string, input: PollAnswerInput): Promise<SavedPollAnswer>
   changeAnswer(
     token: string,

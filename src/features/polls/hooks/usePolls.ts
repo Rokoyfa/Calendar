@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useAsyncResource } from '../../../hooks/useAsyncResource.ts'
 import type { PollRepository } from '../../storage/index.ts'
 import { chunk, MAX_POLL_INVITES, type Poll, type PollSettings } from '../utils/poll.ts'
@@ -11,6 +11,8 @@ export function usePolls(repository: PollRepository, calendarId: string) {
     [repository, calendarId],
   )
   const { data: polls, error, isLoading, update, reload } = useAsyncResource(load, EMPTY)
+
+  useEffect(() => repository.subscribe?.(() => reload()), [repository, reload])
 
   const replace = useCallback(
     (poll: Poll) => {

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { PageLayout } from '../components/PageLayout.tsx'
 import { ErrorMessage } from '../components/StatusMessage.tsx'
@@ -8,8 +8,27 @@ import { useStorage, type PollRepository } from '../features/storage/index.ts'
 import { useAsyncResource } from '../hooks/useAsyncResource.ts'
 import { useI18n } from '../i18n/index.ts'
 
+const REFRESH_MS = 30_000
+
 function PollView({ initial, token, repository }: { initial: PublicPoll; token: string; repository: PollRepository }) {
   const [poll, setPoll] = useState(initial)
+  useEffect(() => {
+    let isActive = true
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return
+      repository.getPublic(token, readStoredAnswer(token)).then(
+        (next) => isActive && setPoll(next),
+        () => undefined,
+      )
+    }
+    const timer = setInterval(refresh, REFRESH_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      isActive = false
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [repository, token])
   return (
     <PageLayout title={poll.title} back={false}>
       <PollAnswerView poll={poll} token={token} repository={repository} onSaved={setPoll} />
