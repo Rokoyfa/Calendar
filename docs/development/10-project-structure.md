@@ -83,7 +83,8 @@ src/
 │  ├─ Input.tsx                Grundbausteine Input, TextArea, Select, Checkbox, Radio und FileInput mit den
 │  │                           gemeinsamen Klassen; alle Felder bauen darauf auf
 │  ├─ Form.tsx                 Formular mit einheitlichem Aufbau (noValidate, formSection)
-│  ├─ Modal.tsx                Fenster (<dialog>), per Portal direkt in <body>
+│  ├─ Modal.tsx                Fenster (<dialog>), per Portal direkt in <body>; löst ein Fenster ein anderes
+│  │                           im selben Render ab, erscheint es ohne Einblend-Animation (data-handoff)
 │  ├─ FormField.tsx            Beschriftung + Feld + Fehlermeldung (label oder fieldset)
 │  ├─ SelectField.tsx          Auswahlfeld aus Optionsliste
 │  ├─ NumberField.tsx          Ganzzahl mit Einheit
@@ -236,7 +237,7 @@ Jede Schicht darf nur „nach unten“ importieren. `npm run lint` prüft das mi
 | `features/` | `pages`, `lib` |
 | `data/` | `pages`, `lib` |
 
-Zwischen Features gilt zusätzlich: Ein Feature importiert ein anderes nur über dessen `index.ts`. Was ein anderes Feature braucht, wird dort exportiert (Typen mit `export type`). Komponenten, die erst bei Bedarf geladen werden, exportiert das Feature selbst als Lazy-Komponente (z. B. `LazyEventModal`).
+Zwischen Features gilt zusätzlich: Ein Feature importiert ein anderes nur über dessen `index.ts`. Was ein anderes Feature braucht, wird dort exportiert (Typen mit `export type`). Komponenten, die erst bei Bedarf geladen werden, exportiert das Feature selbst als Lazy-Komponente (z. B. `LazyEventModal`). Muss ein solches Fenster ohne Verzögerung erscheinen, etwa beim Wechsel vom neuen Termin zur neuen Aufgabe, baut das Feature es mit `preloadableLazy` aus `utils/preloadableLazy.ts` und exportiert zusätzlich die passende `preload…`-Funktion. Nach dem Vorladen rendert die Komponente direkt statt über `Suspense`, sonst blendet React sie erst rund 300 ms später ein.
 
 ## Regeln
 

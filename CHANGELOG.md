@@ -51,6 +51,7 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 
 ### Changed
 
+- Switching between dialogs, such as from a new event to a new task and back, no longer flickers: the new dialog replaces the old one in the same frame, without a gap and without the fade-in
 - The public booking page shows the free times of one day instead of one week, with arrows for the previous and next day and a month calendar behind the date (like the calendar header) that marks days with free times; it opens on the first free day
 - The developer guide is split into one file per chapter under [`docs/guide/`](docs/guide/01-embedding.md), shipped in the package; [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) is now its table of contents. Chapter numbers stay the same
 - Internal restructuring of the source (shared model in `src/domain/`, repositories next to their features, enforced module boundaries). The public API is unchanged

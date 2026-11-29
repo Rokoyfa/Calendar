@@ -35,7 +35,13 @@ import { addDaysToISODate, MINUTES_PER_HOUR, timeToMinutes, toISODate } from '..
 import { isCaldavCalendarId } from '../../caldav/index.ts'
 import { CategoryFilterModal, useCategories } from '../../categories/index.ts'
 import { ChatProvider, type ChatAccess } from '../../chat/index.ts'
-import { DeleteEventModal, RecurrenceScopeModal, useEvents, type CalendarChoice } from '../../events/index.ts'
+import {
+  DeleteEventModal,
+  preloadEventModal,
+  RecurrenceScopeModal,
+  useEvents,
+  type CalendarChoice,
+} from '../../events/index.ts'
 import { useHolidays } from '../../holidays/index.ts'
 import { isPeerCalendarId } from '../../peers/index.ts'
 import { usePreferences } from '../../preferences/index.ts'
@@ -46,6 +52,7 @@ import {
   TaskPlanPreviewBar,
   TasksProvider,
   LazyTasksView,
+  preloadTaskModal,
   useTaskEditor,
   type TaskAccess,
   type TaskSetup,
@@ -378,6 +385,17 @@ export function Calendar({
   const createNow = () =>
     isTaskView ? taskEditor.openCreate() : editor.openCreate(view === 'day' ? anchor : today, now.getHours())
   const canCreateHere = isTaskView ? canCreateTasks : canCreate
+
+  const isCreatingEvent = shownEditor !== null && !shownEditor.occurrence
+  const isCreatingTask = taskEditor.shown !== null && !taskEditor.shown.task
+
+  useEffect(() => {
+    if (isCreatingEvent && canCreateTasks) preloadTaskModal()
+  }, [isCreatingEvent, canCreateTasks])
+
+  useEffect(() => {
+    if (isCreatingTask && canCreate) preloadEventModal()
+  }, [isCreatingTask, canCreate])
 
   const switchToTask = ({ title, date }: { title: string; date: string | null }) => {
     editor.close()

@@ -20,6 +20,10 @@
   animation: modalIn 150ms ease-out;
 }
 
+.modal[open][data-handoff] {
+  animation: none;
+}
+
 .modal::backdrop {
   background-color: rgba(0, 0, 0, 0.35);
 }

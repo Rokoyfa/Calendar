@@ -128,6 +128,40 @@ test('switches a new event into a task and deletes it again', async ({ browser }
   expect(await tasksOf(user, calendarId)).toEqual([])
 })
 
+test('switches between new event and new task without a frame lacking a dialog', async ({ browser }) => {
+  const user = await createUser('Tilda')
+  const page = await openAs(browser, user)
+  await page.getByRole('button', { name: 'Neuer Termin', exact: true }).click()
+  const dialog = page.locator('dialog[open]')
+  await expect(dialog.locator('.modalTitle')).toHaveText('Neuer Termin')
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(`(() => {
+    const openDialogs = (root) =>
+      root.querySelectorAll('dialog[open]').length +
+      [...root.querySelectorAll('*')].reduce((sum, node) => sum + (node.shadowRoot ? openDialogs(node.shadowRoot) : 0), 0)
+    window.dialogFrames = []
+    const sample = () => {
+      window.dialogFrames.push(openDialogs(document))
+      requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })()`)
+  await dialog.getByRole('button', { name: 'Aufgabe', exact: true }).click()
+  await expect(dialog.locator('.modalTitle')).toHaveText('Neue Aufgabe')
+  await expect(dialog).toHaveAttribute('data-handoff', '')
+  await dialog.getByRole('button', { name: 'Termin', exact: true }).click()
+  await expect(dialog.locator('.modalTitle')).toHaveText('Neuer Termin')
+  await expect(dialog).toHaveAttribute('data-handoff', '')
+  const frames = await page.evaluate<number[]>('window.dialogFrames')
+  expect(frames.length).toBeGreaterThan(0)
+  expect(frames.filter((count) => count !== 1)).toEqual([])
+
+  await dialog.getByRole('button', { name: 'Schließen', exact: true }).click()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Neuer Termin', exact: true }).click()
+  await expect(dialog).not.toHaveAttribute('data-handoff')
+})
+
 test('assigns a team task to a viewer who is notified and may only move it forward', async ({ browser }) => {
   const owner = await createUser('Olivia')
   const member = await createUser('Moritz')

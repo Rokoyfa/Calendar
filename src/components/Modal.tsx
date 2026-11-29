@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useRootElement } from '../context/RootElementContext.ts'
 import { classNames } from '../utils/classNames.ts'
 import { useI18n } from '../i18n/index.ts'
 import { CloseButton } from './RemoveButton.tsx'
+
+let closingDialog: HTMLDialogElement | null = null
 
 type ModalProps = {
   title: string
@@ -27,15 +29,20 @@ export function Modal({
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
     const rootNode = dialog.getRootNode() as Document | ShadowRoot
     const previous = rootNode.activeElement instanceof HTMLElement ? rootNode.activeElement : null
+    if (closingDialog && closingDialog !== dialog) dialog.dataset.handoff = ''
     dialog.showModal()
     dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     return () => {
       dialog.close()
+      closingDialog = dialog
+      queueMicrotask(() => {
+        closingDialog = null
+      })
       if (previous?.isConnected) previous.focus({ preventScroll: true })
     }
   }, [])

@@ -1,5 +1,5 @@
 import { usePreferences } from '../../preferences/index.ts'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getErrorMessage, useI18n } from '../../../i18n/index.ts'
 import type { Category } from '../../../domain/category.ts'
 import type { DateRange } from '../../../utils/date.ts'
@@ -9,8 +9,7 @@ import { useTaskActions, useTaskList } from '../hooks/useTasks.ts'
 import type { TaskEditor } from '../hooks/useTaskEditor.ts'
 import type { Task, TaskPlanPreview, TaskRepository, TaskSetup, TaskStatus } from '../types/task.ts'
 import { groupTasksByDate, isTaskDone, toTaskInput } from '../utils/task.ts'
-
-const TaskModal = lazy(async () => ({ default: (await import('./TaskModal.tsx')).TaskModal }))
+import { LazyTaskModal as TaskModal } from './taskModalLoader.ts'
 
 type PendingStatus = { status: TaskStatus; version: number }
 
