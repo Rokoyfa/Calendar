@@ -11,6 +11,7 @@ import { PageLayout } from '../components/PageLayout.tsx'
 import { ActionFeedback, ErrorMessage } from '../components/StatusMessage.tsx'
 import { EmailTextField, TextField } from '../components/TextField.tsx'
 import { useHost } from '../context/HostContext.ts'
+import { DateJump } from '../features/calendar/index.ts'
 import { useViewerTimeZone } from '../context/TimeZoneContext.ts'
 import { useStorage, type BookingRepository } from '../features/storage/index.ts'
 import { useAsyncResource } from '../hooks/useAsyncResource.ts'
@@ -27,13 +28,13 @@ import {
   type BookingSlot,
   type PublicBookingPage,
 } from '../features/bookings/index.ts'
-import { addDaysToISODate, DAYS_PER_WEEK, fromISODate, startOfWeekISO, timeToMinutes } from '../utils/date.ts'
+import { addDaysToISODate, addMonthsToISODate, endOfMonthISO, startOfMonthISO, timeToMinutes } from '../utils/date.ts'
 import { getEventColorAttributes } from '../domain/event.ts'
 import { formatTimeZoneLabel, fromInstant } from '../utils/timeZone.ts'
 import { normalizeEmail, validateEmail } from '../utils/validation.ts'
 import { TextArea } from '../components/Input.tsx'
 
-const MAX_WEEKS_AHEAD = 53
+const MAX_DAYS_AHEAD = 371
 const NO_SLOTS: string[] = []
 
 type BookerValues = { name: string; email: string; note: string }
@@ -63,6 +64,21 @@ function BookingHeader({ page }: { page: PublicBookingPage }) {
   )
 }
 
+const monthRange = (month: string) => ({
+  from: addDaysToISODate(startOfMonthISO(month), -1),
+  to: addDaysToISODate(endOfMonthISO(month), 1),
+})
+
+const MAX_MONTHS_SEARCHED = 12
+
+function useMonthSlots(token: string, repository: BookingRepository, month: string, refreshKey: number) {
+  const viewerTimeZone = useViewerTimeZone()
+  const load = useCallback(() => repository.listSlots(token, monthRange(month)), [repository, token, month])
+  const { data, error, isLoading } = useAsyncResource(load, NO_SLOTS, refreshKey)
+  const days = useMemo(() => groupBookingSlots(toBookingSlots(data, viewerTimeZone)), [data, viewerTimeZone])
+  return { days, error, isLoading, month: isLoading ? null : month }
+}
+
 function SlotPicker({
   token,
   repository,
@@ -79,63 +95,82 @@ function SlotPicker({
   const text = i18n.m.bookings.public
   const viewerTimeZone = useViewerTimeZone()
   const [openedAt] = useState(() => Date.now())
-  const firstWeek = startOfWeekISO(fromInstant(openedAt, viewerTimeZone).date, format.firstDay)
-  const [weekStart, setWeekStart] = useState(firstWeek)
-  const lastWeek = addDaysToISODate(firstWeek, (MAX_WEEKS_AHEAD - 1) * DAYS_PER_WEEK)
-  const weekEnd = addDaysToISODate(weekStart, DAYS_PER_WEEK - 1)
-  const load = useCallback(
-    () => repository.listSlots(token, { from: addDaysToISODate(weekStart, -1), to: addDaysToISODate(weekEnd, 1) }),
-    [repository, token, weekStart, weekEnd],
-  )
-  const { data, error, isLoading } = useAsyncResource(load, NO_SLOTS, refreshKey)
-  const days = useMemo(
-    () =>
-      groupBookingSlots(
-        toBookingSlots(data, viewerTimeZone).filter((slot) => slot.date >= weekStart && slot.date <= weekEnd),
-      ),
-    [data, viewerTimeZone, weekStart, weekEnd],
-  )
+  const today = fromInstant(openedAt, viewerTimeZone).date
+  const lastDate = addDaysToISODate(today, MAX_DAYS_AHEAD)
+  const [date, setDate] = useState(today)
+  const [pickerMonth, setPickerMonth] = useState(() => startOfMonthISO(today))
+  const [searched, setSearched] = useState(0)
+  const selected = useMonthSlots(token, repository, startOfMonthISO(date), refreshKey)
+  const picker = useMonthSlots(token, repository, pickerMonth, refreshKey)
+  const slots = selected.days.get(date) ?? []
+  const nextFree = [...selected.days.keys()].filter((day) => day > date && day <= lastDate).sort()[0] ?? null
+
+  if (searched !== -1 && selected.month === startOfMonthISO(date) && !selected.error) {
+    const firstFree = [...selected.days.keys()].filter((day) => day >= date && day <= lastDate).sort()[0]
+    if (firstFree) {
+      setSearched(-1)
+      if (firstFree !== date) setDate(firstFree)
+    } else if (searched < MAX_MONTHS_SEARCHED && date < lastDate) {
+      setSearched(searched + 1)
+      setDate(startOfMonthISO(addMonthsToISODate(startOfMonthISO(date), 1)))
+    } else {
+      setSearched(-1)
+      setDate(today)
+    }
+  }
+  const isSearching = searched !== -1
+
+  const goTo = (next: string) => {
+    setSearched(-1)
+    setDate(next < today ? today : next > lastDate ? lastDate : next)
+  }
 
   return (
-    <section className="bookingSlots" aria-busy={isLoading}>
+    <section className="bookingSlots" aria-busy={selected.isLoading || isSearching}>
       <div className="bookingWeek">
-        <IconButton
-          label={text.previousWeek}
-          disabled={weekStart <= firstWeek}
-          onClick={() => setWeekStart(addDaysToISODate(weekStart, -DAYS_PER_WEEK))}
-        >
+        <IconButton label={text.previousDay} disabled={date <= today} onClick={() => goTo(addDaysToISODate(date, -1))}>
           <ChevronLeftIcon size={18} />
         </IconButton>
-        <h2 className="bookingWeekTitle">{format.weekTitle(fromISODate(weekStart))}</h2>
-        <IconButton
-          label={text.nextWeek}
-          disabled={weekStart >= lastWeek}
-          onClick={() => setWeekStart(addDaysToISODate(weekStart, DAYS_PER_WEEK))}
-        >
+        <h2 className="bookingWeekTitle">
+          <DateJump
+            title={format.longDate(date)}
+            anchor={date}
+            today={today}
+            range={{ from: date, to: date }}
+            shortcut={false}
+            hasEvents={(day) => picker.month === startOfMonthISO(day) && (picker.days.get(day)?.length ?? 0) > 0}
+            isDisabled={(day) => day < today || day > lastDate}
+            onMonthChange={setPickerMonth}
+            onSelect={goTo}
+          />
+        </h2>
+        <IconButton label={text.nextDay} disabled={date >= lastDate} onClick={() => goTo(addDaysToISODate(date, 1))}>
           <ChevronRightIcon size={18} />
         </IconButton>
       </div>
       <p className="formHint">{text.timeZoneHint(formatTimeZoneLabel(viewerTimeZone))}</p>
-      <ErrorMessage message={error} />
-      {isLoading ? (
+      <ErrorMessage message={selected.error} />
+      {selected.isLoading || isSearching ? (
         <p className="emptyHint">{i18n.m.common.loading}</p>
-      ) : days.size === 0 ? (
-        !error && <p className="emptyHint">{text.noSlots}</p>
+      ) : slots.length === 0 ? (
+        !selected.error && (
+          <div className="bookingEmptyDay">
+            <p className="emptyHint">{text.noSlots}</p>
+            {nextFree && (
+              <Button variant="outline" onClick={() => goTo(nextFree)}>
+                {text.nextFree(format.longDate(nextFree))}
+              </Button>
+            )}
+          </div>
+        )
       ) : (
-        <ul className="bookingDays">
-          {[...days].map(([date, slots]) => (
-            <li key={date} className="bookingDay">
-              <h3 className="bookingDayTitle">{format.longDate(date)}</h3>
-              <div className="bookingTimes">
-                {slots.map((slot) => (
-                  <Button key={slot.start} variant="outline" onClick={() => onSelect(slot)}>
-                    {format.time(timeToMinutes(slot.time))}
-                  </Button>
-                ))}
-              </div>
-            </li>
+        <div className="bookingTimes" role="group" aria-label={format.longDate(date)}>
+          {slots.map((slot) => (
+            <Button key={slot.start} variant="outline" onClick={() => onSelect(slot)}>
+              {format.time(timeToMinutes(slot.time))}
+            </Button>
           ))}
-        </ul>
+        </div>
       )}
     </section>
   )

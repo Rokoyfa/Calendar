@@ -15,14 +15,33 @@ type DateJumpProps = {
   today: string
   range: { from: string; to: string }
   onSelect: (date: string) => void
+  shortcut?: boolean
+  hasEvents?: (date: string) => boolean
+  isDisabled?: (date: string) => boolean
+  onMonthChange?: (month: string) => void
 }
 
-export function DateJump({ title, anchor, today, range, onSelect }: DateJumpProps) {
+export function DateJump({
+  title,
+  anchor,
+  today,
+  range,
+  onSelect,
+  shortcut = true,
+  hasEvents,
+  isDisabled,
+  onMonthChange,
+}: DateJumpProps) {
   const { m, format } = useI18n()
   const { features } = useHost()
   const popoverId = useId()
   const popoverRef = useRef<HTMLDivElement>(null)
-  const [month, setMonth] = useState(() => startOfMonthISO(anchor))
+  const [month, setShownMonth] = useState(() => startOfMonthISO(anchor))
+  const setMonth = (next: string) => {
+    setShownMonth(next)
+    onMonthChange?.(next)
+  }
+  const hasShortcut = features.shortcuts && shortcut
   const text = m.calendar.jump
   const select = (date: string) => {
     onSelect(date)
@@ -43,8 +62,8 @@ export function DateJump({ title, anchor, today, range, onSelect }: DateJumpProp
         type="button"
         className="headerTitleButton"
         popoverTarget={popoverId}
-        title={features.shortcuts ? withShortcut(text.open, 'g') : text.open}
-        aria-keyshortcuts={features.shortcuts ? 'G' : undefined}
+        title={hasShortcut ? withShortcut(text.open, 'g') : text.open}
+        aria-keyshortcuts={hasShortcut ? 'G' : undefined}
       >
         {title}
         <span className="headerTitleChevron" aria-hidden="true">
@@ -76,6 +95,8 @@ export function DateJump({ title, anchor, today, range, onSelect }: DateJumpProp
           today={today}
           className="dateJumpMonthGrid"
           isSelected={(date) => date >= range.from && date <= range.to}
+          hasEvents={hasEvents}
+          isDisabled={isDisabled}
           onSelectDay={select}
         />
         <Button variant="outline" block onClick={() => select(today)}>

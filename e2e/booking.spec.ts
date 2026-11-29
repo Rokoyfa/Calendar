@@ -14,14 +14,19 @@ const mailLink = async (to: string, path: string) => {
 }
 
 const firstFreeTime = async (page: Page) => {
+  await expect(page.locator('.bookingSlots[aria-busy="false"]')).toBeVisible()
   const times = page.locator('.bookingTimes button')
-  for (let week = 0; week < 3; week++) {
-    await expect(page.locator('.bookingSlots[aria-busy="false"]')).toBeVisible()
-    if ((await times.count()) > 0) return times.first()
-    await page.getByRole('button', { name: 'Nächste Woche' }).click()
-  }
-  throw new Error('No free time offered')
+  await expect(times.first()).toBeVisible()
+  return times.first()
 }
+
+const addDays = (date: string, days: number) => {
+  const [year, month, day] = date.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
+}
+
+const longDate = (date: string) =>
+  new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 
 test('warns about overlapping events while editing', async ({ browser }) => {
   const user = await createUser('Anna')
@@ -106,6 +111,45 @@ test('books a time through a booking page and cancels it', async ({ browser, pag
   await expect(owner.locator('.calendarSettingCard .badge', { hasText: 'Aus' })).toBeVisible()
   await page.goto(new URL(link).pathname)
   await expect(page.getByText('Diese Buchungsseite gibt es nicht oder sie wurde abgeschaltet.')).toBeVisible()
+})
+
+test('shows one day of free times and jumps between days', async ({ page }) => {
+  const anna = await createUser('Anna')
+  const { data: calendars } = await api<{ id: string }[]>(anna, 'GET', '/calendars')
+  const free = addDays(today(), 3)
+  const weekday = (new Date(`${free}T12:00:00Z`).getUTCDay() + 6) % 7
+  const { data: booking } = await api<{ token: string }>(anna, 'POST', `/calendars/${calendars[0].id}/booking-pages`, {
+    title: 'Sprechstunde',
+    durationMinutes: 30,
+    timeZone: 'Europe/Berlin',
+    minNoticeMinutes: 0,
+    hours: [{ weekday, start: '10:00', end: '11:00' }],
+  })
+  await page.goto(`/book/${booking.token}`)
+  const slots = page.locator('.bookingSlots[aria-busy="false"]')
+  await expect(slots.locator('.headerTitleButton')).toContainText(longDate(free))
+  await expect(slots.locator('.bookingTimes button')).toHaveText(['10:00', '10:30'])
+
+  await page.getByRole('button', { name: 'Nächster Tag' }).click()
+  await expect(slots.locator('.headerTitleButton')).toContainText(longDate(addDays(free, 1)))
+  await expect(slots.getByText('An diesem Tag gibt es keine freien Zeiten.')).toBeVisible()
+  await expect(slots.locator('.bookingTimes')).toHaveCount(0)
+
+  await slots.locator('.headerTitleButton').click()
+  const jump = page.locator('.dateJump:popover-open')
+  await expect(jump.locator('.miniDay.hasEvents').first()).toBeVisible()
+  const yesterday = addDays(today(), -1)
+  if (yesterday.slice(0, 7) !== free.slice(0, 7)) await jump.getByRole('button', { name: 'Vorheriger Monat' }).click()
+  await expect(jump.locator(`.miniDay[title^="${longDate(yesterday)}"]`)).toBeDisabled()
+  if (yesterday.slice(0, 7) !== free.slice(0, 7)) await jump.getByRole('button', { name: 'Nächster Monat' }).click()
+  await jump.locator(`.miniDay[title^="${longDate(free)}"]`).click()
+  await expect(slots.locator('.headerTitleButton')).toContainText(longDate(free))
+  await expect(slots.locator('.bookingTimes button')).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Vorheriger Tag' }).click()
+  await expect(slots.getByRole('button', { name: `Nächster freier Tag: ${longDate(free)}` })).toBeVisible()
+  await slots.getByRole('button', { name: `Nächster freier Tag: ${longDate(free)}` }).click()
+  await expect(slots.locator('.bookingTimes button')).toHaveCount(2)
 })
 
 test('moves search, filter and print into the menu', async ({ browser }) => {

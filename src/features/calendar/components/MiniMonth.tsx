@@ -11,9 +11,19 @@ type MiniMonthProps = {
   getHoliday?: (date: string) => string | undefined
   onSelectDay?: (date: string) => void
   isSelected?: (date: string) => boolean
+  isDisabled?: (date: string) => boolean
 }
 
-export function MiniMonth({ month, today, className, hasEvents, getHoliday, onSelectDay, isSelected }: MiniMonthProps) {
+export function MiniMonth({
+  month,
+  today,
+  className,
+  hasEvents,
+  getHoliday,
+  onSelectDay,
+  isSelected,
+  isDisabled,
+}: MiniMonthProps) {
   const { format } = useI18n()
   return (
     <MonthGrid
@@ -36,6 +46,7 @@ export function MiniMonth({ month, today, className, hasEvents, getHoliday, onSe
             className={dayClassName}
             title={holiday ? `${format.longDate(date)}\n${holiday}` : format.longDate(date)}
             aria-current={isSelected?.(date) || undefined}
+            disabled={isDisabled?.(date)}
             onClick={() => onSelectDay(date)}
           >
             {getDayOfMonth(date)}

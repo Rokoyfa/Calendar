@@ -600,8 +600,14 @@ button.columnHeader:hover {
   font-size: var(--font-size-sm);
 }
 
-button.miniDay:hover {
+button.miniDay:hover:not(:disabled) {
   background-color: var(--color-surface-hover);
+}
+
+button.miniDay:disabled {
+  color: var(--color-muted);
+  opacity: 0.5;
+  cursor: default;
 }
 
 .miniDay.hasEvents::after {

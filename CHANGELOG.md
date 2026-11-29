@@ -51,6 +51,7 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 
 ### Changed
 
+- The public booking page shows the free times of one day instead of one week, with arrows for the previous and next day and a month calendar behind the date (like the calendar header) that marks days with free times; it opens on the first free day
 - The developer guide is split into one file per chapter under [`docs/guide/`](docs/guide/01-embedding.md), shipped in the package; [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) is now its table of contents. Chapter numbers stay the same
 - Internal restructuring of the source (shared model in `src/domain/`, repositories next to their features, enforced module boundaries). The public API is unchanged
 - The title and the calendar badge are always centered in the header, in every language and width; the week number hangs to the right of the title. When the header is too narrow for that, the title moves to its own row
