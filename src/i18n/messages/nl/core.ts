@@ -109,6 +109,12 @@ export const errors: Messages['errors'] = {
   saveTemplatesFailed: 'De sjablonen konden niet in deze browser worden opgeslagen.',
   templateExists: 'Er bestaat al een sjabloon met deze naam.',
   tooManyTemplates: 'Je kunt maximaal 50 sjablonen opslaan.',
+  pollNotFound: 'Deze peiling bestaat niet (meer).',
+  pollClosed: 'Deze peiling is gesloten.',
+  tooManyPolls: 'Je kunt maximaal 50 peilingen hebben.',
+  tooManyPollResponses: 'Deze peiling heeft al het maximum van 200 antwoorden.',
+  tooManyPollInvitees: 'Een peiling kan naar maximaal 100 personen gaan.',
+  pollResponseNotFound: 'Je antwoord is niet gevonden. Antwoord opnieuw.',
   invalidAssignee: 'Taken kunnen alleen aan leden van de agenda worden toegewezen.',
   status: {
     400: 'Het verzoek was ongeldig.',

@@ -116,6 +116,12 @@ export const errors: Record<ErrorCode, string> & {
   saveTemplatesFailed: 'The templates could not be saved in this browser.',
   templateExists: 'A template with this name already exists.',
   tooManyTemplates: 'You can save at most 50 templates.',
+  pollNotFound: 'This poll does not exist (anymore).',
+  pollClosed: 'This poll is closed.',
+  tooManyPolls: 'You can have at most 50 polls.',
+  tooManyPollResponses: 'This poll already has the maximum of 200 answers.',
+  tooManyPollInvitees: 'A poll can be sent to at most 100 people.',
+  pollResponseNotFound: 'Your answer could not be found. Please answer again.',
   invalidAssignee: 'Tasks can only be assigned to members of the calendar.',
   status: {
     400: 'The request was invalid.',

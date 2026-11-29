@@ -28,5 +28,6 @@ export const inbox: Messages['inbox'] = {
     taskDueSoon: (title) => `Die Aufgabe „${title}“ ist bald fällig und noch nicht ganz eingeplant`,
     taskPlanConflict: (actor, event, task) =>
       `„${event}“ von ${actor} überschneidet sich mit eingeplanter Zeit für „${task}“`,
+    pollInvitation: (actor, title) => `${actor} fragt, wann dir „${title}“ passt`,
   },
 }

@@ -42,6 +42,7 @@ const SharedCalendarPage = lazyPage(() => import('./pages/SharedCalendarPage.tsx
 const BookingPage = lazyPage(() => import('./pages/BookingPage.tsx'), 'BookingPage')
 const BookingConfirmPage = lazyPage(() => import('./pages/BookingLinkPage.tsx'), 'BookingConfirmPage')
 const BookingCancelPage = lazyPage(() => import('./pages/BookingLinkPage.tsx'), 'BookingCancelPage')
+const PollPage = lazyPage(() => import('./pages/PollPage.tsx'), 'PollPage')
 
 const loaded = (page: ReactNode) => <Suspense fallback={<PageLoading />}>{page}</Suspense>
 
@@ -71,6 +72,7 @@ const routes: RouteObject[] = [
   { path: ROUTES.booking, element: loaded(<BookingPage />) },
   { path: ROUTES.bookingConfirm, element: loaded(<BookingConfirmPage />) },
   { path: ROUTES.bookingCancel, element: loaded(<BookingCancelPage />) },
+  { path: ROUTES.poll, element: loaded(<PollPage />) },
   { path: '*', element: <Navigate to={ROUTES.calendar} replace /> },
 ]
 

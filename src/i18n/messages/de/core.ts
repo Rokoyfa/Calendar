@@ -109,6 +109,12 @@ export const errors: Messages['errors'] = {
   saveTemplatesFailed: 'Die Vorlagen konnten nicht lokal gespeichert werden.',
   templateExists: 'Eine Vorlage mit diesem Namen gibt es schon.',
   tooManyTemplates: 'Du kannst höchstens 50 Vorlagen speichern.',
+  pollNotFound: 'Diese Umfrage gibt es nicht (mehr).',
+  pollClosed: 'Diese Umfrage ist beendet.',
+  tooManyPolls: 'Du kannst höchstens 50 Umfragen haben.',
+  tooManyPollResponses: 'Diese Umfrage hat schon die höchstens möglichen 200 Antworten.',
+  tooManyPollInvitees: 'Eine Umfrage kann an höchstens 100 Personen gehen.',
+  pollResponseNotFound: 'Deine Antwort wurde nicht gefunden. Bitte antworte erneut.',
   invalidAssignee: 'Aufgaben lassen sich nur Mitgliedern des Kalenders zuweisen.',
   status: {
     400: 'Die Anfrage war ungültig.',

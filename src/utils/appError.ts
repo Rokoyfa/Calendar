@@ -81,6 +81,12 @@ const ERROR_CODES = [
   'saveTemplatesFailed',
   'templateExists',
   'tooManyTemplates',
+  'pollNotFound',
+  'pollClosed',
+  'tooManyPolls',
+  'tooManyPollResponses',
+  'tooManyPollInvitees',
+  'pollResponseNotFound',
   'invalidAssignee',
 ] as const
 

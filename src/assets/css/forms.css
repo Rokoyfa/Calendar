@@ -588,3 +588,193 @@ button.attachmentName:hover {
 .bookingHost {
   align-self: flex-start;
 }
+
+.itemRow--button {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.itemRow--button:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.pollDetails,
+.pollSection,
+.pollResults,
+.pollVotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pollDetails {
+  gap: var(--space-5);
+}
+
+.pollDetails .tabPanel {
+  padding-top: var(--space-4);
+}
+
+.pollOptionInputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pollOptionInput {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pollOptionInput .input {
+  width: auto;
+}
+
+.pollResult,
+.pollVote {
+  padding: var(--space-3);
+  border: 1px solid var(--color-grid);
+  border-radius: var(--radius-md);
+}
+
+.pollResult[data-best] {
+  border-color: var(--color-green);
+}
+
+.pollResultHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.pollResultCounts {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+.pollBar {
+  display: flex;
+  height: 6px;
+  margin: var(--space-2) 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-hover);
+}
+
+.pollBarYes {
+  background-color: var(--color-green);
+}
+
+.pollBarMaybe {
+  background-color: var(--color-yellow);
+}
+
+.pollChosen {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-green) 18%, transparent);
+}
+
+.pollChosenTitle {
+  font-weight: 600;
+}
+
+.pollVote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.pollVote .segment[data-value='yes'].active {
+  background-color: var(--color-green);
+  color: var(--color-on-accent);
+}
+
+.pollVote .segment[data-value='maybe'].active {
+  background-color: var(--color-yellow);
+  color: var(--color-on-yellow);
+}
+
+.timeStats,
+.statsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.statsTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.statsTile {
+  padding: var(--space-3);
+  border: 1px solid var(--color-grid);
+  border-radius: var(--radius-md);
+}
+
+.statsTile dt {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+.statsTile dd {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.statsBars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statsBar {
+  display: grid;
+  grid-template-columns: minmax(80px, 30%) 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+.statsBarLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statsBarTrack {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-hover);
+}
+
+.statsBarFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--event-color);
+}
+
+.statsBarValue {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}

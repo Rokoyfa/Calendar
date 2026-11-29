@@ -32,6 +32,8 @@ const targetOf = (notification: AppNotification, calendarIds: ReadonlySet<string
   if (notification.kind === 'teamInvitation' || notification.kind === 'calendarShareInvitation')
     return SETTINGS_INVITATIONS_PATH
   if (NO_TARGET_KINDS.has(notification.kind)) return null
+  if (notification.kind === 'pollInvitation')
+    return notification.poll ? `${ROUTES.calendar}?${new URLSearchParams({ poll: notification.poll.id })}` : null
   if (TASK_KINDS.has(notification.kind)) {
     const { task } = notification
     if (!task || !calendarIds.has(task.calendarId)) return null
@@ -75,6 +77,8 @@ function ActiveBell({ repository }: { repository: NonNullable<ReturnType<typeof 
       case 'bookingCreated':
       case 'bookingCanceled':
         return text.kinds[notification.kind](title)
+      case 'pollInvitation':
+        return text.kinds.pollInvitation(actor, notification.poll?.title ?? '')
       case 'taskDueSoon':
         return text.kinds.taskDueSoon(notification.task?.title ?? '')
       case 'taskPlanConflict':

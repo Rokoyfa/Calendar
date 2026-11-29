@@ -32,4 +32,4 @@ Turn the feature off with `features: { dailyDigest: false }` or `feature-daily-d
 
 ---
 
-[← Previous](31-app-and-push-notifications.md) · [Contents](../../DEVELOPER_GUIDE.md)
+[← Previous](31-app-and-push-notifications.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](33-polls-and-time-statistics.md)

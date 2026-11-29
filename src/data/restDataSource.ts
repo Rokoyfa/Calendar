@@ -11,7 +11,8 @@ import { RemoteChatRepository, toSocketUrl } from '../features/chat/index.ts'
 import { RemoteEventRepository, RemoteHistoryRepository } from '../features/events/index.ts'
 import { RemoteHolidayRepository } from '../features/holidays/index.ts'
 import { RemoteCalendarRepository, RemoteSharedCalendarRepository } from '../features/calendars/index.ts'
-import { RemoteBookingRepository } from '../features/bookings/index.ts'
+import { createLazyBookingRepository } from '../features/bookings/index.ts'
+import { createLazyPollRepository } from '../features/polls/index.ts'
 import { RemotePersonalSharingRepository } from '../features/peers/index.ts'
 import { RemoteExternalCalendarRepository } from '../features/external/index.ts'
 import { RemoteAppPasswordRepository, RemoteCaldavRepository } from '../features/caldav/index.ts'
@@ -83,7 +84,8 @@ export function restDataSource({
       holidays: holidaySource === 'backend' ? new RemoteHolidayRepository(api) : undefined,
       categories: new RemoteCategoryRepository(api),
       shared: new RemoteSharedCalendarRepository(api),
-      bookings: new RemoteBookingRepository(api),
+      bookings: createLazyBookingRepository(api),
+      polls: createLazyPollRepository(api),
       personalSharing: new RemotePersonalSharingRepository(api),
       attachments: new RemoteAttachmentRepository(api),
       chat: chat && socket ? new RemoteChatRepository(api, socket) : undefined,
@@ -102,7 +104,8 @@ export function restDataSource({
   const guestRepositories = (api: ReturnType<typeof createApi>): DataRepositories => ({
     ...createLocalRepositories(),
     shared: new RemoteSharedCalendarRepository(api),
-    bookings: new RemoteBookingRepository(api),
+    bookings: createLazyBookingRepository(api),
+    polls: createLazyPollRepository(api),
   })
 
   return {

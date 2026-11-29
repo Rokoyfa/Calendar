@@ -109,6 +109,12 @@ export const errors: Messages['errors'] = {
   saveTemplatesFailed: 'Les modèles n’ont pas pu être enregistrés dans ce navigateur.',
   templateExists: 'Un modèle portant ce nom existe déjà.',
   tooManyTemplates: 'Vous pouvez enregistrer au maximum 50\u00a0modèles.',
+  pollNotFound: 'Ce sondage n’existe pas (ou plus).',
+  pollClosed: 'Ce sondage est clôturé.',
+  tooManyPolls: 'Vous pouvez avoir au maximum 50\u00a0sondages.',
+  tooManyPollResponses: 'Ce sondage a déjà atteint le maximum de 200\u00a0réponses.',
+  tooManyPollInvitees: 'Un sondage peut être envoyé à 100\u00a0personnes au maximum.',
+  pollResponseNotFound: 'Votre réponse est introuvable. Veuillez répondre à nouveau.',
   invalidAssignee: 'Les tâches ne peuvent être attribuées qu’aux membres du calendrier.',
   status: {
     400: 'La requête n’était pas valide.',

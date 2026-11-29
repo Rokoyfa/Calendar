@@ -110,6 +110,12 @@ export const errors: Messages['errors'] = {
   saveTemplatesFailed: 'Nie udało się zapisać szablonów w tej przeglądarce.',
   templateExists: 'Szablon o tej nazwie już istnieje.',
   tooManyTemplates: 'Możesz zapisać maksymalnie 50 szablonów.',
+  pollNotFound: 'Ta ankieta nie istnieje (już).',
+  pollClosed: 'Ta ankieta jest zamknięta.',
+  tooManyPolls: 'Możesz mieć maksymalnie 50 ankiet.',
+  tooManyPollResponses: 'Ta ankieta ma już maksymalnie 200 odpowiedzi.',
+  tooManyPollInvitees: 'Ankietę można wysłać maksymalnie do 100 osób.',
+  pollResponseNotFound: 'Nie znaleziono twojej odpowiedzi. Odpowiedz ponownie.',
   invalidAssignee: 'Zadania można przypisywać tylko członkom kalendarza.',
   status: {
     400: 'Żądanie było nieprawidłowe.',

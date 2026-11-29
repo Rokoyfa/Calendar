@@ -175,7 +175,9 @@ src/
    ├─ reminders/               Erinnerungen planen und anzeigen, solange das Widget offen ist (hooks/useReminders, components/ReminderNotices,
    │                           utils/reminders: fällige Erinnerungen, utils/browserNotifications: Erlaubnis für Browser-Benachrichtigungen)
    ├─ attachments/             Anhänge: Repository, AttachmentsField, Typen und Prüfung
-   ├─ bookings/                Buchungsseiten: Repository, BookingPagesSection, BookingPageForm, Wochenzeiten und freie Zeiten (utils/booking)
+   ├─ bookings/                Buchungsseiten: Repository (lazy geladen), BookingPagesSection, BookingPageForm, Wochenzeiten und freie Zeiten (utils/booking)
+   ├─ polls/                   Terminumfragen: Repository (lazy geladen), PollsModal mit PollForm und PollDetails (lazy), Auswertung und gemerkte Antworten (utils/poll)
+   ├─ timeStats/               Zeitauswertung: TimeStatsModal (lazy), Summen nach Kalender, Kategorie, Tag und Monat (utils/timeStats)
    ├─ caldav/                  CalDAV: Server-Konten und App-Passwörter, CaldavProvider, CaldavEventRepository (Termine fremder Server)
    ├─ external/                Abonnierte Kalender (iCal-URL): Repository, Einstellungen, Termine als schreibgeschützte Quelle
    ├─ notifications/           Benachrichtigungen im Kalender: Repository, NotificationBell

@@ -26,5 +26,6 @@ export const inbox = {
     taskDueSoon: (title: string) => `The task “${title}” is due soon and not fully planned yet`,
     taskPlanConflict: (actor: string, event: string, task: string) =>
       `“${event}” by ${actor} overlaps planned time for “${task}”`,
+    pollInvitation: (actor: string, title: string) => `${actor} asks when “${title}” suits you`,
   },
 }

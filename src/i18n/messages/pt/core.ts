@@ -110,6 +110,12 @@ export const errors: Messages['errors'] = {
   saveTemplatesFailed: 'Não foi possível salvar os modelos neste navegador.',
   templateExists: 'Já existe um modelo com este nome.',
   tooManyTemplates: 'Você pode salvar no máximo 50 modelos.',
+  pollNotFound: 'Esta enquete não existe (mais).',
+  pollClosed: 'Esta enquete está encerrada.',
+  tooManyPolls: 'Você pode ter no máximo 50 enquetes.',
+  tooManyPollResponses: 'Esta enquete já tem o máximo de 200 respostas.',
+  tooManyPollInvitees: 'Uma enquete pode ser enviada para no máximo 100 pessoas.',
+  pollResponseNotFound: 'Sua resposta não foi encontrada. Responda novamente.',
   invalidAssignee: 'As tarefas só podem ser atribuídas a membros do calendário.',
   status: {
     400: 'A solicitação era inválida.',

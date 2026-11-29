@@ -15,6 +15,8 @@ const PROBES: Probe[] = [
   { feature: 'search', place: 'menu', name: 'Suchen', role: 'menuitem' },
   { feature: 'print', place: 'menu', name: 'Drucken oder als PDF speichern', role: 'menuitem' },
   { feature: 'shortcuts', place: 'menu', name: 'Tastenkürzel', role: 'menuitem' },
+  { feature: 'polls', place: 'menu', name: 'Terminumfragen', role: 'menuitem' },
+  { feature: 'timeStats', place: 'menu', name: 'Zeitauswertung', role: 'menuitem' },
   { feature: 'notifications', place: 'header', name: 'Benachrichtigungen', role: 'button' },
   { feature: 'tasks', place: 'header', name: 'Aufgaben', role: 'button' },
   { feature: 'tasks', place: 'newEvent', name: 'Aufgabe', role: 'button' },

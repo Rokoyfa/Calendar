@@ -109,6 +109,12 @@ export const errors: Messages['errors'] = {
   saveTemplatesFailed: 'Impossibile salvare i modelli in questo browser.',
   templateExists: 'Esiste già un modello con questo nome.',
   tooManyTemplates: 'Puoi salvare al massimo 50 modelli.',
+  pollNotFound: 'Questo sondaggio non esiste (più).',
+  pollClosed: 'Questo sondaggio è chiuso.',
+  tooManyPolls: 'Puoi avere al massimo 50 sondaggi.',
+  tooManyPollResponses: 'Questo sondaggio ha già il massimo di 200 risposte.',
+  tooManyPollInvitees: 'Un sondaggio può essere inviato al massimo a 100 persone.',
+  pollResponseNotFound: 'La tua risposta non è stata trovata. Rispondi di nuovo.',
   invalidAssignee: 'Le attività possono essere assegnate solo ai membri del calendario.',
   status: {
     400: 'La richiesta non era valida.',

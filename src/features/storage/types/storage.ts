@@ -42,6 +42,15 @@ import type { TaskRepository } from '../../tasks/index.ts'
 import type { FreeBusyRepository } from '../../freebusy/index.ts'
 import type { PushRepository } from '../../push/index.ts'
 import type { TemplateRepository } from '../../templates/index.ts'
+import type {
+  Poll,
+  PollAnswerInput,
+  PollInvitation,
+  PollSettings,
+  PublicPoll,
+  SavedPollAnswer,
+  StoredPollAnswer,
+} from '../../polls/index.ts'
 
 export type EventQuery = DateRange & { calendarIds: readonly string[] }
 
@@ -169,6 +178,26 @@ export interface BookingRepository {
   cancel(token: string): Promise<BookingSummary>
 }
 
+export interface PollRepository {
+  list(): Promise<Poll[]>
+  create(calendarId: string, settings: PollSettings): Promise<Poll>
+  update(id: string, changes: Partial<PollSettings>): Promise<Poll>
+  remove(id: string): Promise<void>
+  renew(id: string): Promise<Poll>
+  invite(id: string, emails: readonly string[]): Promise<Poll>
+  close(id: string, optionId: string): Promise<Poll>
+  removeResponse(id: string, responseId: string): Promise<Poll>
+  getPublic(token: string, stored: StoredPollAnswer | null): Promise<PublicPoll>
+  getInvitation(id: string): Promise<PollInvitation>
+  answer(token: string, input: PollAnswerInput): Promise<SavedPollAnswer>
+  changeAnswer(
+    token: string,
+    stored: StoredPollAnswer | null,
+    responseId: string,
+    input: PollAnswerInput,
+  ): Promise<PublicPoll>
+}
+
 export interface PreferencesRepository {
   get(): Promise<StoredPreferences>
   update(changes: Partial<Preferences>): Promise<StoredPreferences>
@@ -202,6 +231,7 @@ export type StorageRepositories = {
   categories?: CategoryRepository
   shared?: SharedCalendarRepository
   bookings?: BookingRepository
+  polls?: PollRepository
   personalSharing?: PersonalSharingRepository
   peerEvents?: PeerEventSource
   attachments?: AttachmentRepository

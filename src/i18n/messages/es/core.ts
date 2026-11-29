@@ -109,6 +109,12 @@ export const errors: Messages['errors'] = {
   saveTemplatesFailed: 'No se pudieron guardar las plantillas en este navegador.',
   templateExists: 'Ya existe una plantilla con este nombre.',
   tooManyTemplates: 'Puedes guardar como máximo 50 plantillas.',
+  pollNotFound: 'Esta encuesta no existe (ya).',
+  pollClosed: 'Esta encuesta está cerrada.',
+  tooManyPolls: 'Puedes tener como máximo 50 encuestas.',
+  tooManyPollResponses: 'Esta encuesta ya tiene el máximo de 200 respuestas.',
+  tooManyPollInvitees: 'Una encuesta puede enviarse como máximo a 100 personas.',
+  pollResponseNotFound: 'No se encontró tu respuesta. Vuelve a responder.',
   invalidAssignee: 'Las tareas solo se pueden asignar a miembros del calendario.',
   status: {
     400: 'La solicitud no era válida.',

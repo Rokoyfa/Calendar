@@ -27,5 +27,6 @@ export const inbox: Messages['inbox'] = {
     taskAssigned: (actor, title) => `${actor} atribuiu a você a tarefa “${title}”`,
     taskDueSoon: (title) => `A tarefa “${title}” vence em breve e ainda não está totalmente planejada`,
     taskPlanConflict: (actor, event, task) => `“${event}” de ${actor} se sobrepõe ao tempo planejado para “${task}”`,
+    pollInvitation: (actor, title) => `${actor} pergunta quando “${title}” funciona para você`,
   },
 }

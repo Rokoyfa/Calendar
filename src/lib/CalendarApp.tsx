@@ -60,6 +60,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       categories: repositories.categories,
       shared: repositories.shared,
       bookings: repositories.bookings,
+      polls: repositories.polls,
       personalSharing: sharing,
       peerEvents,
       attachments: repositories.attachments,

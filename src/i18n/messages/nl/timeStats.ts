@@ -1,0 +1,28 @@
+import type { Messages } from '../types.ts'
+
+export const timeStats: Messages['timeStats'] = {
+  menu: 'Tijdsoverzicht',
+  title: 'Tijdsoverzicht',
+  period: 'Periode',
+  periods: { week: 'Week', month: 'Maand', year: 'Jaar' },
+  previous: 'Vorige periode',
+  next: 'Volgende periode',
+  today: 'Vandaag',
+  range: (from: string, to: string) => `${from} – ${to}`,
+  total: 'Ingeplande tijd',
+  events: 'Afspraken met tijd',
+  allDay: 'Afspraken voor de hele dag',
+  perDay: 'Per bezette dag',
+  byCalendar: 'Per agenda',
+  byCategory: 'Per categorie',
+  byDay: 'Per dag',
+  byMonth: 'Per maand',
+  uncategorized: 'Zonder categorie',
+  empty: 'Geen afspraken met tijd in deze periode.',
+  hint: 'Geteld worden afspraken met tijd in de getoonde agenda’s. Overlappingen tellen apart, en een afspraak met meerdere categorieën telt bij elke categorie.',
+  tasks: 'Taken',
+  tasksDone: (count: number) => (count === 1 ? '1 taak afgerond' : `${count} taken afgerond`),
+  tasksEstimate: (duration: string) => `Geschatte inspanning daarvan: ${duration}`,
+  tasksPlanned: (duration: string) => `Ingepland in taakblokken: ${duration}`,
+  share: (percent: string) => `${percent} van de tijd`,
+}

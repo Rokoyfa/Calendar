@@ -153,3 +153,15 @@ export const BookingIcon = (props: IconProps) => (
 export const SwapIcon = (props: IconProps) => (
   <IconBase {...props} strokeWidth={2} path="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4" />
 )
+
+export const PollIcon = (props: IconProps) => (
+  <IconBase
+    {...props}
+    strokeWidth={2}
+    path="M4 5h16v14H4zM8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"
+  />
+)
+
+export const ChartIcon = (props: IconProps) => (
+  <IconBase {...props} strokeWidth={2} path="M4 20h16M7 16V10M12 16V5M17 16v-4" />
+)

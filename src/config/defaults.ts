@@ -50,6 +50,8 @@ export const DEFAULT_FEATURES = {
   tips: true,
   dailyDigest: true,
   templates: true,
+  polls: true,
+  timeStats: true,
 }
 
 export type CalendarFeatures = typeof DEFAULT_FEATURES

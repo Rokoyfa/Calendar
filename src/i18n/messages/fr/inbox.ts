@@ -29,5 +29,6 @@ export const inbox: Messages['inbox'] = {
       `La tâche «\u00a0${title}\u00a0» arrive bientôt à échéance et n’est pas encore entièrement planifiée`,
     taskPlanConflict: (actor, event, task) =>
       `«\u00a0${event}\u00a0» de ${actor} chevauche le temps planifié pour «\u00a0${task}\u00a0»`,
+    pollInvitation: (actor, title) => `${actor} demande quand «\u00a0${title}\u00a0» vous convient`,
   },
 }

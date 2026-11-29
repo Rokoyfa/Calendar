@@ -14,6 +14,7 @@ export const ROUTES = {
   booking: '/book/:token',
   bookingConfirm: '/booking/confirm',
   bookingCancel: '/booking/cancel',
+  poll: '/poll/:token',
 } as const
 
 export const calendarSettingsPath = (calendarId: string) =>

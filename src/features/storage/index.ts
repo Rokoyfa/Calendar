@@ -4,6 +4,7 @@ export { useColorRepository, usePreferencesRepository, useStorage } from './hook
 export type {
   AttachmentRepository,
   BookingRepository,
+  PollRepository,
   PersonalSharingRepository,
   PeerEventSource,
   CategoryRepository,

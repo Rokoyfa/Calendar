@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { AccountMenu, EmailVerificationBanner, useAuth } from '../features/authorization/index.ts'
 import { Calendar } from '../features/calendar/index.ts'
 import type { ChatAccess } from '../features/chat/index.ts'
@@ -13,7 +13,9 @@ import {
   useCalendars,
 } from '../features/calendars/index.ts'
 import { usePreferences } from '../features/preferences/index.ts'
-import { LazyLocalImportPrompt } from '../features/storage/index.ts'
+import { LazyLocalImportPrompt, useStorage } from '../features/storage/index.ts'
+import { LazyPollAnswerModal, LazyPollsModal } from '../features/polls/index.ts'
+import { LazyTimeStatsModal } from '../features/timeStats/index.ts'
 import { useI18n } from '../i18n/index.ts'
 import { useHost } from '../context/HostContext.ts'
 import { useRootElement } from '../context/RootElementContext.ts'
@@ -39,7 +41,26 @@ export function CalendarPage() {
   const peers = usePeerCalendars()
   const activePeer = peers.calendars.find(({ id }) => peerCalendarId(id) === activeId) ?? null
   const canOpenSettings = !(enabled && method === 'password' && !user)
-  const menuItems = useCalendarMenu({ activeCalendar, isPeer: activePeer !== null, canOpenSettings, hasAccountMenu })
+  const { mode, polls } = useStorage()
+  const [panel, setPanel] = useState<'polls' | 'timeStats' | null>(null)
+  const answerRepository = host.features.polls && mode === 'remote' && user ? polls : undefined
+  const pollRepository = !host.readOnly && activePeer === null ? answerRepository : undefined
+  const canCreatePolls = Boolean(pollRepository) && hasPermission(activeCalendar, 'create_entry')
+  const openPolls = useCallback(() => setPanel('polls'), [])
+  const loadPollMembers = useMemo(() => {
+    if (isPersonalCalendar(activeCalendar)) return undefined
+    const { teamId } = activeCalendar
+    return async () => (await repository.listMembers(teamId)).map(({ email, name }) => ({ email, name }))
+  }, [activeCalendar, repository])
+  const openTimeStats = useCallback(() => setPanel('timeStats'), [])
+  const menuItems = useCalendarMenu({
+    activeCalendar,
+    isPeer: activePeer !== null,
+    canOpenSettings,
+    hasAccountMenu,
+    onOpenPolls: canCreatePolls ? openPolls : undefined,
+    onOpenTimeStats: host.features.timeStats ? openTimeStats : undefined,
+  })
   const link = useCalendarLink(calendars, selectCalendar)
 
   const calendarById = useMemo(() => new Map(calendars.map((calendar) => [calendar.id, calendar])), [calendars])
@@ -119,6 +140,14 @@ export function CalendarPage() {
     [calendarById],
   )
   const calendarNames = useMemo(() => new Map(calendars.map((calendar) => [calendar.id, calendar.name])), [calendars])
+  const statsCalendars = useMemo(
+    () =>
+      visibleCalendarIds.flatMap((id) => {
+        const calendar = calendarById.get(id)
+        return calendar ? [{ id, name: calendar.name, color: calendar.color }] : []
+      }),
+    [visibleCalendarIds, calendarById],
+  )
   const ownChoices = useMemo(
     () =>
       calendars
@@ -213,6 +242,19 @@ export function CalendarPage() {
         }
       />
       {user && <LazyLocalImportPrompt userId={user.id} />}
+      {panel === 'polls' && pollRepository && (
+        <LazyPollsModal
+          calendarId={activeCalendar.id}
+          repository={pollRepository}
+          loadMembers={loadPollMembers}
+          currentUserEmail={user?.email ?? null}
+          onClose={() => setPanel(null)}
+        />
+      )}
+      {link.pollId && answerRepository && (
+        <LazyPollAnswerModal pollId={link.pollId} repository={answerRepository} onClose={link.clear} />
+      )}
+      {panel === 'timeStats' && <LazyTimeStatsModal calendars={statsCalendars} onClose={() => setPanel(null)} />}
     </div>
   )
 }

@@ -56,4 +56,16 @@ describe('notifications', () => {
     expect(notification?.task).toEqual({ id: 't1', calendarId: 'c1', title: 'Bericht', dueDate: '2026-12-03' })
     expect(notification?.event).toBeNull()
   })
+
+  it('keeps the poll of a poll invitation', () => {
+    const notification = parseNotification({
+      id: 'n5',
+      kind: 'pollInvitation',
+      actor: { id: 'u1', name: 'Anna' },
+      poll: { id: 'p1', title: 'Kickoff' },
+      createdAt: '2026-11-28T10:00:00.000Z',
+    })
+    expect(notification?.poll).toEqual({ id: 'p1', title: 'Kickoff' })
+    expect(notification?.event).toBeNull()
+  })
 })

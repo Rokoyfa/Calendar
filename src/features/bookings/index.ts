@@ -1,5 +1,5 @@
 export { BookingPagesSection } from './components/BookingPagesSection.tsx'
-export { RemoteBookingRepository } from './repositories/RemoteBookingRepository.ts'
+export { createLazyBookingRepository } from './repositories/LazyBookingRepository.ts'
 export {
   BOOKING_HOLD_MINUTES,
   BOOKING_NAME_MAX_LENGTH,

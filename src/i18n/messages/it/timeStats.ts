@@ -1,0 +1,28 @@
+import type { Messages } from '../types.ts'
+
+export const timeStats: Messages['timeStats'] = {
+  menu: 'Statistiche del tempo',
+  title: 'Statistiche del tempo',
+  period: 'Periodo',
+  periods: { week: 'Settimana', month: 'Mese', year: 'Anno' },
+  previous: 'Periodo precedente',
+  next: 'Periodo successivo',
+  today: 'Oggi',
+  range: (from: string, to: string) => `${from} – ${to}`,
+  total: 'Tempo pianificato',
+  events: 'Eventi con orario',
+  allDay: 'Eventi di tutto il giorno',
+  perDay: 'Per giorno occupato',
+  byCalendar: 'Per calendario',
+  byCategory: 'Per categoria',
+  byDay: 'Per giorno',
+  byMonth: 'Per mese',
+  uncategorized: 'Senza categoria',
+  empty: 'Nessun evento con orario in questo periodo.',
+  hint: 'Vengono contati gli eventi con orario dei calendari mostrati. Le sovrapposizioni contano separatamente e un evento con più categorie conta per ciascuna.',
+  tasks: 'Attività',
+  tasksDone: (count: number) => (count === 1 ? '1 attività completata' : `${count} attività completate`),
+  tasksEstimate: (duration: string) => `Impegno stimato di queste: ${duration}`,
+  tasksPlanned: (duration: string) => `Pianificato in blocchi di attività: ${duration}`,
+  share: (percent: string) => `${percent} del tempo`,
+}

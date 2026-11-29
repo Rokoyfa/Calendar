@@ -14,6 +14,7 @@ const LINK_PARAMS = {
   task: 'task',
   plan: 'plan',
   view: 'view',
+  poll: 'poll',
 } as const
 
 export function useCalendarLink(calendars: readonly CalendarSummary[], selectCalendar: (calendarId: string) => void) {
@@ -25,6 +26,7 @@ export function useCalendarLink(calendars: readonly CalendarSummary[], selectCal
   const tab = searchParams.get(LINK_PARAMS.tab)
   const taskId = searchParams.get(LINK_PARAMS.task)
   const plan = searchParams.get(LINK_PARAMS.plan) === '1'
+  const pollId = searchParams.get(LINK_PARAMS.poll)
   const openEvent = useMemo<OpenEventRequest | undefined>(
     () =>
       eventId && isISODate(date)
@@ -57,5 +59,5 @@ export function useCalendarLink(calendars: readonly CalendarSummary[], selectCal
     [setSearchParams],
   )
 
-  return { calendarId, openEvent, openDate, taskId, plan, clear }
+  return { calendarId, openEvent, openDate, taskId, plan, pollId, clear }
 }

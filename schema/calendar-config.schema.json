@@ -242,6 +242,16 @@
           "type": "boolean",
           "default": true,
           "description": "Templates for events and tasks: saved from the dialog, picked in the quick entry and the dialog, managed under Settings > Templates. Needs the /templates endpoints in remote mode."
+        },
+        "polls": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scheduling polls: suggest several times, let others answer with yes, maybe or no through a link and close the poll with one of them, which creates the event. Remote mode only, needs the /polls and /poll endpoints."
+        },
+        "timeStats": {
+          "type": "boolean",
+          "default": true,
+          "description": "Time statistics: hours per calendar, category and day for a week, month or year, and the planned and done effort of tasks, opened from the calendar menu."
         }
       }
     },

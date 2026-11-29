@@ -9,6 +9,7 @@ Standardmäßig wird **nur der localStorage** des Browsers verwendet. Die Daten 
 | `calendar.tasks.v1`  | Aufgaben als JSON-Array        |
 | `calendar.taskLayout.v1` | Aufgaben als Liste oder Board |
 | `calendar.templates.v1` | Vorlagen für Termine und Aufgaben |
+| `calendar.pollAnswers.v1` | Je Umfrage-Link die eigene Antwort (ID und Token zum Ändern), höchstens 50 |
 
 ## Datenmodell eines Termins
 

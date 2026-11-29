@@ -1,4 +1,13 @@
-import { BookingIcon, SettingsIcon, ShareIcon, SwapIcon, TeamIcon, TrashIcon } from '../../components/Icons.tsx'
+import {
+  BookingIcon,
+  ChartIcon,
+  PollIcon,
+  SettingsIcon,
+  ShareIcon,
+  SwapIcon,
+  TeamIcon,
+  TrashIcon,
+} from '../../components/Icons.tsx'
 import { calendarSettingsPath, ROUTES } from '../../config/routes.ts'
 import type { CalendarMenuItem } from '../../features/calendar/index.ts'
 import { useCalendarSettingsTabs, type CalendarSummary } from '../../features/calendars/index.ts'
@@ -10,9 +19,18 @@ type CalendarMenuOptions = {
   isPeer: boolean
   canOpenSettings: boolean
   hasAccountMenu: boolean
+  onOpenPolls?: () => void
+  onOpenTimeStats?: () => void
 }
 
-export function useCalendarMenu({ activeCalendar, isPeer, canOpenSettings, hasAccountMenu }: CalendarMenuOptions) {
+export function useCalendarMenu({
+  activeCalendar,
+  isPeer,
+  canOpenSettings,
+  hasAccountMenu,
+  onOpenPolls,
+  onOpenTimeStats,
+}: CalendarMenuOptions) {
   const { m } = useI18n()
   const settingsTabs = useCalendarSettingsTabs(activeCalendar)
   if (!canOpenSettings) return []
@@ -56,6 +74,20 @@ export function useCalendarMenu({ activeCalendar, isPeer, canOpenSettings, hasAc
       label: tabs.booking,
       icon: <BookingIcon size={18} />,
       to: tab('booking'),
+    },
+    onOpenPolls && {
+      key: 'polls',
+      group,
+      label: m.polls.menu,
+      icon: <PollIcon size={18} />,
+      onSelect: onOpenPolls,
+    },
+    onOpenTimeStats && {
+      key: 'timeStats',
+      group,
+      label: m.timeStats.menu,
+      icon: <ChartIcon size={18} />,
+      onSelect: onOpenTimeStats,
     },
     settingsTabs.exchange && {
       key: 'exchange',

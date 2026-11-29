@@ -20,6 +20,7 @@ export const NOTIFICATION_KINDS = [
   'taskAssigned',
   'taskDueSoon',
   'taskPlanConflict',
+  'pollInvitation',
 ] as const
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
@@ -31,6 +32,7 @@ export type AppNotification = {
   event: { id: string; calendarId: string; title: string; startDate: string; occurrenceDate: string | null } | null
   team: { id: string; name: string } | null
   task: { id: string; calendarId: string; title: string; dueDate: string | null } | null
+  poll: { id: string; title: string } | null
   invitationId: string | null
   createdAt: string
   readAt: string | null
@@ -41,6 +43,11 @@ export type NotificationPage = { notifications: AppNotification[]; unread: numbe
 const named = (value: unknown) => {
   const record = asRecord(value)
   return typeof record.id === 'string' ? { id: record.id, name: textOrEmpty(record.name) } : null
+}
+
+const titled = (value: unknown) => {
+  const record = asRecord(value)
+  return typeof record.id === 'string' ? { id: record.id, title: textOrEmpty(record.title) } : null
 }
 
 export const parseNotification = (value: unknown): AppNotification | null => {
@@ -77,6 +84,7 @@ export const parseNotification = (value: unknown): AppNotification | null => {
             dueDate: isISODate(task.dueDate) ? task.dueDate : null,
           }
         : null,
+    poll: titled(record.poll),
     invitationId: typeof record.invitationId === 'string' ? record.invitationId : null,
     createdAt: record.createdAt,
     readAt: typeof record.readAt === 'string' ? record.readAt : null,

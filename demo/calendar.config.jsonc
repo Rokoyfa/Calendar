@@ -177,7 +177,14 @@
 
     // Templates for events and tasks, picked in the quick entry and the dialog. Needs the /templates
     // endpoints in remote mode.
-    "templates": true
+    "templates": true,
+
+    // Scheduling polls: suggest several times and let others answer through a link. Needs the /polls and
+    // /poll endpoints, remote mode only.
+    "polls": true,
+
+    // Hours per calendar, category and day, and the effort of tasks, opened from the calendar menu.
+    "timeStats": true
   },
 
   // Shows events without letting anyone create, change, move, delete or import them.

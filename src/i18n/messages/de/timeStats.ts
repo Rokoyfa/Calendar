@@ -1,0 +1,28 @@
+import type { Messages } from '../types.ts'
+
+export const timeStats: Messages['timeStats'] = {
+  menu: 'Zeitauswertung',
+  title: 'Zeitauswertung',
+  period: 'Zeitraum',
+  periods: { week: 'Woche', month: 'Monat', year: 'Jahr' },
+  previous: 'Vorheriger Zeitraum',
+  next: 'Nächster Zeitraum',
+  today: 'Heute',
+  range: (from: string, to: string) => `${from} – ${to}`,
+  total: 'Verplante Zeit',
+  events: 'Termine mit Uhrzeit',
+  allDay: 'Ganztägige Termine',
+  perDay: 'Pro belegtem Tag',
+  byCalendar: 'Nach Kalender',
+  byCategory: 'Nach Kategorie',
+  byDay: 'Nach Tag',
+  byMonth: 'Nach Monat',
+  uncategorized: 'Ohne Kategorie',
+  empty: 'In diesem Zeitraum gibt es keine Termine mit Uhrzeit.',
+  hint: 'Gezählt werden Termine mit Uhrzeit in den angezeigten Kalendern. Überschneidungen zählen einzeln, und ein Termin mit mehreren Kategorien zählt bei jeder davon.',
+  tasks: 'Aufgaben',
+  tasksDone: (count: number) => (count === 1 ? '1 Aufgabe erledigt' : `${count} Aufgaben erledigt`),
+  tasksEstimate: (duration: string) => `Geschätzter Aufwand davon: ${duration}`,
+  tasksPlanned: (duration: string) => `In Aufgabenblöcken eingeplant: ${duration}`,
+  share: (percent: string) => `${percent} der Zeit`,
+}

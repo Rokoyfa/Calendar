@@ -106,6 +106,9 @@ button:disabled {
 .historyList,
 .bookingHours,
 .bookingDays,
+.pollOptionInputs,
+.pollResults,
+.pollVotes,
 .drawerMenu {
   margin: 0;
   padding: 0;
