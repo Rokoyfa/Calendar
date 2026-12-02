@@ -13,8 +13,9 @@ import type { EventCallbacks } from './eventCallbacks.ts'
 import { createCalendarHandle } from './handle.ts'
 import { IsolatedRoot } from './IsolatedRoot.tsx'
 import { DEFAULT_LINK_PARAM, readLinkedPath } from './linkParam.ts'
-import { mergeCalendarOptions, type CalendarOptions } from './options.ts'
+import { isLegalUrl, LEGAL_LINK_NAMES, mergeCalendarOptions, type CalendarOptions } from './options.ts'
 import { useCalendarOptions } from './useCalendarOptions.ts'
+import { useServiceProvider, type ServiceProvider } from './serviceProvider.ts'
 import { applyTenantConfig, usesTenant } from './tenantConfig.ts'
 import { useTenantConfig } from './useTenantConfig.ts'
 
@@ -24,11 +25,15 @@ type ConfiguredCalendarProps = EventCallbacks &
     bridge: HostBridge
   }
 
-function ConfigStatus({ failed }: { failed: boolean }) {
+type ConfigState = 'loading' | 'failed' | 'unavailable'
+
+function ConfigStatus({ state }: { state: ConfigState }) {
   const { m } = useI18n()
+  const text =
+    state === 'loading' ? m.common.loading : state === 'failed' ? m.common.configError : m.errors.tenantUnavailable
   return (
-    <p className="appLoading" role={failed ? 'alert' : 'status'}>
-      {failed ? m.common.configError : m.common.loading}
+    <p className="appLoading" role={state === 'loading' ? 'status' : 'alert'}>
+      {text}
     </p>
   )
 }
@@ -58,6 +63,7 @@ function ConfiguredCalendar({
     holidaySource,
     mapUrl,
     readOnly = false,
+    legal,
   } = options
   const featureKey = JSON.stringify(options.features ?? {})
   const features = useMemo(() => resolveFeatures(JSON.parse(featureKey) as CalendarOptions['features']), [featureKey])
@@ -94,6 +100,10 @@ function ConfiguredCalendar({
     apiTimeoutMs,
     holidayBackend,
   ])
+  const provider = useServiceProvider(
+    apiBaseUrl,
+    !providedDataSource && (Boolean(tenant) || auth || storageMode === 'remote'),
+  )
   const viewerTimeZone = timeZone && isTimeZone(timeZone) ? timeZone : undefined
   const holidayRegion = holidays?.trim().toUpperCase()
   const hostHolidays =
@@ -105,6 +115,15 @@ function ConfiguredCalendar({
   const hostMapUrl = isMapUrlTemplate(mapUrl) ? mapUrl : undefined
   const hostView = initialView && views.includes(initialView) ? initialView : undefined
   const links = useMemo(() => ({ routing, basename, linkParam }), [routing, basename, linkParam])
+  const legalKey = JSON.stringify([legal ?? null, provider])
+  const hostLegal = useMemo(() => {
+    const [own, service] = JSON.parse(legalKey) as [CalendarOptions['legal'] | null, ServiceProvider | null]
+    const links = Object.fromEntries(
+      LEGAL_LINK_NAMES.filter((name) => isLegalUrl(own?.[name])).map((name) => [name, own?.[name]]),
+    )
+    const result = { ...links, ...(service ? { provider: service } : {}) }
+    return Object.keys(result).length > 0 ? result : undefined
+  }, [legalKey])
   const host = useMemo<HostOptions>(
     () => ({
       features,
@@ -117,8 +136,9 @@ function ConfiguredCalendar({
       readOnly,
       bridge,
       links,
+      legal: hostLegal,
     }),
-    [features, views, theme, hostView, viewerTimeZone, hostHolidays, hostMapUrl, readOnly, bridge, links],
+    [features, views, theme, hostView, viewerTimeZone, hostHolidays, hostMapUrl, readOnly, bridge, links, hostLegal],
   )
   const callbacks = useRef<EventCallbacks>({})
   useEffect(() => {
@@ -164,13 +184,21 @@ export function CalendarWidget({
     pageOptions.apiBaseUrl ?? DEFAULT_CONFIG.apiBaseUrl,
     state.status === 'ready' && !dataSource && usesTenant(pageOptions),
   )
-  const options = dataSource ? pageOptions : applyTenantConfig(pageOptions, tenantState.options ?? null)
+  const options = dataSource ? pageOptions : applyTenantConfig(pageOptions, tenantState.options)
   const routing = options.routing ?? 'memory'
+  const configState: ConfigState | null =
+    state.status === 'error' || tenantState.status === 'failed'
+      ? 'failed'
+      : tenantState.status === 'unavailable'
+        ? 'unavailable'
+        : state.status === 'ready' && tenantState.status === 'ready'
+          ? null
+          : 'loading'
 
   return (
     <IsolatedRoot className={className} style={style} autoFocus={routing === 'browser'} appearance={options.appearance}>
       <I18nProvider locale={options.locale} messages={options.messages}>
-        {state.status === 'ready' && tenantState.status === 'ready' ? (
+        {configState === null ? (
           <ConfiguredCalendar
             options={options}
             bridge={bridge}
@@ -181,7 +209,7 @@ export function CalendarWidget({
             onEventDelete={onEventDelete}
           />
         ) : (
-          <ConfigStatus failed={state.status === 'error'} />
+          <ConfigStatus state={configState} />
         )}
       </I18nProvider>
     </IsolatedRoot>

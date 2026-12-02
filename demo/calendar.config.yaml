@@ -217,6 +217,10 @@ holidaySource: library
 # Map service for locations. {query} is replaced by the place. Default: Google Maps.
 # mapUrl: https://www.openstreetmap.org/search?query={query}
 
+# Your legal notice and privacy policy, linked below sign-in, booking pages, polls and
+# settings. Only https:// addresses. Default: no links.
+# legal: { imprintUrl: https://example.com/imprint, privacyUrl: https://example.com/privacy }
+
 # Look of the calendar. The same can be set from your CSS with --calendar-accent,
 # --calendar-font and --calendar-radius on the element. Default: not set.
 # appearance:

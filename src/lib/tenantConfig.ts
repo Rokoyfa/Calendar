@@ -1,5 +1,12 @@
 import { TENANT_HEADER } from '../data/tenantDataSource.ts'
-import { mergeCalendarOptions, parseCalendarOptions, type CalendarOptionName, type CalendarOptions } from './options.ts'
+import { isRecord } from '../utils/parse.ts'
+import {
+  isLegalUrl,
+  mergeCalendarOptions,
+  parseCalendarOptions,
+  type CalendarOptionName,
+  type CalendarOptions,
+} from './options.ts'
 
 const TENANT_OPTIONS: readonly CalendarOptionName[] = [
   'features',
@@ -14,6 +21,7 @@ const TENANT_OPTIONS: readonly CalendarOptionName[] = [
   'mapUrl',
   'readOnly',
   'appearance',
+  'legal',
 ]
 
 const BACKEND_FEATURES = ['auth'] as const
@@ -48,7 +56,14 @@ export async function loadTenantConfig(apiBaseUrl: string, tenant: string, signa
     credentials: 'omit',
     signal,
   })
-  if (response.status === 404) return { options: {}, issues: [] }
+  if (response.status === 404) return { available: true as const, options: {}, issues: [] }
+  if (response.status === 403) {
+    const problem: unknown = await response.json().catch(() => null)
+    if (isRecord(problem) && problem.code === 'tenantUnavailable') return { available: false as const }
+  }
   if (!response.ok) throw new Error(`The tenant configuration answered ${response.status}.`)
-  return toTenantOptions(await response.json())
+  return { available: true as const, ...toTenantOptions(await response.json()) }
 }
+
+export const hasRequiredLegalLinks = (options: CalendarOptions) =>
+  isLegalUrl(options.legal?.imprintUrl) && isLegalUrl(options.legal?.privacyUrl)

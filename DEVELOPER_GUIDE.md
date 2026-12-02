@@ -37,3 +37,4 @@ Everything you need to put `@rokoyfa/calendar` on your page: embedding, all opti
 31. [App and push notifications](docs/guide/31-app-and-push-notifications.md)
 32. [Templates and daily overview](docs/guide/32-templates-and-daily-overview.md)
 33. [Scheduling polls and time statistics](docs/guide/33-polls-and-time-statistics.md)
+34. [Privacy and data retention](docs/guide/34-privacy-and-data-retention.md)

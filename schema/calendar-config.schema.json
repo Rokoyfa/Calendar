@@ -357,6 +357,25 @@
       "minLength": 1,
       "description": "Map link template containing {query}."
     },
+    "legal": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Links to the legal notice and the privacy policy of the page, shown below the calendar's public pages.",
+      "properties": {
+        "imprintUrl": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 500,
+          "description": "Address of the legal notice (imprint)."
+        },
+        "privacyUrl": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 500,
+          "description": "Address of the privacy policy."
+        }
+      }
+    },
     "readOnly": {
       "type": "boolean",
       "default": false,

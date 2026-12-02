@@ -78,7 +78,10 @@ export const errors: Messages['errors'] = {
   lastCalendar: 'Este é o último calendário da equipe. Exclua a equipe em vez disso.',
   tooManyColors: 'Você pode salvar no máximo 12 cores personalizadas.',
   managedByHost: 'Sua conta é gerenciada pelo site que você está usando.',
+  tenantRequired: 'Este calendário não está configurado corretamente (cliente ausente).',
   unknownTenant: 'Este calendário não está configurado corretamente (cliente desconhecido).',
+  tenantUnavailable:
+    'Este calendário não está disponível no momento. Entre em contato com o responsável por esta página.',
   originNotAllowed: 'Este calendário não pode ser usado neste site.',
   invalidUserToken: 'Não foi possível confirmar seu login. Recarregue a página.',
   invalidTwoFactorCode: 'O código está errado ou já foi usado.',
@@ -184,4 +187,11 @@ export const recurrence: Messages['recurrence'] = {
   times: (count) => (count === 1 ? ', uma vez' : `, ${count} vezes`),
   custom: 'Regra personalizada de outro programa',
   extraDates: (count) => (count === 1 ? ', mais 1 data adicional' : `, mais ${count} datas adicionais`),
+}
+
+export const legal: Messages['legal'] = {
+  label: 'Informações legais',
+  imprint: 'Aviso legal',
+  privacy: 'Privacidade',
+  provider: (name: string) => `Provedor do serviço: ${name}`,
 }

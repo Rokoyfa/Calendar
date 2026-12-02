@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react'
+import { isRecord } from '../utils/parse.ts'
+import { isLegalUrl, type LegalLinks } from './options.ts'
+
+export type ServiceProvider = LegalLinks & { name: string }
+
+const PREFIX = '[calendar]'
+const MAX_PROVIDER_NAME = 100
+
+export const toProvider = (value: unknown, issues: string[]): ServiceProvider | null => {
+  const name = isRecord(value) && typeof value.name === 'string' ? value.name.trim() : ''
+  if (!isRecord(value) || name === '' || name.length > MAX_PROVIDER_NAME) {
+    issues.push('The service provider needs a name of at most 100 characters.')
+    return null
+  }
+  const provider: ServiceProvider = { name }
+  for (const key of ['imprintUrl', 'privacyUrl'] as const) {
+    const url = value[key]
+    if (isLegalUrl(url)) provider[key] = url.trim()
+    else if (url !== undefined) issues.push(`The service provider link "${key}" is not an https address.`)
+  }
+  return provider
+}
+
+export const serviceProviderUrl = (apiBaseUrl: string) => `${apiBaseUrl.replace(/\/+$/, '')}/provider`
+
+export async function loadServiceProvider(apiBaseUrl: string, signal?: AbortSignal) {
+  const response = await fetch(serviceProviderUrl(apiBaseUrl), {
+    headers: { Accept: 'application/json' },
+    credentials: 'omit',
+    signal,
+  })
+  if (response.status === 404) return { provider: null, issues: [] }
+  if (!response.ok) throw new Error(`The service provider answered ${response.status}.`)
+  const issues: string[] = []
+  return { provider: toProvider(await response.json(), issues), issues }
+}
+
+type Loaded = { key: string; provider: ServiceProvider | null }
+
+export function useServiceProvider(apiBaseUrl: string, enabled: boolean) {
+  const key = enabled ? apiBaseUrl : null
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
+
+  useEffect(() => {
+    if (key === null) return
+    const controller = new AbortController()
+    loadServiceProvider(key, controller.signal)
+      .then(({ provider, issues }) => {
+        if (issues.length > 0) console.warn(`${PREFIX} Service provider:\n- ${issues.join('\n- ')}`)
+        setLoaded({ key, provider })
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        console.warn(`${PREFIX} Could not load the service provider.`, error)
+        setLoaded({ key, provider: null })
+      })
+    return () => controller.abort()
+  }, [key])
+
+  return key !== null && loaded?.key === key ? loaded.provider : null
+}

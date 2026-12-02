@@ -40,4 +40,4 @@ Everything is calculated in the browser from the events the calendar loads anywa
 
 ---
 
-[← Previous](32-templates-and-daily-overview.md) · [Contents](../../DEVELOPER_GUIDE.md)
+[← Previous](32-templates-and-daily-overview.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](34-privacy-and-data-retention.md)

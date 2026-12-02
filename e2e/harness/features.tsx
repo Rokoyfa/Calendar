@@ -12,9 +12,14 @@ const features = Object.fromEntries(
   ]),
 ) as CalendarFeatures
 
+const imprintUrl = params.get('imprint') ?? undefined
+const privacyUrl = params.get('privacy') ?? undefined
+
 createRoot(document.getElementById('root')!).render(
   <Calendar
     routing="memory"
+    tenant={params.get('tenant') ?? undefined}
+    legal={imprintUrl || privacyUrl ? { imprintUrl, privacyUrl } : undefined}
     storageMode={storageMode}
     apiBaseUrl="/api"
     features={features}

@@ -77,7 +77,9 @@ export const errors: Messages['errors'] = {
   lastCalendar: 'Dit is de laatste agenda van het team. Verwijder in plaats daarvan het team.',
   tooManyColors: 'Je kunt maximaal 12 eigen kleuren opslaan.',
   managedByHost: 'Je account wordt beheerd door de website die je gebruikt.',
+  tenantRequired: 'Deze agenda is niet goed ingesteld (klant ontbreekt).',
   unknownTenant: 'Deze agenda is niet goed ingesteld (onbekende klant).',
+  tenantUnavailable: 'Deze agenda is op dit moment niet beschikbaar. Neem contact op met de beheerder van deze pagina.',
   originNotAllowed: 'Deze agenda mag niet op deze website worden gebruikt.',
   invalidUserToken: 'Je aanmelding kon niet worden bevestigd. Laad de pagina opnieuw.',
   invalidTwoFactorCode: 'De code is onjuist of is al gebruikt.',
@@ -181,4 +183,11 @@ export const recurrence: Messages['recurrence'] = {
   times: (count) => (count === 1 ? ', één keer' : `, ${count} keer`),
   custom: 'Eigen regel uit een ander programma',
   extraDates: (count) => (count === 1 ? ', plus 1 extra datum' : `, plus ${count} extra datums`),
+}
+
+export const legal: Messages['legal'] = {
+  label: 'Juridische informatie',
+  imprint: 'Colofon',
+  privacy: 'Privacy',
+  provider: (name: string) => `Dienstverlener: ${name}`,
 }

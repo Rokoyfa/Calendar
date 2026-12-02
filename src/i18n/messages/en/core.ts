@@ -84,7 +84,9 @@ export const errors: Record<ErrorCode, string> & {
   lastCalendar: 'This is the last calendar of the team. Delete the team instead.',
   tooManyColors: 'You can save at most 12 custom colors.',
   managedByHost: 'Your account is managed by the website you are using.',
+  tenantRequired: 'This calendar is not set up correctly (tenant missing).',
   unknownTenant: 'This calendar is not set up correctly (unknown tenant).',
+  tenantUnavailable: 'This calendar is not available right now. Please contact the operator of this page.',
   originNotAllowed: 'This calendar may not be used on this website.',
   invalidUserToken: 'Your sign-in could not be confirmed. Please reload the page.',
   invalidTwoFactorCode: 'The code is wrong or was already used.',
@@ -197,4 +199,11 @@ export const recurrence = {
   times: (count: number) => (count === 1 ? ', once' : `, ${count} times`),
   custom: 'Custom rule from another program',
   extraDates: (count: number) => (count === 1 ? ', plus 1 additional date' : `, plus ${count} additional dates`),
+}
+
+export const legal = {
+  label: 'Legal',
+  imprint: 'Legal notice',
+  privacy: 'Privacy',
+  provider: (name: string) => `Service provider: ${name}`,
 }

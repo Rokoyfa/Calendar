@@ -34,6 +34,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 | `holidaySource` | `holiday-source` | `library` | `library` computes holidays in the browser, `backend` asks your backend (`GET /holidays`) and falls back to the library |
 | `mapUrl` | `map-url` | Google Maps | Map service for locations, with `{query}` for the place: `https://www.openstreetmap.org/search?query={query}`, `https://maps.apple.com/?q={query}` |
 | `appearance` | `accent-color`, `font-family`, `radius`, `density` | – | Accent color, font, corner radius and density, see [Look and feel](16-look-and-feel.md) |
+| `legal` | `imprint-url`, `privacy-url` | – | Links to your legal notice and privacy policy, `{ "imprintUrl": "https://…", "privacyUrl": "https://…" }`. Shown below sign-in, registration, booking pages, polls and settings. Only `https://` addresses count (`http://localhost` for development). Required in the tenant settings on the public tenant service, see [Privacy and data retention](34-privacy-and-data-retention.md) |
 | `className`, `style` | `class`, `style` | – | Size and place on your page |
 
 ## Navigation

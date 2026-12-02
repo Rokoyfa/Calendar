@@ -27,6 +27,10 @@ info:
     `X-Calendar-Tenant: <public tenant id>`. A backend with exactly one tenant may ignore it. A multi-tenant backend
     answers `403` with `unknownTenant` for an unknown or suspended id and `403` with `originNotAllowed` when `Origin` is
     not in the tenant's allowed origins. The tenant id is public; it never proves anything on its own.
+    The public service answers `400` with `tenantRequired` when the header is missing, so it cannot be used without a
+    tenant. A tenant is only available once its settings have both legal links (`legal.imprintUrl` and
+    `legal.privacyUrl`): until then every request, `GET /tenant/config` included, answers `403` with
+    `tenantUnavailable`. Only `GET /provider` works without a tenant.
 
     **Host token sign-in** (`getUserToken`): when `GET /auth/me` answers `401`, the component asks the host page for a
     token and exchanges it at `POST /auth/token` for a session. The same happens when any request answers `401` later.
@@ -104,7 +108,9 @@ info:
     | `forbidden` | 403 | The role does not allow this |
     | `wrongPassword` | 403 | The password confirming a change is wrong |
     | `wrongCurrentPassword` | 403 | The current password is wrong when changing it |
+    | `tenantRequired` | 400 | The public tenant service got a request without `X-Calendar-Tenant` |
     | `unknownTenant` | 403 | `X-Calendar-Tenant` names no known tenant |
+    | `tenantUnavailable` | 403 | The tenant has no imprint or no privacy link yet |
     | `emailNotVerified` | 403 | The email address must be confirmed first (accepting an invitation, sending a poll by email) |
     | `featureDisabled` | 403 | The tenant turned the feature off (`registration`, `attachments`, `publicLinks`, `subscriptions`, `dataExport`, …) |
     | `originNotAllowed` | 403 | `Origin` is not allowed for the tenant |
@@ -1913,6 +1919,8 @@ paths:
         this. Fields left out still come from the page. Storage, connection and link settings (`tenant`,
         `storageMode`, `apiBaseUrl`, `routing`) and the `auth` feature are ignored here; a tenant always signs in.
         Answer `404` or an empty object when the tenant has no settings. May be cached for a short time.
+        `403` with `tenantUnavailable` while `legal.imprintUrl` or `legal.privacyUrl` is missing: the component then
+        shows a notice instead of the calendar. It does the same when the answer lacks one of the two links.
       security: []
       responses:
         '200':
@@ -1922,6 +1930,24 @@ paths:
               schema: { $ref: '#/components/schemas/TenantConfig' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { description: The tenant has no settings }
+  /provider:
+    get:
+      tags: [Tenant]
+      x-feature: core
+      summary: Operator of the backend
+      description: |
+        Public, no session, no tenant needed. Only for a backend that runs the calendar for others (the public
+        service): its operator, set in the backend's own configuration, never by a tenant. The component loads this
+        whenever it talks to a backend and shows the links next to those of the host. A backend that runs only for
+        its own host answers `404`, and the component shows nothing. May be cached.
+      security: []
+      responses:
+        '200':
+          description: The operator
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceProvider' }
+        '404': { description: This backend runs only for its own host }
   /holidays:
     get:
       tags: [Holidays]
@@ -4617,6 +4643,23 @@ components:
             radius: { type: number, minimum: 0, maximum: 24 }
             density: { type: string, enum: [comfortable, compact] }
         messages: { type: object, description: Text overrides per language }
+        legal:
+          type: object
+          description: |
+            Links of the host, shown below the public pages. Only `https://` addresses. The public tenant service
+            needs both before the tenant is available (see `tenantUnavailable`); the component also refuses to start
+            in tenant mode without them.
+          properties:
+            imprintUrl: { type: string, format: uri, maxLength: 500 }
+            privacyUrl: { type: string, format: uri, maxLength: 500 }
+    ServiceProvider:
+      type: object
+      description: The operator of a backend that runs the calendar for others, with links to its legal pages.
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 100, examples: [Calverdo] }
+        imprintUrl: { type: string, format: uri, maxLength: 500 }
+        privacyUrl: { type: string, format: uri, maxLength: 500 }
     Preferences:
       type: object
       required: [theme, defaultView, mobileDefaultView, locale, timeZone, holidays, emailInvites, emailChanges, emailReminders, emailChat, emailTaskDue, planningDistribution, planningCountry, planningDayStart, planningDayEnd, shareFreeBusy, dailyDigest, dailyDigestTime, detectedTimeZone]

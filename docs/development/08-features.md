@@ -325,6 +325,13 @@ Feature unter `features/timeStats/` (Schalter `timeStats`, auch lokal): `utils/t
 - `HostBridge` (`context/HostBridge.ts`) verbindet die Hülle (`CalendarWidget`) mit der gerade sichtbaren `Calendar`-Komponente. `useHostController` meldet dort den Controller an und berichtet Ansichtswechsel.
 - Nach außen gibt es `CalendarHandle` (`lib/handle.ts`): als `ref` der React-Komponente und als Methoden am Custom Element. Die Methoden prüfen ihre Argumente und antworten mit `false`, solange kein Kalender angezeigt wird.
 
+## Rechtliche Links
+
+- Option `legal` (`imprintUrl`, `privacyUrl`; Attribute `imprint-url`, `privacy-url`) in `lib/options.ts`. `isLegalUrl` lässt nur `https://` zu (und `http://` für `localhost`), `CalendarWidget` filtert auch direkt übergebene Props damit. Im Tenant-Modus gehört `legal` zu den Tenant-Optionen.
+- Pflicht im Tenant-Modus: `useTenantConfig` meldet `unavailable`, wenn `GET /tenant/config` mit `403` `tenantUnavailable` antwortet oder die Antwort nicht beide Links enthält (`hasRequiredLegalLinks` in `lib/tenantConfig.ts`), und `failed`, wenn sie nicht geladen werden kann. `CalendarWidget` zeigt dann statt des Kalenders den Hinweis `errors.tenantUnavailable` bzw. `common.configError`. Links der Seite zählen dafür nicht.
+- Der Betreiber (Name und Links) kommt nur aus `GET /provider` (`lib/serviceProvider.ts`, `useServiceProvider`). `ConfiguredCalendar` lädt ihn, sobald der Kalender mit einem Backend spricht (Tenant, `auth` oder `storageMode: remote`) und keine eigene `dataSource` übergeben ist, und legt ihn mit den Links des Hosts als `legal` in den `HostContext`. `404` heißt: kein Betreiber. Von der Seite oder aus den Tenant-Einstellungen kommt er nie.
+- `components/LegalLinks.tsx` zeigt die Links unter jeder Seite mit `PageLayout` (Anmeldung, Registrierung, Passwort, Buchungs- und Umfrageseite, Antwortseite, Einstellungen) als `nav` „Rechtliches“; die Betreiber-Links als eigene Gruppe mit Namen. Ohne Links erscheint nichts.
+
 ## Aussehen anpassen
 
 - Öffentliche CSS-Variablen `--calendar-accent`, `--calendar-on-accent`, `--calendar-font`, `--calendar-radius`, `--calendar-bg`, `--calendar-surface`, `--calendar-text`, `--calendar-heading`, `--calendar-muted`, `--calendar-border`. Sie werden in `variables.css` in die internen Variablen übernommen. Die internen Variablen stehen dafür auch auf `.calendarRoot`, damit dort gesetzte Werte greifen.

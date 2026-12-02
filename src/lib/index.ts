@@ -15,6 +15,7 @@ export type {
   CalendarProps,
   CalendarRouting,
   HolidaySource,
+  LegalLinks,
   ParsedOptions,
   StorageMode,
 } from './config.ts'

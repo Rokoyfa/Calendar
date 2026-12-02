@@ -786,6 +786,10 @@ button.miniDay:disabled {
   font-size: var(--font-size-xs);
 }
 
+.monthCell.outsideMonth .holidayLabel {
+  color: var(--color-muted);
+}
+
 .anchoredPopover {
   position: fixed;
   inset: auto;

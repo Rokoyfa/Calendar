@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ROUTES } from '../config/routes.ts'
 import { useI18n } from '../i18n/index.ts'
+import { LegalLinks } from './LegalLinks.tsx'
 
 type PageLayoutProps = {
   title: string
@@ -35,7 +36,10 @@ export function PageLayout({ title, back, variant = 'card', footer, children }: 
     return (
       <div className="pageFull">
         <header className="pageHeader">{heading}</header>
-        <main className="pageContent">{body}</main>
+        <main className="pageContent">
+          {body}
+          <LegalLinks />
+        </main>
       </div>
     )
 
@@ -45,6 +49,7 @@ export function PageLayout({ title, back, variant = 'card', footer, children }: 
         {heading}
         {body}
       </div>
+      <LegalLinks />
     </main>
   )
 }

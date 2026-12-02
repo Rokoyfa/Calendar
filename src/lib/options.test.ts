@@ -9,7 +9,7 @@ import { getAppearanceVariables, getReadableTextColor } from './appearance.ts'
 import { createCalendarHandle } from './handle.ts'
 import { getConfigFormat, parseConfigText, stripJsonComments } from './configFile.ts'
 import { DEFAULT_FEATURES, FEATURE_NAMES, resolveFeatures, resolveViews } from '../config/defaults.ts'
-import { mergeCalendarOptions, OPTION_NAMES, parseCalendarOptions } from './options.ts'
+import { isLegalUrl, mergeCalendarOptions, OPTION_NAMES, parseCalendarOptions } from './options.ts'
 
 describe('parseCalendarOptions', () => {
   it('keeps valid options', () => {
@@ -290,5 +290,27 @@ describe('host handle', () => {
     bridge.report({ ...state })
     bridge.report({ ...state, view: 'month' })
     expect(seen).toHaveLength(2)
+  })
+})
+
+describe('legal links', () => {
+  it('accepts https addresses and localhost during development', () => {
+    expect(isLegalUrl('https://example.com/impressum')).toBe(true)
+    expect(isLegalUrl('http://localhost:5173/datenschutz')).toBe(true)
+    expect(isLegalUrl('http://example.com/impressum')).toBe(false)
+    expect(isLegalUrl('javascript:alert(1)')).toBe(false)
+    expect(isLegalUrl(`https://example.com/${'a'.repeat(500)}`)).toBe(false)
+  })
+
+  it('reports unknown or unsafe links', () => {
+    const { options, issues } = parseCalendarOptions({
+      legal: {
+        imprintUrl: 'https://example.com/impressum',
+        privacyUrl: 'ftp://example.com',
+        terms: 'https://x.example',
+      },
+    })
+    expect(options.legal).toEqual({ imprintUrl: 'https://example.com/impressum' })
+    expect(issues).toHaveLength(2)
   })
 })

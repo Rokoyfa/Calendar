@@ -7,6 +7,12 @@ export type HostTheme = 'light' | 'dark'
 
 export type HostLinks = { routing: 'memory' | 'browser'; basename?: string; linkParam: string | false }
 
+export type HostLegal = {
+  imprintUrl?: string
+  privacyUrl?: string
+  provider?: { name: string; imprintUrl?: string; privacyUrl?: string }
+}
+
 export type HostOptions = {
   features: CalendarFeatures
   views: readonly CalendarView[]
@@ -18,6 +24,7 @@ export type HostOptions = {
   timeZone?: string
   holidays?: string
   mapUrl?: string
+  legal?: HostLegal
 }
 
 export const HostContext = createContext<HostOptions>({

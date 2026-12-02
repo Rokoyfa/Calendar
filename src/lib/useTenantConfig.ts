@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { loadTenantConfig } from './tenantConfig.ts'
+import { hasRequiredLegalLinks, loadTenantConfig } from './tenantConfig.ts'
 import type { CalendarOptions } from './options.ts'
 
 const PREFIX = '[calendar]'
 
-type Loaded = { key: string; options: CalendarOptions }
+type Loaded =
+  { key: string; status: 'ready'; options: CalendarOptions } | { key: string; status: 'unavailable' | 'failed' }
 
 export function useTenantConfig(tenant: string | undefined, apiBaseUrl: string, enabled: boolean) {
   const key = enabled && tenant ? `${apiBaseUrl}\n${tenant}` : null
@@ -14,18 +15,35 @@ export function useTenantConfig(tenant: string | undefined, apiBaseUrl: string, 
     if (key === null || !tenant) return
     const controller = new AbortController()
     loadTenantConfig(apiBaseUrl, tenant, controller.signal)
-      .then(({ options, issues }) => {
-        if (issues.length > 0) console.warn(`${PREFIX} Tenant configuration:\n- ${issues.join('\n- ')}`)
-        setLoaded({ key, options })
+      .then((result) => {
+        if (!result.available) {
+          console.error(
+            `${PREFIX} The tenant "${tenant}" is not available. Its settings need an imprint and a privacy link.`,
+          )
+          setLoaded({ key, status: 'unavailable' })
+          return
+        }
+        if (result.issues.length > 0) console.warn(`${PREFIX} Tenant configuration:\n- ${result.issues.join('\n- ')}`)
+        if (!hasRequiredLegalLinks(result.options)) {
+          console.error(
+            `${PREFIX} The tenant "${tenant}" is not available. Set legal.imprintUrl and legal.privacyUrl (https) in its settings.`,
+          )
+          setLoaded({ key, status: 'unavailable' })
+          return
+        }
+        setLoaded({ key, status: 'ready', options: result.options })
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
-        console.warn(`${PREFIX} Could not load the tenant configuration, using the page settings only.`, error)
-        setLoaded({ key, options: {} })
+        console.error(`${PREFIX} Could not load the tenant configuration.`, error)
+        setLoaded({ key, status: 'failed' })
       })
     return () => controller.abort()
   }, [key, tenant, apiBaseUrl])
 
   if (key === null) return { status: 'ready' as const, options: null }
-  return loaded?.key === key ? { status: 'ready' as const, options: loaded.options } : { status: 'loading' as const }
+  if (loaded?.key !== key) return { status: 'loading' as const, options: null }
+  return loaded.status === 'ready'
+    ? { status: 'ready' as const, options: loaded.options }
+    : { status: loaded.status, options: null }
 }

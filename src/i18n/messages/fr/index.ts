@@ -15,7 +15,7 @@ import { templates } from './templates.ts'
 import { polls } from './polls.ts'
 import { timeStats } from './timeStats.ts'
 import { calendar, views } from './calendar.ts'
-import { colors, common, errors, recurrence, themes, validation } from './core.ts'
+import { colors, common, errors, legal, recurrence, themes, validation } from './core.ts'
 
 export const fr: Messages = {
   common,
@@ -41,4 +41,5 @@ export const fr: Messages = {
   templates,
   polls,
   timeStats,
+  legal,
 }

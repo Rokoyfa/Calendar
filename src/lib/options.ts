@@ -39,6 +39,26 @@ export type CalendarOptions = {
   mapUrl?: string
   readOnly?: boolean
   appearance?: CalendarAppearance
+  legal?: LegalLinks
+}
+
+export type LegalLinks = {
+  imprintUrl?: string
+  privacyUrl?: string
+}
+
+export const LEGAL_LINK_NAMES = ['imprintUrl', 'privacyUrl'] as const
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
+
+export const isLegalUrl = (value: unknown): value is string => {
+  if (typeof value !== 'string' || value.trim().length > 500) return false
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'https:' || (url.protocol === 'http:' && LOCAL_HOSTS.has(url.hostname))
+  } catch {
+    return false
+  }
 }
 
 export type CalendarAppearance = {
@@ -105,6 +125,7 @@ const EXPECTED: Record<CalendarOptionName, string> = {
   mapUrl: 'a non-empty string',
   readOnly: 'true or false',
   appearance: 'an object with accentColor, fontFamily, radius or density',
+  legal: 'an object with imprintUrl or privacyUrl',
 }
 
 export const OPTION_NAMES = Object.keys(EXPECTED) as CalendarOptionName[]
@@ -138,6 +159,16 @@ export function parseCalendarOptions(value: unknown): ParsedOptions {
     return result
   }
 
+  const legal: Reader = (raw) => {
+    if (!isRecord(raw)) return INVALID
+    const result: LegalLinks = {}
+    for (const [name, value] of Object.entries(raw)) {
+      if (isOneOf(LEGAL_LINK_NAMES, name) && isLegalUrl(value)) result[name] = value.trim()
+      else issues.push(`Legal link "${name}" is unknown or not an https address.`)
+    }
+    return result
+  }
+
   const views: Reader = (raw) => {
     if (!Array.isArray(raw)) return INVALID
     const valid = raw.filter(isCalendarView)
@@ -165,6 +196,7 @@ export function parseCalendarOptions(value: unknown): ParsedOptions {
     mapUrl: text,
     readOnly: flag,
     appearance,
+    legal,
   }
 
   const options: Record<string, unknown> = {}

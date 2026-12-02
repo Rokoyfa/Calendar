@@ -13,6 +13,7 @@ import {
   STORAGE_MODES,
   DENSITIES,
   type CalendarAppearance,
+  type LegalLinks,
   type CalendarConfigSource,
   type CalendarFeature,
   type CalendarFeatures,
@@ -60,6 +61,8 @@ const ATTRIBUTES = [
   'font-family',
   'radius',
   'density',
+  'imprint-url',
+  'privacy-url',
   ...FEATURE_NAMES.map(toFeatureAttribute),
 ]
 
@@ -163,6 +166,12 @@ export class CalendarElement extends HTMLElement {
     }
   }
 
+  #legal(): LegalLinks | undefined {
+    const imprintUrl = this.getAttribute('imprint-url') ?? undefined
+    const privacyUrl = this.getAttribute('privacy-url') ?? undefined
+    return imprintUrl || privacyUrl ? { imprintUrl, privacyUrl } : undefined
+  }
+
   getState() {
     return this.#handle.current?.getState() ?? null
   }
@@ -229,6 +238,7 @@ export class CalendarElement extends HTMLElement {
       onViewChange: this.#onViewChange,
       readOnly: this.#flag('read-only'),
       appearance: this.#appearance(),
+      legal: this.#legal(),
       features: this.#features(),
       views: this.#views(),
       initialPath: this.getAttribute('initial-path') ?? undefined,
