@@ -17,7 +17,7 @@ type RawEnv = Record<string, string | undefined>
 
 const clean = (value: string | undefined) => value?.trim() || undefined
 
-export type EnvConfig = CalendarConfig & { configUrl?: string }
+export type EnvConfig = CalendarConfig & { configUrl?: string; tenant?: string }
 
 export const toFeatureVariable = (feature: CalendarFeature) =>
   `VITE_FEATURE_${feature.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`
@@ -61,6 +61,7 @@ export function parseEnv(raw: RawEnv): EnvConfig {
 
   const env: EnvConfig = {
     configUrl: clean(raw.VITE_CONFIG_URL),
+    tenant: clean(raw.VITE_TENANT),
     storageMode: readStorageMode(),
     apiBaseUrl: readApiBaseUrl(),
     apiTimeoutMs: readTimeout(),

@@ -22,6 +22,23 @@ export const toProvider = (value: unknown, issues: string[]): ServiceProvider | 
   return provider
 }
 
+const normalizeUrl = (value: string) => {
+  const url = new URL(value)
+  return `${url.origin}${url.pathname.replace(/\/+$/, '')}${url.search}${url.hash}`
+}
+
+export const withoutSharedLinks = (provider: ServiceProvider, own: LegalLinks): ServiceProvider | null => {
+  const ownUrls = new Set(
+    [own.imprintUrl, own.privacyUrl].filter((url): url is string => isLegalUrl(url)).map(normalizeUrl),
+  )
+  const rest: ServiceProvider = { name: provider.name }
+  for (const key of ['imprintUrl', 'privacyUrl'] as const) {
+    const url = provider[key]
+    if (url && !ownUrls.has(normalizeUrl(url))) rest[key] = url
+  }
+  return rest.imprintUrl || rest.privacyUrl ? rest : null
+}
+
 export const serviceProviderUrl = (apiBaseUrl: string) => `${apiBaseUrl.replace(/\/+$/, '')}/provider`
 
 export async function loadServiceProvider(apiBaseUrl: string, signal?: AbortSignal) {

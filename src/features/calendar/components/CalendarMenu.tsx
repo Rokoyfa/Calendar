@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { IconButton } from '../../../components/IconButton.tsx'
+import { hasLegalLinks } from '../../../components/hasLegalLinks.ts'
+import { LegalLinks } from '../../../components/LegalLinks.tsx'
 import { MenuIcon } from '../../../components/Icons.tsx'
 import { Modal } from '../../../components/Modal.tsx'
+import { useHost } from '../../../context/HostContext.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import { classNames } from '../../../utils/classNames.ts'
 
@@ -43,8 +46,9 @@ const groupItems = (items: readonly CalendarMenuItem[]) =>
 
 export function CalendarMenu({ items, isMarked = false }: CalendarMenuProps) {
   const { m } = useI18n()
+  const { legal } = useHost()
   const [isOpen, setIsOpen] = useState(false)
-  if (items.length === 0) return null
+  if (items.length === 0 && !hasLegalLinks(legal)) return null
   const close = () => setIsOpen(false)
 
   return (
@@ -91,6 +95,7 @@ export function CalendarMenu({ items, isMarked = false }: CalendarMenuProps) {
               </section>
             ))}
           </nav>
+          <LegalLinks variant="menu" />
         </Modal>
       )}
     </>

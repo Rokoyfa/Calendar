@@ -93,3 +93,41 @@ test('does not start a tenant without both legal links', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Anmelden' })).toHaveCount(0)
   })
 })
+
+test('lists the legal links at the bottom of the menu in the calendar', async ({ page }) => {
+  await page.goto(
+    harness({
+      features: 'tasks',
+      storage: 'local',
+      path: '/',
+      imprint: 'https://host.example/impressum',
+      privacy: 'https://host.example/datenschutz',
+    }),
+  )
+  await page.getByRole('button', { name: 'Menü öffnen' }).click()
+  const menu = page.getByRole('dialog', { name: 'Menü' })
+  const legal = menu.getByRole('navigation', { name: 'Rechtliches' })
+  await expect(legal.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://host.example/impressum')
+  await expect(legal.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute(
+    'href',
+    'https://host.example/datenschutz',
+  )
+  await expect(legal.getByRole('group')).toHaveCount(0)
+})
+
+test('shows the links only once when the tenant uses the pages of the operator', async ({ page }) => {
+  await withTenantConfig(
+    { legal: { imprintUrl: 'https://calverdo.example/imprint', privacyUrl: 'https://calverdo.example/privacy/' } },
+    async () => {
+      await page.goto(harness({ tenant: 'calverdo' }))
+      await expect(page.getByRole('heading', { name: 'Anmelden' })).toBeVisible()
+      const nav = legalNav(page)
+      await expect(nav.getByRole('link', { name: 'Impressum' })).toHaveAttribute(
+        'href',
+        'https://calverdo.example/imprint',
+      )
+      await expect(nav.getByRole('link')).toHaveCount(2)
+      await expect(nav.getByRole('group')).toHaveCount(0)
+    },
+  )
+})

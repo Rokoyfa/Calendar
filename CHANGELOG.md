@@ -23,7 +23,7 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 
 ### Added
 
-- Legal links: the new option `legal` (attributes `imprint-url` and `privacy-url`, also in the tenant settings) links your legal notice and privacy policy below sign-in, registration, booking pages, polls and the settings; on the public tenant service the operator's links (from the new `GET /provider`) appear next to them, and a tenant only starts once both of its links are set. Only `https://` addresses are used
+- Legal links: the new option `legal` (attributes `imprint-url` and `privacy-url`, also in the tenant settings) links your legal notice and privacy policy below sign-in, registration, booking pages, polls and the settings, and at the bottom of the menu in the calendar view; on the public tenant service the operator's links (from the new `GET /provider`) appear next to them, and a tenant only starts once both of its links are set. Only `https://` addresses are used
 - New guide page "Privacy and data retention" with what the calendar stores where and when the public tenant service deletes it
 - Repeating tasks: daily, weekly, monthly or yearly with an end; when a task is done, the next one is created with the next due date
 - Calendars shared with you appear under **Shared with you** in **Switch calendar** and can be opened on their own like a team calendar; new entries there are requests to the owner

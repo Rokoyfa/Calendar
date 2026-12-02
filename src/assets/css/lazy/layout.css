@@ -21,30 +21,6 @@
   text-align: center;
 }
 
-.legalLinks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2) var(--space-5);
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
-}
-
-.legalGroup {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-
-.legalLinks a {
-  color: inherit;
-}
-
-.legalLinks a:hover {
-  color: var(--color-text);
-}
-
 .pageContent > .legalLinks {
   margin-top: var(--space-5);
 }

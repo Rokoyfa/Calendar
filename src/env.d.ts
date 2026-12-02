@@ -6,6 +6,7 @@ declare global {
     readonly VITE_API_BASE_URL?: string
     readonly VITE_API_TIMEOUT_MS?: string
     readonly VITE_CONFIG_URL?: string
+    readonly VITE_TENANT?: string
     readonly [name: `VITE_FEATURE_${string}`]: string | undefined
   }
 }

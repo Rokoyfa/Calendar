@@ -13,9 +13,9 @@ import type { EventCallbacks } from './eventCallbacks.ts'
 import { createCalendarHandle } from './handle.ts'
 import { IsolatedRoot } from './IsolatedRoot.tsx'
 import { DEFAULT_LINK_PARAM, readLinkedPath } from './linkParam.ts'
-import { isLegalUrl, LEGAL_LINK_NAMES, mergeCalendarOptions, type CalendarOptions } from './options.ts'
+import { isLegalUrl, LEGAL_LINK_NAMES, mergeCalendarOptions, type CalendarOptions, type LegalLinks } from './options.ts'
 import { useCalendarOptions } from './useCalendarOptions.ts'
-import { useServiceProvider, type ServiceProvider } from './serviceProvider.ts'
+import { useServiceProvider, withoutSharedLinks, type ServiceProvider } from './serviceProvider.ts'
 import { applyTenantConfig, usesTenant } from './tenantConfig.ts'
 import { useTenantConfig } from './useTenantConfig.ts'
 
@@ -118,10 +118,11 @@ function ConfiguredCalendar({
   const legalKey = JSON.stringify([legal ?? null, provider])
   const hostLegal = useMemo(() => {
     const [own, service] = JSON.parse(legalKey) as [CalendarOptions['legal'] | null, ServiceProvider | null]
-    const links = Object.fromEntries(
+    const links: LegalLinks = Object.fromEntries(
       LEGAL_LINK_NAMES.filter((name) => isLegalUrl(own?.[name])).map((name) => [name, own?.[name]]),
     )
-    const result = { ...links, ...(service ? { provider: service } : {}) }
+    const shown = service ? withoutSharedLinks(service, links) : null
+    const result = { ...links, ...(shown ? { provider: shown } : {}) }
     return Object.keys(result).length > 0 ? result : undefined
   }, [legalKey])
   const host = useMemo<HostOptions>(

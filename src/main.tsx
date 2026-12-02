@@ -20,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
     ) : (
       <Calendar
         routing="browser"
+        tenant={env.tenant}
         storageMode={env.storageMode}
         apiBaseUrl={env.apiBaseUrl}
         apiTimeoutMs={env.apiTimeoutMs}

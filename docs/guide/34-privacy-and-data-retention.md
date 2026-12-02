@@ -15,11 +15,11 @@ Set the links to your legal notice and privacy policy with the `legal` option (a
 { "legal": { "imprintUrl": "https://example.com/imprint", "privacyUrl": "https://example.com/privacy" } }
 ```
 
-- **Where they show.** Below sign-in, registration, password reset, booking pages, polls, the answer page for invitations and the settings. Not inside the calendar view itself, where your page around it already has them.
+- **Where they show.** Below sign-in, registration, password reset, booking pages, polls, the answer page for invitations and the settings. In the calendar view they sit at the bottom of the menu (☰), below a line under **Legal**, so they are two clicks away from every screen without taking space in the calendar.
 - **Only safe addresses.** Only `https://` addresses are used (`http://localhost` during development). Anything else is ignored.
 - **Tenant settings win.** With `tenant` set, links from the tenant settings replace those of the page.
 - **Required on the public tenant service.** A tenant is only available once its settings contain both links. Until then the service refuses every request for it with `tenantUnavailable`, and the calendar shows "This calendar is not available right now" instead of starting. Links set on the page do not count here: they have to be in the tenant settings, where the service can check them. Removing one of them later makes the tenant unavailable again right away.
-- **Operator links.** Whenever the calendar talks to a backend, it asks it for its operator (`GET /provider`). The public tenant service answers with its name and links; they appear next to yours, marked with the operator's name, and the page cannot hide or replace them. Your own backend answers `404` and nothing extra appears. The public service also refuses requests without `tenant` (`tenantRequired`), so it cannot be used without the tenant settings.
+- **Operator links.** Whenever the calendar talks to a backend, it asks it for its operator (`GET /provider`). The public tenant service answers with its name and links; they appear next to yours, marked with the operator's name, and the page cannot hide or replace them. Your own backend answers `404` and nothing extra appears. When your links are the same pages as the operator's (for example because you are the operator), they appear only once. The public service also refuses requests without `tenant` (`tenantRequired`), so it cannot be used without the tenant settings.
 
 ## In the browser
 
