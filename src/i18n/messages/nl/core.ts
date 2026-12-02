@@ -61,6 +61,9 @@ export const errors: Messages['errors'] = {
   uidTaken:
     'Een andere afspraak in deze agenda gebruikt deze ID al. Importeer hem in een andere agenda of verwijder de andere afspraak.',
   tenantLimitReached: 'Deze agenda heeft zijn limiet bereikt. Neem contact op met de beheerder van deze pagina.',
+  userTeamLimitReached:
+    'Je bezit al zoveel teams als hier per persoon is toegestaan. Verwijder of draag er een over om een nieuw team te maken.',
+  memberTeamLimitReached: 'Deze persoon bezit al zoveel teams als hier per persoon is toegestaan.',
   emailNotVerified: 'Bevestig eerst je e-mailadres. We hebben je een link gestuurd.',
   rateLimited: 'Te veel verzoeken. Wacht even.',
   rateLimitedFor: (seconds) =>

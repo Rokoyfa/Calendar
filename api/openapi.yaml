@@ -148,6 +148,8 @@ info:
     | `tooManyTemplates` | 409 | More than 50 templates per user |
     | `uidTaken` | 409 | Another event in the calendar already has this `uid` |
     | `tenantLimitReached` | 409 | The tenant reached its limit of users, teams or attachment storage |
+    | `userTeamLimitReached` | 409 | The caller already owns as many teams as the host allows per person |
+    | `memberTeamLimitReached` | 409 | The chosen member already owns as many teams as the host allows per person |
     | `tooManyCategories` | 409 | More than 30 categories in a calendar |
     | `tooManyAttachments` | 409 | More than 20 attachments on an event |
     | `twoFactorAlreadyEnabled` | 409 | The two-factor sign-in is already on |
@@ -983,7 +985,8 @@ paths:
       summary: Create a team with its first calendar
       description: |
         The caller becomes owner. `400` with `selfInvite` when the own address is in `invitations`.
-        `409` with `tenantLimitReached` when the tenant has no room for another team.
+        `409` with `tenantLimitReached` when the tenant has no room for another team, `userTeamLimitReached` when
+        the caller already owns as many teams (personal calendar not counted) as the host allows per person.
       requestBody:
         required: true
         content:
@@ -1286,7 +1289,8 @@ paths:
       summary: Make another member owner
       description: |
         Only for owners. The new owner gets `owner`, the caller becomes `admin`.
-        `400` with `alreadyOwner` for the caller itself, `409` with `alreadyOwner` for another owner.
+        `400` with `alreadyOwner` for the caller itself, `409` with `alreadyOwner` for another owner and
+        `memberTeamLimitReached` when the member already owns as many teams as the host allows per person.
       requestBody:
         required: true
         content:

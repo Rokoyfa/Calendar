@@ -61,6 +61,9 @@ export const errors: Messages['errors'] = {
   uidTaken:
     "Un altro evento di questo calendario usa già questo identificativo. Importalo in un altro calendario o rimuovi l'altro evento.",
   tenantLimitReached: 'Questo calendario ha raggiunto il suo limite. Contatta il gestore di questa pagina.',
+  userTeamLimitReached:
+    'Possiedi già il numero massimo di team consentito per persona. Elimina o trasferisci un team per crearne uno nuovo.',
+  memberTeamLimitReached: 'Questa persona possiede già il numero massimo di team consentito per persona.',
   emailNotVerified: 'Conferma prima il tuo indirizzo e-mail. Ti abbiamo inviato un link.',
   rateLimited: 'Troppe richieste. Attendi un momento.',
   rateLimitedFor: (seconds) =>

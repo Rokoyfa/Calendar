@@ -68,6 +68,9 @@ export const errors: Record<ErrorCode, string> & {
   uidTaken:
     'A different event in this calendar already uses this ID. Import it into another calendar or remove the other event.',
   tenantLimitReached: 'This calendar has reached its limit. Please contact the operator of this page.',
+  userTeamLimitReached:
+    'You already own as many teams as one person may have here. Delete or hand over one to create a new one.',
+  memberTeamLimitReached: 'This person already owns as many teams as one person may have here.',
   emailNotVerified: 'Please confirm your email address first. We sent you a link.',
   rateLimited: 'Too many requests. Please wait a moment.',
   rateLimitedFor: (seconds: number) =>

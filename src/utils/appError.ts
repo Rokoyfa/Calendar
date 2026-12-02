@@ -38,6 +38,8 @@ const ERROR_CODES = [
   'featureDisabled',
   'uidTaken',
   'tenantLimitReached',
+  'userTeamLimitReached',
+  'memberTeamLimitReached',
   'emailNotVerified',
   'seriesHasDetached',
   'selfInvite',

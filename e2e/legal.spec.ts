@@ -2,7 +2,7 @@ import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { API_URL } from './env.ts'
-import { expect, test } from './helpers.ts'
+import { api, createUser, expect, openAs, test } from './helpers.ts'
 
 const harness = (params: Record<string, string>) =>
   `/e2e/harness/features.html?${new URLSearchParams({ features: 'auth,registration', path: '/login', ...params })}`
@@ -145,4 +145,42 @@ test('points to the privacy policies right above the registration button', async
     'https://calverdo.example/privacy',
   )
   await expect(page.locator('.privacyNotice ~ button[type=submit]')).toHaveText('Konto erstellen')
+})
+
+test('limits the teams one person may own when the host sets a limit', async ({ browser }) => {
+  await withTenantConfig({ limits: { maxTeamsPerUser: 1 } }, async () => {
+    expect((await fetch(`${API_URL}/tenant/config`)).ok).toBe(true)
+    expect(await (await fetch(`${API_URL}/tenant/config`)).json()).toEqual({})
+    const anna = await createUser('Anna')
+    const ben = await createUser('Ben')
+    const { data: team } = await api<{ teamId: string }>(anna, 'POST', '/calendars', { name: 'Chor' })
+    const second = await api<{ code: string }>(anna, 'POST', '/calendars', { name: 'Orchester' })
+    expect(second.status).toBe(409)
+    expect(second.data.code).toBe('userTeamLimitReached')
+
+    const invitation = await api<{ id: string }>(anna, 'POST', `/teams/${team.teamId}/invitations`, {
+      email: ben.email,
+      role: 'editor',
+    })
+    expect(invitation.status).toBe(201)
+    const [open] = (await api<{ id: string }[]>(ben, 'GET', '/invitations')).data
+    await api(ben, 'POST', `/invitations/${open.id}/accept`)
+    expect((await api(ben, 'POST', '/calendars', { name: 'Bens Team' })).status).toBe(201)
+    const members = (await api<{ userId: string; email: string }[]>(anna, 'GET', `/teams/${team.teamId}/members`)).data
+    const benId = members.find((member) => member.email === ben.email)!.userId
+    const transfer = await api<{ code: string }>(anna, 'POST', `/teams/${team.teamId}/transfer-ownership`, {
+      userId: benId,
+    })
+    expect(transfer.status).toBe(409)
+    expect(transfer.data.code).toBe('memberTeamLimitReached')
+
+    const page = await openAs(browser, anna)
+    await page.goto('/calendars/new')
+    await page.getByLabel('Name', { exact: true }).fill('Orchester')
+    for (let step = 0; step < 3; step++) await page.getByRole('button', { name: 'Weiter' }).click()
+    await page.getByRole('button', { name: 'Kalender erstellen' }).click()
+    await expect(page.getByRole('alert')).toContainText(
+      'Du besitzt bereits so viele Teams, wie hier pro Person erlaubt sind.',
+    )
+  })
 })

@@ -62,6 +62,9 @@ export const errors: Messages['errors'] = {
   uidTaken:
     'Outro evento deste calendário já usa este identificador. Importe-o para outro calendário ou remova o outro evento.',
   tenantLimitReached: 'Este calendário atingiu o seu limite. Contacte o responsável por esta página.',
+  userTeamLimitReached:
+    'Você já tem o número máximo de equipes permitido por pessoa aqui. Exclua ou transfira uma para criar outra.',
+  memberTeamLimitReached: 'Essa pessoa já tem o número máximo de equipes permitido por pessoa aqui.',
   emailNotVerified: 'Confirme primeiro o seu endereço de e-mail. Enviámos-lhe uma ligação.',
   rateLimited: 'Demasiados pedidos. Aguarde um momento.',
   rateLimitedFor: (seconds) =>
