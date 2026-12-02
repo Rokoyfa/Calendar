@@ -37,6 +37,7 @@ export {
 } from './utils/planBlocks.ts'
 export { TaskTray } from './components/TaskTray.tsx'
 export { useOpenTasks } from './hooks/useOpenTasks.ts'
-export { TaskPlanPreviewActions, TaskPlanPreviewBar } from './components/TaskPlanPreviewBar.tsx'
+export { TaskPlanPreviewActions } from './components/TaskPlanPreviewActions.tsx'
+export { LazyTaskPlanPreviewBar as TaskPlanPreviewBar } from './components/LazyTaskPlanPreviewBar.tsx'
 export { toTaskInput } from './utils/task.ts'
 export { usePlannedMinutes } from './hooks/usePlannedMinutes.ts'

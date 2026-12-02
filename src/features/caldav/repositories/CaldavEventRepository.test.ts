@@ -3,7 +3,8 @@ import { AppError } from '../../../utils/appError.ts'
 import type { CaldavCalendar, CaldavObject } from '../utils/caldav.ts'
 import { toEventInput } from '../../../domain/event.ts'
 import type { CaldavRepository, EventRepository } from '../../storage/index.ts'
-import { CaldavEventRepository, withCaldavEvents } from './CaldavEventRepository.ts'
+import { CaldavEventRepository } from './CaldavEventRepository.ts'
+import { withCaldavEvents } from './withCaldavEvents.ts'
 
 const calendar: CaldavCalendar = {
   id: 'c1',

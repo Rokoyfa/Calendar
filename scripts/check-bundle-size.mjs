@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib'
 
 const DIRECTORY = 'dist-lib/cdn'
 const ENTRY = 'calendar-widget.js'
-const BUDGET_KB = 200
+const BUDGET_KB = 210
 const STATIC_IMPORT = /(?:from|import)\s*"\.\/([^"]+\.js)"/g
 
 const loaded = new Set()

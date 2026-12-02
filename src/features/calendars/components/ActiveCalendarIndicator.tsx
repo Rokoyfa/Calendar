@@ -11,7 +11,7 @@ import { useHost } from '../../../context/HostContext.ts'
 import { useCalendarOptions, type CalendarOption } from '../hooks/useCalendarOptions.ts'
 import { useCalendars } from '../hooks/useCalendars.ts'
 import { isPersonalCalendar } from '../utils/permissions.ts'
-import { CalendarSwitcherModal } from './CalendarSwitcher.tsx'
+import { LazyCalendarSwitcherModal as CalendarSwitcherModal } from './LazyCalendarSwitcherModal.tsx'
 import { Checkbox, Input } from '../../../components/Input.tsx'
 
 type SharedCalendar = { name: string; color: EventColor }

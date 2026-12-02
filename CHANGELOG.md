@@ -55,6 +55,8 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 
 ### Changed
 
+- Smaller first load: the calendar switcher, the category filter, the planning preview, the notification list and CalDAV calendars of other providers now load when first used. The budget of `npm run check:size` is 210 KB gzip
+- Updated dependencies, including fixes for security advisories in development tools (`cross-spawn`, `minimatch`)
 - Holiday names in the days of the neighboring month (month view) have enough contrast in dark mode
 - Opening a task again right after saving it shows the saved values at once, not the old ones until the list has reloaded
 - Styles of parts that load only when opened (settings, task view, dialogs, booking pages, polls and more) load after the calendar is shown instead of with it, which takes about 5 KB gzip off the initial load

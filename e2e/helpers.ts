@@ -125,6 +125,7 @@ export const showCalendar = async (page: Page, name: string) => {
   await page.getByRole('button', { name: 'Kalender wechseln', exact: true }).click()
   const dialog = page.locator('dialog[open]')
   const card = dialog.locator('.calendarCardName').getByText(name, { exact: true })
+  await expect(dialog.locator('.calendarCards').first()).toBeAttached()
   for (const tab of await dialog.getByRole('tab').all()) {
     if (await card.isVisible()) break
     await tab.click()

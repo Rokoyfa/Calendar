@@ -6,7 +6,7 @@ import { CalendarsProvider } from '../features/calendars/index.ts'
 import { PreferencesProvider, TimeZoneSync } from '../features/preferences/index.ts'
 import { ReminderNotices } from '../features/reminders/index.ts'
 import { StorageProvider, type EventRepository } from '../features/storage/index.ts'
-import { CaldavProvider, CaldavEventRepository, withCaldavEvents } from '../features/caldav/index.ts'
+import { CaldavProvider, LazyCaldavEventRepository, withCaldavEvents } from '../features/caldav/index.ts'
 import { PeerCalendarsProvider, PeerEventRepository, withPeerEvents } from '../features/peers/index.ts'
 import { useI18n, useLocaleGetter } from '../i18n/index.ts'
 import { CalendarRouter } from '../router.tsx'
@@ -39,7 +39,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
     [dataSource, isAuthenticated, getLanguage, expireSession],
   )
   const caldavEvents = useMemo(
-    () => (caldavAccounts && repositories.caldav ? new CaldavEventRepository(repositories.caldav) : undefined),
+    () => (caldavAccounts && repositories.caldav ? new LazyCaldavEventRepository(repositories.caldav) : undefined),
     [caldavAccounts, repositories],
   )
   useEffect(() => caldavEvents?.setEmail(user?.email ?? null), [caldavEvents, user])

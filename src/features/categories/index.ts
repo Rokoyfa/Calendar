@@ -1,6 +1,6 @@
 export { CategoriesSection } from './components/CategoriesSection.tsx'
 export { CategoryField } from './components/CategoryField.tsx'
-export { CategoryFilterModal } from './components/CategoryFilterModal.tsx'
+export { LazyCategoryFilterModal as CategoryFilterModal } from './components/LazyCategoryFilterModal.tsx'
 export { useCategories } from './hooks/useCategories.ts'
 export { LocalCategoryRepository } from './repositories/LocalCategoryRepository.ts'
 export { RemoteCategoryRepository } from './repositories/RemoteCategoryRepository.ts'
