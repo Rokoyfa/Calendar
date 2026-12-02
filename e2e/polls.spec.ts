@@ -90,6 +90,11 @@ test('creates a poll, collects answers and fixes the time', async ({ browser }) 
   await expect(guest.getByText('Bitte gib deinen Namen ein.')).toBeVisible()
   await guest.getByLabel('Dein Name').fill('Gast')
   await guest.getByLabel('E-Mail (freiwillig)').fill('gast@example.com')
+  await expect(guest.locator('.privacyNotice')).toContainText('Wie deine Angaben verarbeitet werden, erfährst du hier:')
+  await expect(guest.locator('.privacyNotice').getByRole('link')).toHaveAttribute(
+    'href',
+    'https://calverdo.example/privacy',
+  )
   await guest.getByRole('button', { name: 'Antwort senden' }).click()
   await expect(guest.getByRole('status')).toContainText('deine Antwort ist gespeichert')
 

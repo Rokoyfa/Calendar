@@ -27,6 +27,7 @@ test('adds an event right in the grid and opens all options when wanted', async 
   await expect(quick.locator('.quickCreateWhen')).toContainText('14:00')
   await expect(page.locator('.eventPlanned')).toHaveCount(1)
   await expect(quick.getByRole('button', { name: 'Speichern', exact: true })).toBeDisabled()
+  await expect(quick.locator('.quickCreateTitle')).toBeFocused()
   await page.keyboard.type('Zahnarzt')
   await page.keyboard.press('Enter')
   await expect(quick).toHaveCount(0)
@@ -34,7 +35,10 @@ test('adds an event right in the grid and opens all options when wanted', async 
   await expect.poll(() => ownTitles(user)).toEqual(['Zahnarzt'])
 
   await page.locator('.slot[aria-label$="16:00"]').click()
+  await expect(quick.locator('.quickCreateWhen')).toContainText('16:00')
+  await expect(quick.locator('.quickCreateTitle')).toBeFocused()
   await page.keyboard.type('Training')
+  await expect(quick.locator('.quickCreateTitle')).toHaveValue('Training')
   await quick.getByRole('button', { name: 'Weitere Optionen' }).click()
   const dialog = page.locator('dialog[open]')
   await expect(dialog.locator('input[name=title]')).toHaveValue('Training')

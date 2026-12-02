@@ -131,3 +131,18 @@ test('shows the links only once when the tenant uses the pages of the operator',
     },
   )
 })
+
+test('points to the privacy policies right above the registration button', async ({ page }) => {
+  await page.goto(harness({ path: '/register', privacy: 'https://host.example/datenschutz' }))
+  const notice = page.locator('.privacyNotice')
+  await expect(notice).toContainText('Wie deine Angaben verarbeitet werden, erfährst du hier:')
+  await expect(notice.getByRole('link', { name: 'Datenschutzerklärung', exact: true })).toHaveAttribute(
+    'href',
+    'https://host.example/datenschutz',
+  )
+  await expect(notice.getByRole('link', { name: 'Datenschutzerklärung von Calverdo' })).toHaveAttribute(
+    'href',
+    'https://calverdo.example/privacy',
+  )
+  await expect(page.locator('.privacyNotice ~ button[type=submit]')).toHaveText('Konto erstellen')
+})

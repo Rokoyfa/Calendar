@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { api, createUser, eventInput, openAs, showView, today, expect, test } from './helpers.ts'
 
-type Mail = { to: string; links: { url: string }[] }
+type Mail = { to: string; text: string; links: { url: string }[] }
 
 const mailLink = async (to: string, path: string) => {
   const mails = (await api<Mail[]>(null, 'GET', '/dev/mails')).data
@@ -90,8 +90,15 @@ test('books a time through a booking page and cancels it', async ({ browser, pag
   await (await firstFreeTime(page)).click()
   await page.locator('input[name=name]').fill('Max')
   await page.locator('input[name=email]').fill(email)
+  await expect(
+    page.locator('.privacyNotice').getByRole('link', { name: 'Datenschutzerklärung von Calverdo' }),
+  ).toHaveAttribute('href', 'https://calverdo.example/privacy')
   await page.getByRole('button', { name: 'Buchen' }).click()
   await expect(page.getByText('Bitte prüfe deine E-Mails')).toBeVisible()
+  const [request] = (await api<Mail[]>(null, 'GET', '/dev/mails')).data.filter((mail) => mail.to === email)
+  expect(request.text).toContain(
+    '\n\n-- \nVersendet über Calverdo.\nImpressum (Calverdo): https://calverdo.example/imprint\nDatenschutzerklärung (Calverdo): https://calverdo.example/privacy',
+  )
 
   await page.goto(await mailLink(email, '/booking/confirm'))
   await page.getByRole('button', { name: 'Buchung bestätigen' }).click()

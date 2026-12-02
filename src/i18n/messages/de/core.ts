@@ -199,4 +199,7 @@ export const legal: Messages['legal'] = {
   imprint: 'Impressum',
   privacy: 'Datenschutz',
   provider: (name: string) => `Dienstanbieter: ${name}`,
+  notice: 'Wie deine Angaben verarbeitet werden, erfährst du hier:',
+  privacyPolicy: 'Datenschutzerklärung',
+  providerPrivacy: (name: string) => `Datenschutzerklärung von ${name}`,
 }

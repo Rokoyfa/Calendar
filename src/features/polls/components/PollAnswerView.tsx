@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ExternalLink } from '../../../components/ExternalLink.tsx'
 import { Form } from '../../../components/Form.tsx'
 import { FormActions } from '../../../components/FormActions.tsx'
+import { PrivacyNotice } from '../../../components/PrivacyNotice.tsx'
 import { SegmentedControl } from '../../../components/SegmentedControl.tsx'
 import { ActionFeedback, ErrorMessage } from '../../../components/StatusMessage.tsx'
 import { EmailTextField, TextField } from '../../../components/TextField.tsx'
@@ -162,6 +163,7 @@ function PollAnswerForm({
             }}
           />
           <p className="formHint">{text.emailHint}</p>
+          <PrivacyNotice />
         </>
       )}
       <ActionFeedback error={action.error} success={isSaved && !action.isPending && text.saved} />

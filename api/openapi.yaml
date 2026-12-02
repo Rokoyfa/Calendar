@@ -29,8 +29,8 @@ info:
     not in the tenant's allowed origins. The tenant id is public; it never proves anything on its own.
     The public service answers `400` with `tenantRequired` when the header is missing, so it cannot be used without a
     tenant. A tenant is only available once its settings have both legal links (`legal.imprintUrl` and
-    `legal.privacyUrl`): until then every request, `GET /tenant/config` included, answers `403` with
-    `tenantUnavailable`. Only `GET /provider` works without a tenant.
+    `legal.privacyUrl`) and an owner has accepted the current terms and data processing agreement in the host
+    dashboard: until then every request, `GET /tenant/config` included, answers `403` with `tenantUnavailable`. Only `GET /provider` works without a tenant.
 
     **Host token sign-in** (`getUserToken`): when `GET /auth/me` answers `401`, the component asks the host page for a
     token and exchanges it at `POST /auth/token` for a session. The same happens when any request answers `401` later.
@@ -110,7 +110,7 @@ info:
     | `wrongCurrentPassword` | 403 | The current password is wrong when changing it |
     | `tenantRequired` | 400 | The public tenant service got a request without `X-Calendar-Tenant` |
     | `unknownTenant` | 403 | `X-Calendar-Tenant` names no known tenant |
-    | `tenantUnavailable` | 403 | The tenant has no imprint or no privacy link yet |
+    | `tenantUnavailable` | 403 | The tenant has no imprint or no privacy link yet, or no owner has accepted the current terms and data processing agreement |
     | `emailNotVerified` | 403 | The email address must be confirmed first (accepting an invitation, sending a poll by email) |
     | `featureDisabled` | 403 | The tenant turned the feature off (`registration`, `attachments`, `publicLinks`, `subscriptions`, `dataExport`, …) |
     | `originNotAllowed` | 403 | `Origin` is not allowed for the tenant |

@@ -18,7 +18,7 @@ export function useTenantConfig(tenant: string | undefined, apiBaseUrl: string, 
       .then((result) => {
         if (!result.available) {
           console.error(
-            `${PREFIX} The tenant "${tenant}" is not available. Its settings need an imprint and a privacy link.`,
+            `${PREFIX} The tenant "${tenant}" is not available. Its settings need an imprint and a privacy link, and an owner has to accept the current terms in the host dashboard.`,
           )
           setLoaded({ key, status: 'unavailable' })
           return

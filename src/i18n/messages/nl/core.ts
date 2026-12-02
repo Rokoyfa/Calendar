@@ -190,4 +190,7 @@ export const legal: Messages['legal'] = {
   imprint: 'Colofon',
   privacy: 'Privacy',
   provider: (name: string) => `Dienstverlener: ${name}`,
+  notice: 'Hier lees je hoe je gegevens worden verwerkt:',
+  privacyPolicy: 'Privacyverklaring',
+  providerPrivacy: (name: string) => `Privacyverklaring van ${name}`,
 }

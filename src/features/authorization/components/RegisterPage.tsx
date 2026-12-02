@@ -4,6 +4,7 @@ import { useI18n } from '../../../i18n/index.ts'
 import { Button } from '../../../components/Button.tsx'
 import { Form } from '../../../components/Form.tsx'
 import { PageLayout } from '../../../components/PageLayout.tsx'
+import { PrivacyNotice } from '../../../components/PrivacyNotice.tsx'
 import { ActionFeedback } from '../../../components/StatusMessage.tsx'
 import { ROUTES, withRedirect } from '../../../config/routes.ts'
 import { useForm } from '../../../hooks/useForm.ts'
@@ -49,6 +50,7 @@ function RegisterForm() {
         <NameField {...bind('name')} autoFocus />
         <EmailField isNewAccount {...bind('email')} />
         <NewPasswordFields values={values} errors={errors} onChange={setField} />
+        <PrivacyNotice />
         <ActionFeedback error={error} />
         <Button type="submit" block isPending={isPending} pendingLabel={m.auth.register.pending}>
           {m.auth.register.submit}

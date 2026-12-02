@@ -206,4 +206,7 @@ export const legal = {
   imprint: 'Legal notice',
   privacy: 'Privacy',
   provider: (name: string) => `Service provider: ${name}`,
+  notice: 'You can read how your details are processed here:',
+  privacyPolicy: 'Privacy policy',
+  providerPrivacy: (name: string) => `Privacy policy of ${name}`,
 }

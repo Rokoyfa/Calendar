@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
 import { Button } from '../components/Button.tsx'
 import { Form } from '../components/Form.tsx'
+import { PrivacyNotice } from '../components/PrivacyNotice.tsx'
 import { FormActions } from '../components/FormActions.tsx'
 import { FormField } from '../components/FormField.tsx'
 import { IconButton } from '../components/IconButton.tsx'
@@ -227,6 +228,7 @@ function BookerForm({
       </FormField>
       <p className="formHint">{text.confirmHint(BOOKING_HOLD_MINUTES)}</p>
       <ActionFeedback error={form.error} />
+      <PrivacyNotice />
       <FormActions isPending={form.isPending} submitLabel={text.submit} pendingLabel={text.submitting} />
     </Form>
   )
