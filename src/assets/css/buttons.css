@@ -26,14 +26,6 @@
   color: var(--color-on-accent);
 }
 
-.buttonHint {
-  display: inline-flex;
-}
-
-.buttonHint:has(:disabled) {
-  cursor: not-allowed;
-}
-
 .button--outline {
   border: 1px solid var(--color-grid);
   background-color: transparent;
@@ -140,15 +132,6 @@
 .closeButton:hover,
 .closeButton:focus-visible {
   color: var(--color-text);
-}
-
-.trashRestore {
-  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
-  color: var(--color-accent);
-}
-
-.trashActions {
-  justify-content: flex-end;
 }
 
 .textButton {

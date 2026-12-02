@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { lazyComponent } from '../../../utils/lazyComponent.ts'
 
-const LocalImportPrompt = lazy(async () => ({ default: (await import('./LocalImportPrompt.tsx')).LocalImportPrompt }))
+const LocalImportPrompt = lazyComponent(async () => (await import('./LocalImportPrompt.tsx')).LocalImportPrompt)
 
 export function LazyLocalImportPrompt({ userId }: { userId: string }) {
   return (

@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { lazyComponent } from '../../../utils/lazyComponent.ts'
 
-const TasksView = lazy(async () => ({ default: (await import('./TasksView.tsx')).TasksView }))
+const TasksView = lazyComponent(async () => (await import('./TasksView.tsx')).TasksView)
 
 export function LazyTasksView() {
   return (

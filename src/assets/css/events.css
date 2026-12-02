@@ -1,7 +1,3 @@
-.eventDescription {
-  height: 120px;
-}
-
 .color {
   width: 20px;
   height: 20px;
@@ -13,13 +9,6 @@
 .color.active,
 .color:hover {
   border-color: var(--color-grid);
-}
-
-.colorAdd {
-  background:
-    linear-gradient(var(--color-on-accent), var(--color-on-accent)) center / 10px 2px no-repeat,
-    linear-gradient(var(--color-on-accent), var(--color-on-accent)) center / 2px 10px no-repeat,
-    var(--color-grey);
 }
 
 .weekday {
@@ -39,22 +28,6 @@
   color: var(--color-on-brand);
 }
 
-.colorSwatch {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-round);
-  background-color: var(--event-color, var(--color-accent));
-}
-
-.colorCode {
-  font-family: ui-monospace, monospace;
-}
-
-.itemRow .iconButton {
-  font-size: var(--font-size-lg);
-}
-
 .eventNotice {
   margin: 0;
   padding: var(--space-2) var(--space-3);
@@ -65,134 +38,6 @@
 .modal:has(.eventForm),
 .modal:has(.taskForm) {
   width: min(620px, calc(100vw - 2 * var(--space-4)));
-}
-
-.eventForm .tab,
-.taskForm .tab {
-  padding: var(--space-2) var(--space-3);
-}
-
-.eventForm .tabPanel,
-.taskForm .tabPanel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding-top: var(--space-4);
-}
-
-.linkList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  list-style: none;
-}
-
-.linkRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2);
-  align-items: center;
-}
-
-.linkLabel {
-  grid-row: 2;
-}
-
-.linkActions {
-  display: flex;
-  grid-row: 1 / 3;
-  align-items: center;
-}
-
-.linkPlaceholder {
-  opacity: 0.35;
-}
-
-.eventConflict {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-red);
-  border-radius: var(--radius-md);
-}
-
-.eventConflict p {
-  margin: 0;
-}
-
-.requestDecision {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-}
-
-.requestDecision p {
-  margin: 0;
-}
-
-.historyPanel {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.historyList {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.historyEntry {
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--color-grid);
-}
-
-.historyHeading {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.historyAuthor {
-  font-weight: 600;
-}
-
-.historyHeading time {
-  color: var(--color-muted);
-  font-size: var(--font-size-sm);
-}
-
-.historyChanges {
-  display: grid;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--font-size-md);
-}
-
-.historyChanges li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.historyField {
-  color: var(--color-muted);
-}
-
-.historyValue {
-  overflow-wrap: anywhere;
-}
-
-.historyValue del {
-  color: var(--color-muted);
-}
-
-.historyValue ins {
-  text-decoration: none;
 }
 
 .modal:has(.findTime) {
@@ -210,68 +55,4 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-}
-
-.findTime {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-height: 0;
-}
-
-.findTime > p,
-.findTime section > p {
-  margin: 0;
-}
-
-.findTime .formSubtitle {
-  margin: 0 0 var(--space-2);
-}
-
-.findTime .modalActions {
-  flex-wrap: wrap;
-  margin-top: auto;
-  margin-bottom: 0;
-}
-
-.findTimePeople {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0 0 var(--space-2);
-  padding: 0;
-  list-style: none;
-}
-
-.findTimePeople li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-}
-
-.findTimePerson {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.findTimeSuggestions {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.findTimeSlots {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: var(--space-2);
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
 }

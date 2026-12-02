@@ -29,8 +29,15 @@ export function useTaskList(
       return NO_TASKS
     }
   }, [repository, enabled, calendarIds, from, to])
-  const { data, error, isLoading } = useAsyncResource(load, NO_TASKS, version)
-  return { tasks: data, error, isLoading, isUnsupported }
+  const { data, error, isLoading, update } = useAsyncResource(load, NO_TASKS, version)
+  const replace = useCallback(
+    (saved: Task) =>
+      update((tasks) =>
+        tasks.some((task) => task.id === saved.id) ? tasks.map((task) => (task.id === saved.id ? saved : task)) : tasks,
+      ),
+    [update],
+  )
+  return { tasks: data, error, isLoading, isUnsupported, replace }
 }
 
 export function useTaskActions(repository: TaskRepository) {

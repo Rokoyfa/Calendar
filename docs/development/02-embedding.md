@@ -118,7 +118,7 @@ Die Datei lässt sich z. B. mit Swagger UI oder Redocly ansehen und mit Generato
 
 **Was die Einbettung absichert:**
 
-- **Shadow DOM:** Die Komponente rendert in einen eigenen Shadow Root (`IsolatedRoot`). Stile des Gastgebers wirken nicht hinein, unsere nicht heraus. Die Stile werden als Text gebündelt (`index.css?inline`), es gibt keine separate CSS-Datei.
+- **Shadow DOM:** Die Komponente rendert in einen eigenen Shadow Root (`IsolatedRoot`). Stile des Gastgebers wirken nicht hinein, unsere nicht heraus. Die Stile werden als Text gebündelt (`?inline`), es gibt keine separate CSS-Datei. `lib/styleSheets.ts` legt je Datei aus `assets/css/` ein `CSSStyleSheet` an, in fester Reihenfolge; direkt hinter jeder Datei mit verzögert geladenem Teil steht ein zunächst leeres Blatt für `assets/css/lazy/<datei>.css`. Diese Teile lädt `utils/lazyStyles.ts` nach dem ersten Rendern nach und füllt die Blätter in allen Shadow Roots auf einmal.
 - **Größe:** Das Widget füllt die Höhe, die der Gastgeber ihm gibt, und scrollt darin. Ohne feste Höhe wächst es mit dem Inhalt.
 - **Breakpoints über die Breite des Widgets** (Container Queries) statt über die Fenster­breite. Ein schmales Widget auf einem breiten Bildschirm zeigt die Handy-Darstellung.
 - **Alles an die Wurzel gebunden statt an Seite oder Fenster:** Farbschema (`data-theme`), Modals, Kontomenü-Position, Pfeiltasten (nur wenn der Fokus im Widget liegt) und das Aufziehen von Zeiträumen. Die Wurzel kommt aus `RootElementContext`.

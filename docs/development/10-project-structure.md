@@ -68,7 +68,8 @@ src/
 │  ├─ calendars.ts             ID des persönlichen Kalenders
 │  └─ routes.ts                Pfade, Token-Parameter und sichere Weiterleitung nach dem Login
 ├─ assets/
-│  ├─ css/                     Styles, gebündelt über index.css (je Bereich eine Datei, z. B. calendars.css)
+│  ├─ css/                     Styles, je Bereich eine Datei (z. B. calendars.css), Reihenfolge in lib/styleSheets.ts
+│  │  └─ lazy/                 Regeln, die nur bei Bedarf geladener Code braucht (gleiche Dateinamen)
 │  └─ imgs/
 ├─ components/                 Featureübergreifende Bausteine
 │  ├─ Button.tsx               Button und ButtonLink mit Varianten (primary, secondary, outline, danger, success),
@@ -237,7 +238,13 @@ Jede Schicht darf nur „nach unten“ importieren. `npm run lint` prüft das mi
 | `features/` | `pages`, `lib` |
 | `data/` | `pages`, `lib` |
 
-Zwischen Features gilt zusätzlich: Ein Feature importiert ein anderes nur über dessen `index.ts`. Was ein anderes Feature braucht, wird dort exportiert (Typen mit `export type`). Komponenten, die erst bei Bedarf geladen werden, exportiert das Feature selbst als Lazy-Komponente (z. B. `LazyEventModal`). Muss ein solches Fenster ohne Verzögerung erscheinen, etwa beim Wechsel vom neuen Termin zur neuen Aufgabe, baut das Feature es mit `preloadableLazy` aus `utils/preloadableLazy.ts` und exportiert zusätzlich die passende `preload…`-Funktion. Nach dem Vorladen rendert die Komponente direkt statt über `Suspense`, sonst blendet React sie erst rund 300 ms später ein.
+Zwischen Features gilt zusätzlich: Ein Feature importiert ein anderes nur über dessen `index.ts`. Was ein anderes Feature braucht, wird dort exportiert (Typen mit `export type`). Komponenten, die erst bei Bedarf geladen werden, exportiert das Feature selbst als Lazy-Komponente (z. B. `LazyEventModal`). Muss ein solches Fenster ohne Verzögerung erscheinen, etwa beim Wechsel vom neuen Termin zur neuen Aufgabe, baut das Feature es mit `preloadableLazy` aus `utils/preloadableLazy.ts` und exportiert zusätzlich die passende `preload…`-Funktion. Nach dem Vorladen rendert die Komponente direkt statt über `Suspense`, sonst blendet React sie erst rund 300 ms später ein. Alle anderen Lazy-Komponenten entstehen mit `lazyComponent` aus `utils/lazyComponent.ts`; `lazy` direkt aus React verbietet ESLint, weil nur diese beiden Hilfen auch die verzögerten Stile abwarten.
+
+## Verzögert geladene Stile
+
+CSS-Regeln, die nur bei Bedarf geladener Code braucht, liegen in `assets/css/lazy/` unter demselben Dateinamen wie ihr Bereich (z. B. `lazy/tasks.css` neben `tasks.css`) und zählen so nicht zum Start-Bundle. Sie gelten direkt nach den Regeln ihrer Datei, also nach allen Regeln von `tasks.css` und vor `chat.css`. Überschreibt eine Startregel weiter unten in derselben Datei eine verzögerte Regel, muss die verzögerte Regel in der Startdatei bleiben und bekommt davor `/* initial: <Grund> */`.
+
+`npm run build:lib` prüft das am Ende mit `scripts/check-lazy-styles.mjs` (auch einzeln: `npm run check:styles`): Eine Regel gilt als verzögert, wenn jeder ihrer Selektoren eine Klasse enthält, die im Quelltext des Start-Bundles nicht vorkommt (auch nicht als zusammengesetzter Name wie `color-${…}`). Steht eine solche Regel ohne Markierung in einer Startdatei oder eine Startregel in `lazy/`, schlägt der Build fehl. Eine neue Datei in `lazy/` gehört in `lazy/index.ts`, `LAZY_STYLE_NAMES` und `lib/styleSheets.ts`.
 
 ## Regeln
 

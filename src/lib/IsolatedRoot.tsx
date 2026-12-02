@@ -1,21 +1,12 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import styles from '../assets/css/index.css?inline'
 import { RootElementContext } from '../context/RootElementContext.ts'
 import { getAppearanceVariables } from './appearance.ts'
 import type { CalendarAppearance } from './options.ts'
+import { getStyleSheets } from './styleSheets.ts'
+import { loadLazyStyles } from '../utils/lazyStyles.ts'
 
 const ROOT_CLASS = 'calendarRoot'
-
-let sharedSheet: CSSStyleSheet | null = null
-
-const getStyleSheet = () => {
-  if (!sharedSheet) {
-    sharedSheet = new CSSStyleSheet()
-    sharedSheet.replaceSync(styles)
-  }
-  return sharedSheet
-}
 
 type IsolatedRootProps = {
   className?: string
@@ -33,13 +24,14 @@ export function IsolatedRoot({ className, style, autoFocus = false, appearance, 
     const host = hostRef.current
     if (!host) return
     const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' })
-    shadow.adoptedStyleSheets = [getStyleSheet()]
+    shadow.adoptedStyleSheets = getStyleSheets()
     const element = document.createElement('div')
     element.className = ROOT_CLASS
     element.tabIndex = -1
     shadow.append(element)
     setRoot(element)
     if (autoFocus) element.focus({ preventScroll: true })
+    loadLazyStyles().catch(() => undefined)
     return () => {
       element.remove()
       setRoot(null)

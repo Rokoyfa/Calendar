@@ -104,116 +104,6 @@
   padding: var(--space-4);
 }
 
-.pageCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  width: min(420px, 100%);
-  padding: var(--space-5);
-}
-
-.pageBack {
-  align-self: flex-start;
-  font-size: var(--font-size-md);
-}
-
-.pageTitle {
-  font-size: 1.75rem;
-}
-
-.pageFooter {
-  font-size: var(--font-size-md);
-  color: var(--color-muted);
-  text-align: center;
-}
-
-.pageFull {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-
-.pageHeader {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--color-grid);
-}
-
-.pageContent {
-  flex: 1;
-  width: 100%;
-  padding: 0 var(--space-4) var(--space-5);
-}
-
-.pageSection {
-  display: grid;
-  grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
-  gap: var(--space-3) var(--space-5);
-  padding: var(--space-5) 0;
-}
-
-.pageSection + .pageSection {
-  border-top: 1px solid var(--color-grid);
-}
-
-.pageSectionIntro,
-.pageSectionBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.roleOverview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.roleOverviewTitle {
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.roleOverviewList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-left: 1.1em;
-  font-size: var(--font-size-md);
-  color: var(--color-muted);
-}
-
-.roleOverviewName {
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.roleOverviewName::after {
-  content: ': ';
-}
-
-.pageSectionBody {
-  max-width: 720px;
-}
-
-.pageSectionTitle {
-  font-size: var(--font-size-lg);
-}
-
-.pageSection--danger .pageSectionTitle {
-  color: var(--color-red);
-}
-
-.pageFull:has(.tabList) .pageHeader {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
 .tabList {
   position: sticky;
   top: 0;
@@ -278,34 +168,6 @@
   list-style: none;
 }
 
-.itemRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-}
-
-.itemRow + .itemRow {
-  border-top: 1px solid var(--color-grid);
-}
-
-.itemRowMain {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.itemRowTitle {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.itemRowMeta {
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
-}
-
 .badge {
   display: inline-block;
   padding: 0 var(--space-3);
@@ -315,19 +177,6 @@
   font-size: var(--font-size-sm);
   font-weight: 600;
   vertical-align: 1px;
-}
-
-.badge--success {
-  background-color: color-mix(in srgb, var(--color-green) 18%, transparent);
-  color: var(--color-success-text);
-}
-
-.settingValue {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  overflow-wrap: anywhere;
 }
 
 @container calendar (max-width: 700px) {
@@ -380,19 +229,6 @@
     padding: var(--space-3);
   }
 
-  .pageCard.surface {
-    padding: var(--space-4);
-    box-shadow: none;
-  }
-
-  .pageHeader {
-    padding: var(--space-3);
-  }
-
-  .pageContent {
-    padding: 0 var(--space-3) var(--space-4);
-  }
-
   .tabList {
     margin: 0 calc(-1 * var(--space-3));
     padding: 0 var(--space-3);
@@ -400,11 +236,6 @@
 
   .tab {
     padding: var(--space-3);
-  }
-
-  .pageSection {
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-4) 0;
   }
 }
 

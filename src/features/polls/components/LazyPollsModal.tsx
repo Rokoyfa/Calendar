@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import type { PollsModalProps } from './PollsModal.tsx'
+import { lazyComponent } from '../../../utils/lazyComponent.ts'
 
-const PollsModal = lazy(async () => ({ default: (await import('./PollsModal.tsx')).PollsModal }))
+const PollsModal = lazyComponent(async () => (await import('./PollsModal.tsx')).PollsModal)
 
 export function LazyPollsModal(props: PollsModalProps) {
   return (

@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType, type ReactNode } from 'react'
+import { Suspense, type ComponentType, type ReactNode } from 'react'
 import { BrowserRouter, MemoryRouter, Navigate, useRoutes, type RouteObject } from 'react-router'
 import type { CalendarRouting } from './lib/config.ts'
 import { TeamsGate } from './components/TeamsGate.tsx'
@@ -6,9 +6,10 @@ import { ROUTES } from './config/routes.ts'
 import { AuthGate } from './features/authorization/index.ts'
 import { PageLoading } from './components/PageLoading.tsx'
 import { CalendarPage } from './pages/CalendarPage.tsx'
+import { lazyComponent } from './utils/lazyComponent.ts'
 
 const lazyPage = <Name extends string>(load: () => Promise<Record<Name, ComponentType>>, name: Name) =>
-  lazy(async () => ({ default: (await load())[name] }))
+  lazyComponent(async () => (await load())[name])
 
 const SettingsPage = lazyPage(() => import('./pages/SettingsPage.tsx'), 'SettingsPage')
 const CalendarSettingsPage = lazyPage(

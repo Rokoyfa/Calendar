@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import type { TimeStatsModalProps } from './TimeStatsModal.tsx'
+import { lazyComponent } from '../../../utils/lazyComponent.ts'
 
-const TimeStatsModal = lazy(async () => ({ default: (await import('./TimeStatsModal.tsx')).TimeStatsModal }))
+const TimeStatsModal = lazyComponent(async () => (await import('./TimeStatsModal.tsx')).TimeStatsModal)
 
 export function LazyTimeStatsModal(props: TimeStatsModalProps) {
   return (

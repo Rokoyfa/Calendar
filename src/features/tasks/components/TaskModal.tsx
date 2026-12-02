@@ -1,5 +1,5 @@
 import type { PlanningDistribution } from '../../../domain/preferences.ts'
-import { lazy, Suspense, useCallback, useMemo, useState, type SubmitEventHandler } from 'react'
+import { Suspense, useCallback, useMemo, useState, type SubmitEventHandler } from 'react'
 import { Button } from '../../../components/Button.tsx'
 import { ConfirmModal } from '../../../components/ConfirmModal.tsx'
 import { Form } from '../../../components/Form.tsx'
@@ -57,8 +57,9 @@ import {
   toTaskTemplateContent,
   type TaskTemplate,
 } from '../../templates/index.ts'
+import { lazyComponent } from '../../../utils/lazyComponent.ts'
 
-const TaskPlanModal = lazy(async () => ({ default: (await import('./TaskPlanModal.tsx')).TaskPlanModal }))
+const TaskPlanModal = lazyComponent(async () => (await import('./TaskPlanModal.tsx')).TaskPlanModal)
 
 type TaskTab = 'general' | 'checklist' | 'details'
 

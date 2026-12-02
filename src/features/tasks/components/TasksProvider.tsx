@@ -206,8 +206,11 @@ function ActiveTasksProvider({
             loadAssignees={loadAssignees}
             onCreateCategory={onCreateCategory}
             onSave={async (input, calendarId) => {
-              if (shownTask) await actions.save(shownTask, input, calendarId)
-              else await actions.create(calendarId, input)
+              if (shownTask) {
+                const saved = await actions.save(shownTask, input, calendarId)
+                ranged.replace(saved)
+                full.replace(saved)
+              } else await actions.create(calendarId, input)
               editor.close()
             }}
             onStatus={actions.setStatus}

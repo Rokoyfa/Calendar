@@ -1,10 +1,11 @@
 import { createElement, lazy, useState, type ComponentType } from 'react'
+import { withLazyStyles } from './lazyStyles.ts'
 
 export function preloadableLazy<Props extends object>(load: () => Promise<ComponentType<Props>>) {
   let loaded: ComponentType<Props> | null = null
   let pending: Promise<ComponentType<Props>> | null = null
   const preload = () =>
-    (pending ??= load().then(
+    (pending ??= withLazyStyles(load).then(
       (component) => (loaded = component),
       (error: unknown) => {
         pending = null

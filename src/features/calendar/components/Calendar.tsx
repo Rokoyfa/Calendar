@@ -1,14 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import type { PopoverAnchor } from '../../../components/AnchoredPopover.tsx'
 import { ErrorMessage } from '../../../components/StatusMessage.tsx'
 import { useHost } from '../../../context/HostContext.ts'
@@ -105,13 +95,14 @@ import { ConfirmModal } from '../../../components/ConfirmModal.tsx'
 import { insertIntoGroup } from '../utils/menuItems.ts'
 import { CheckIcon } from '../../../components/Icons.tsx'
 import type { DragPoint } from '../utils/eventDrag.ts'
+import { lazyComponent } from '../../../utils/lazyComponent.ts'
 
-const AgendaView = lazy(async () => ({ default: (await import('./AgendaView.tsx')).AgendaView }))
-const YearView = lazy(async () => ({ default: (await import('./YearView.tsx')).YearView }))
-const CalendarTaskTray = lazy(async () => ({ default: (await import('./CalendarTaskTray.tsx')).CalendarTaskTray }))
-const EventSearchModal = lazy(async () => ({ default: (await import('./EventSearchModal.tsx')).EventSearchModal }))
-const OnboardingTour = lazy(async () => ({ default: (await import('./OnboardingTour.tsx')).OnboardingTour }))
-const ShortcutHelp = lazy(async () => ({ default: (await import('./ShortcutHelp.tsx')).ShortcutHelp }))
+const AgendaView = lazyComponent(async () => (await import('./AgendaView.tsx')).AgendaView)
+const YearView = lazyComponent(async () => (await import('./YearView.tsx')).YearView)
+const CalendarTaskTray = lazyComponent(async () => (await import('./CalendarTaskTray.tsx')).CalendarTaskTray)
+const EventSearchModal = lazyComponent(async () => (await import('./EventSearchModal.tsx')).EventSearchModal)
+const OnboardingTour = lazyComponent(async () => (await import('./OnboardingTour.tsx')).OnboardingTour)
+const ShortcutHelp = lazyComponent(async () => (await import('./ShortcutHelp.tsx')).ShortcutHelp)
 
 const VIEW_COMPONENTS: Record<CalendarView, ComponentType<CalendarViewProps>> = {
   day: TimeGridView,

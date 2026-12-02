@@ -1,0 +1,16 @@
+.buttonHint {
+  display: inline-flex;
+}
+
+.buttonHint:has(:disabled) {
+  cursor: not-allowed;
+}
+
+.trashRestore {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  color: var(--color-accent);
+}
+
+.trashActions {
+  justify-content: flex-end;
+}

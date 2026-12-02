@@ -1,0 +1,9 @@
+.modalActions--split {
+  justify-content: space-between;
+}
+
+.modalActions--split .button {
+  min-width: 90px;
+  padding: 15px 25px;
+  font-weight: bold;
+}
