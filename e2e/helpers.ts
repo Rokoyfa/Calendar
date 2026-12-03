@@ -86,6 +86,11 @@ export { expect }
 
 export const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })
 
+export const addDays = (date: string, days: number) => {
+  const [year, month, day] = date.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
+}
+
 export const eventInput = (calendarId: string, values: Record<string, unknown> = {}) => ({
   calendarId,
   title: 'Termin',
@@ -137,6 +142,12 @@ export const showCalendar = async (page: Page, name: string) => {
 export const showView = async (page: Page, view: 'Tag' | 'Woche' | 'Monat' | 'Jahr' | 'Agenda' | 'Aufgaben') => {
   await page.locator('.segment', { hasText: view }).click()
 }
+
+export const centerHour = (page: Page, hour: string) =>
+  page
+    .locator(`.slot[aria-label$="${hour}"]`)
+    .first()
+    .evaluate((slot) => slot.scrollIntoView({ block: 'center' }))
 
 export const openEvent = async (page: Page, title: string) => {
   await page.locator(`.eventOpen[aria-label^="${title},"]`).first().click()

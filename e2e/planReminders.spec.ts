@@ -1,10 +1,15 @@
-import { api, createTeamCalendar, createUser, eventInput, expect, openAs, showView, test, today } from './helpers.ts'
-
-const addDays = (isoDate: string, days: number) => {
-  const date = new Date(`${isoDate}T12:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
-}
+import {
+  addDays,
+  api,
+  createTeamCalendar,
+  createUser,
+  eventInput,
+  expect,
+  openAs,
+  showView,
+  test,
+  today,
+} from './helpers.ts'
 
 test('offers to plan again when a new event overlaps planned time', async ({ browser }) => {
   const user = await createUser('Pia')

@@ -116,7 +116,7 @@ src/
 │                              Ein eigenes <button> steht nur dort, wo das Element selbst der Baustein ist,
 │                              etwa ein Termin im Raster, ein Tag im Mini-Monat oder ein Menüeintrag.
 ├─ hooks/                      Featureübergreifende Hooks
-│  ├─ useKeyboardShortcuts.ts  Tastenkürzel des Kalenders (Tasten in Calendar.tsx)
+│  ├─ useKeyboardShortcuts.ts  Tastenkürzel des Kalenders (Tasten in features/calendar/hooks/useCalendarShortcuts.ts)
 │  ├─ useAsyncAction.ts        Asynchrone Aktion mit Ladezustand, Erfolg und Fehlermeldung
 │  ├─ useAsyncResource.ts      Daten laden, neu laden, Abbruch bei Wechsel, apply() übernimmt das Ergebnis einer Änderung
 │  ├─ useForm.ts               Ganzes Formular: Werte, Prüfung, Vorbereiten, Absenden mit Lade-, Erfolgs- und Fehlerzustand
@@ -159,7 +159,10 @@ src/
    │  │                        constants/views.ts beschreibt jede Ansicht einmal (Zeitraum, Schritt, Titel),
    │  │                        hooks/useCalendarView.ts steuert Ansicht und Datum
    │  │                        hooks/useEventEditor.ts den Termindialog (neu, bearbeiten, per Link geöffnet, fremde Änderungen),
-   │  │                        hooks/useUndo.ts das Rückgängig-Angebot, utils/editorAccess.ts was im Dialog erlaubt ist
+   │  │                        hooks/useUndo.ts das Rückgängig-Angebot, utils/editorAccess.ts was im Dialog erlaubt ist,
+   │  │                        hooks/useCalendarShortcuts.ts die Tastenkürzel, hooks/useTaskPlacement.tsx das Einplanen
+   │  │                        aus der Aufgabenleiste, hooks/useCalendarTasks.ts Aufgaben und verfügbare Ansichten,
+   │  │                        hooks/useCalendarTour.ts die Einführung
    │  ├─ components/
    │  ├─ constants/
    │  ├─ hooks/

@@ -1,6 +1,6 @@
 import { api, createUser, expect, PASSWORD, test } from './helpers.ts'
 
-test('signs in with email and password and signs out again', async ({ page }) => {
+test('signs in with email and password and signs out again', { tag: '@engines' }, async ({ page }) => {
   const user = await createUser('Anna')
   await page.goto('/login')
   await page.getByLabel('E-Mail').fill(user.email)

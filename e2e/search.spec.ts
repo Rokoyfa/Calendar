@@ -1,0 +1,30 @@
+import { addDays, api, createUser, eventInput, expect, openAs, showView, test, today } from './helpers.ts'
+
+test('finds events by title, place and description and jumps to the one chosen', async ({ browser }) => {
+  const user = await createUser('Anna')
+  const later = addDays(today(), 45)
+  await api(user, 'POST', '/events', eventInput('personal', { title: 'Zahnarzt', startDate: later, endDate: later }))
+  await api(user, 'POST', '/events', eventInput('personal', { title: 'Training', location: 'Sporthalle Nord' }))
+  await api(user, 'POST', '/events', eventInput('personal', { title: 'Treffen', description: 'Zahnbürsten kaufen' }))
+  const page = await openAs(browser, user)
+  await showView(page, 'Woche')
+
+  await page.getByRole('button', { name: 'Menü öffnen' }).click()
+  await page.getByRole('button', { name: 'Suchen' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Termine suchen' })
+  const input = dialog.getByRole('textbox', { name: 'Termine suchen' })
+  await expect(input).toBeFocused()
+  await input.fill('z')
+  await expect(dialog.getByText('Mindestens 2 Zeichen eingeben.')).toBeVisible()
+  await input.fill('zahn')
+  await expect(dialog.locator('.eventSearchTitle')).toHaveText(['Treffen', 'Zahnarzt'])
+  await input.fill('halle')
+  await expect(dialog.locator('.eventSearchTitle')).toHaveText(['Training'])
+  await input.fill('Konzert')
+  await expect(dialog.getByText('Keine Termine gefunden.')).toBeVisible()
+
+  await input.fill('Zahnarzt')
+  await dialog.locator('.eventSearchResult', { hasText: 'Zahnarzt' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.eventOpen[aria-label^="Zahnarzt,"]')).toHaveCount(1)
+})

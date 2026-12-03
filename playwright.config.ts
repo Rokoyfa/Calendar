@@ -7,6 +7,8 @@ import { API_PORT, API_URL, APP_PORT, APP_URL } from './e2e/env.ts'
 process.env.E2E_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'calendar-e2e-'))
 const dataDir = process.env.E2E_DATA_DIR
 const backendDir = resolve(process.env.E2E_BACKEND_DIR ?? '../TestBE')
+const VIEWPORT = { width: 1300, height: 900 }
+const OTHER_ENGINES = /@engines/
 
 export default defineConfig({
   testDir: 'e2e',
@@ -20,10 +22,14 @@ export default defineConfig({
     baseURL: APP_URL,
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
-    viewport: { width: 1300, height: 900 },
+    viewport: VIEWPORT,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1300, height: 900 } } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: VIEWPORT } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: VIEWPORT }, grep: OTHER_ENGINES },
+    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: VIEWPORT }, grep: OTHER_ENGINES },
+  ],
   webServer: [
     {
       command: 'npx tsx src/server.ts',

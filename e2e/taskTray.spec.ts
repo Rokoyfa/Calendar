@@ -1,5 +1,16 @@
 import type { Locator, Page } from '@playwright/test'
-import { api, createUser, eventInput, expect, openAs, showView, test, today, type TestUser } from './helpers.ts'
+import {
+  addDays,
+  api,
+  createUser,
+  eventInput,
+  expect,
+  openAs,
+  showView,
+  test,
+  today,
+  type TestUser,
+} from './helpers.ts'
 
 type ListedEvent = { title: string; startDate: string; start: string; end: string; taskId: string | null }
 type ListedTask = {
@@ -240,9 +251,8 @@ test('moves only one occurrence of a repeating task', async ({ browser }) => {
     .toMatchObject({ dueDate: today(), dueTime: '12:00', seriesDate: today(), seriesTime: '10:00' })
   await api(user, 'POST', `/tasks/${created.data.id}/status`, { status: 'done' })
   const next = (await tasksOf()).find(({ id }) => id !== created.data.id)
-  const [year, month, day] = today().split('-').map(Number)
   expect(next).toMatchObject({
-    dueDate: new Date(Date.UTC(year, month - 1, day + 7)).toISOString().slice(0, 10),
+    dueDate: addDays(today(), 7),
     dueTime: '10:00',
     seriesDate: null,
   })

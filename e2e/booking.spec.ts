@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { api, createUser, eventInput, openAs, showView, today, expect, test } from './helpers.ts'
+import { addDays, api, createUser, eventInput, openAs, showView, today, expect, test } from './helpers.ts'
 
 type Mail = { to: string; text: string; links: { url: string }[] }
 
@@ -18,11 +18,6 @@ const firstFreeTime = async (page: Page) => {
   const times = page.locator('.bookingTimes button')
   await expect(times.first()).toBeVisible()
   return times.first()
-}
-
-const addDays = (date: string, days: number) => {
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
 }
 
 const longDate = (date: string) =>
@@ -65,7 +60,7 @@ test('prints the visible events', async ({ browser }) => {
   await expect.poll(() => page.evaluate<string>(`window.printed.join('')`)).toContain('Elternabend')
 })
 
-test('books a time through a booking page and cancels it', async ({ browser, page }) => {
+test('books a time through a booking page and cancels it', { tag: '@engines' }, async ({ browser, page }) => {
   const anna = await createUser('Anna')
   const { data: calendars } = await api<{ id: string }[]>(anna, 'GET', '/calendars')
   const owner = await openAs(browser, anna)

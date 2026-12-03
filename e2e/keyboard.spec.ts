@@ -1,6 +1,6 @@
 import { api, createUser, eventInput, openAs, showView, expect, test } from './helpers.ts'
 
-test('creates an event at a time slot with the keyboard', async ({ browser }) => {
+test('creates an event at a time slot with the keyboard', { tag: '@engines' }, async ({ browser }) => {
   const user = await createUser('Anna')
   const page = await openAs(browser, user)
   await showView(page, 'Tag')
@@ -24,7 +24,7 @@ test('creates an event at a time slot with the keyboard', async ({ browser }) =>
   await expect(page.locator('.eventOpen[aria-label^="Arzt,"]')).toHaveCount(1)
 })
 
-test('moves between events with the arrow keys', async ({ browser }) => {
+test('moves between events with the arrow keys', { tag: '@engines' }, async ({ browser }) => {
   const user = await createUser('Anna')
   await api(user, 'POST', '/events', eventInput('personal', { title: 'Erster', start: '09:00', end: '10:00' }))
   await api(user, 'POST', '/events', eventInput('personal', { title: 'Zweiter', start: '14:00', end: '15:00' }))

@@ -1,4 +1,4 @@
-import { api, createUser, expect, openAs, showView, test, today, type TestUser } from './helpers.ts'
+import { addDays, api, createUser, expect, openAs, showView, test, today, type TestUser } from './helpers.ts'
 
 type ListedEvent = {
   id: string
@@ -9,12 +9,6 @@ type ListedEvent = {
   visibility: string
   builtinCategories: string[]
   taskId: string | null
-}
-
-const addDays = (isoDate: string, days: number) => {
-  const date = new Date(`${isoDate}T12:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
 }
 
 const minutesOf = (time: string) => {

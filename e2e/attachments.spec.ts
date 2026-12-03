@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { createUser, openAs, openEvent, showView, expect, test } from './helpers.ts'
 
-test('uploads, downloads and deletes an attachment', async ({ browser }) => {
+test('uploads, downloads and deletes an attachment', { tag: '@engines' }, async ({ browser }) => {
   const user = await createUser('Anna')
   const page = await openAs(browser, user)
   await showView(page, 'Woche')

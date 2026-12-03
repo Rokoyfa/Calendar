@@ -28,6 +28,7 @@ Every change for an integration or a backend is listed below.
 - The feature `templates` is on by default and needs the endpoints tagged "Templates" (`/templates`). `DataRepositories` gains an optional `templates` repository, the data export gains `templates`. Turn it off with `features: { templates: false }` or `feature-templates="false"`.
 - Tenant mode needs both legal links (`legal.imprintUrl` and `legal.privacyUrl`) in the tenant settings: without them the calendar shows a notice instead of starting, and the public tenant service refuses the tenant with `403` `tenantUnavailable`. The same happens until an owner has accepted the current terms and data processing agreement in the host dashboard. Requests without `X-Calendar-Tenant` get `400` `tenantRequired` there. The calendar now also calls `GET /provider` whenever it talks to a backend; a backend that runs only for its own host answers `404`.
 - A click on an event now opens a preview instead of the full dialog, and a click in the grid opens the quick entry. Tests or scripts that click an event and expect the dialog have to click **Edit** in the preview first. The new feature `tips` is on by default; turn it off with `features: { tips: false }` or `feature-tips="false"`.
+- The unused messages `calendar.filter.open`, `calendar.filter.openActive` and `calendar.shortcutHelp.endPlanPreview` are gone. Own translations that still set them have to drop them, otherwise TypeScript reports them.
 
 ### Added
 
@@ -80,6 +81,9 @@ Every change for an integration or a backend is listed below.
 - Rarely used parts (task view, task strip, search, keyboard shortcuts, tour, agenda and year view, printing, the import prompt, booking pages, polls and time statistics) load only when they are opened
 - Browser tests run the test backend in UTC, like a typical server, so time zone mistakes show up
 - Browser tests: windows opened by the helpers are closed after every test again, which removes the random crashes and timeouts in long runs
+- Browser tests cover every flow of the interface, including registration, password reset, account settings, teams, public and subscription links, iCalendar import and export, categories, search, holidays, reminders, chat and dragging events, and run on a phone (Pixel 7 and iPhone 15) and, for engine-dependent flows, in Firefox and WebKit as well. The test backend gains `POST /dev/event-reminders`
+- On narrow screens the day view no longer cuts off the label of the all-day row; like the week view it hides it there
+- Internal: the keyboard shortcuts, placing tasks from the task strip, the task setup and the tour moved out of `Calendar.tsx` into their own hooks
 - Keyboard entry in the grid: arrow keys always move from the focused time slot, and typing right after `Enter` goes into the quick entry instead of triggering shortcuts; `Esc` closes the quick entry even right after it opened
 - Internal: text buttons, add chips, "+N more", file pickers, external and icon links and all inputs come from shared components (`TextButton`, `AddChip`, `MoreButton`, `FileButton`, `ExternalLink`, `IconLink`, `Input`, `TextArea`, `Select`, `Checkbox`, `Radio`, `FileInput`). CSS class `linkButton` is now `textButton`, `chatAction` is `textButton--subtle`, `categoryAdd` is `addChip`
 

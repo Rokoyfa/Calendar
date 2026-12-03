@@ -46,8 +46,6 @@ export const calendar = {
     calendarGroup: (name: string) => `Calendar: ${name}`,
   },
   filter: {
-    open: 'Filter by category',
-    openActive: 'Filter by category (active)',
     title: 'Filter by category',
     uncategorized: 'Without category',
     reset: 'Show all',
@@ -98,7 +96,6 @@ export const calendar = {
     viewByNumber: 'Views in order',
     refresh: 'Reload events',
     saveForm: 'Save a form',
-    endPlanPreview: 'Cancel the planning preview',
     eventsHint: 'These keys work in the preview and on the focused event.',
   },
   tour: {

@@ -48,8 +48,6 @@ export const calendar: Messages['calendar'] = {
     calendarGroup: (name) => `Calendário: ${name}`,
   },
   filter: {
-    open: 'Filtrar por categoria',
-    openActive: 'Filtrar por categoria (ativo)',
     title: 'Filtrar por categoria',
     uncategorized: 'Sem categoria',
     reset: 'Mostrar tudo',
@@ -100,7 +98,6 @@ export const calendar: Messages['calendar'] = {
     viewByNumber: 'Visualizações em ordem',
     refresh: 'Recarregar eventos',
     saveForm: 'Salvar um formulário',
-    endPlanPreview: 'Cancelar a prévia do planejamento',
     eventsHint: 'Essas teclas funcionam na prévia e no evento em foco.',
   },
   tour: {

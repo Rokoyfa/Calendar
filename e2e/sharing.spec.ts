@@ -1,4 +1,5 @@
 import {
+  addDays,
   api,
   createUser,
   eventInput,
@@ -14,11 +15,7 @@ import {
 
 type ListedEvent = { id: string; title: string; request: { status: string; requester: { name: string } | null } | null }
 
-const tomorrow = () => {
-  const date = new Date(`${today()}T12:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + 1)
-  return date.toISOString().slice(0, 10)
-}
+const tomorrow = () => addDays(today(), 1)
 
 const ownEvents = async (user: TestUser) =>
   (await api<ListedEvent[]>(user, 'GET', '/events?from=2000-01-01&to=2100-01-01&calendarId=personal')).data

@@ -1,12 +1,7 @@
-import { api, createUser, eventInput, expect, openAs, test, today, type TestUser } from './helpers.ts'
+import { addDays, api, createUser, eventInput, expect, openAs, test, today, type TestUser } from './helpers.ts'
 
 type Mail = { to: string; subject: string; text: string; links: { url: string }[] }
 type Preferences = { dailyDigest: string; dailyDigestTime: string }
-
-const addDays = (date: string, days: number) => {
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
-}
 
 const berlinInstant = (date: string, time: string) => {
   const noon = new Date(`${date}T12:00:00Z`)

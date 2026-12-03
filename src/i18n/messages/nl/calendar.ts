@@ -48,8 +48,6 @@ export const calendar: Messages['calendar'] = {
     calendarGroup: (name) => `Agenda: ${name}`,
   },
   filter: {
-    open: 'Filteren op categorie',
-    openActive: 'Filteren op categorie (actief)',
     title: 'Filteren op categorie',
     uncategorized: 'Zonder categorie',
     reset: 'Alles tonen',
@@ -100,7 +98,6 @@ export const calendar: Messages['calendar'] = {
     viewByNumber: 'Weergaven op volgorde',
     refresh: 'Afspraken opnieuw laden',
     saveForm: 'Formulier opslaan',
-    endPlanPreview: 'Planningsvoorbeeld annuleren',
     eventsHint: 'Deze toetsen werken in het voorbeeld en op de afspraak die de focus heeft.',
   },
   tour: {

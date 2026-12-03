@@ -1,4 +1,5 @@
 import {
+  addDays,
   api,
   createUser,
   eventInput,
@@ -19,11 +20,6 @@ const templatesOf = async (user: TestUser) => (await api<ListedTemplate[]>(user,
 
 const eventsOf = async (user: TestUser) =>
   (await api<ListedEvent[]>(user, 'GET', '/events?from=2000-01-01&to=2100-01-01&calendarId=personal')).data
-
-const addDays = (date: string, days: number) => {
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
-}
 
 test('saves an event as template and fills a quick entry with it', async ({ browser }) => {
   const user = await createUser('Vera')

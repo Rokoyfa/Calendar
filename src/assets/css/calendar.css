@@ -579,7 +579,7 @@ button.miniDay:disabled {
 }
 
 @container calendar (max-width: 600px) {
-  .calendar--week .allDayLabel {
+  .allDayLabel {
     font-size: 0;
   }
 

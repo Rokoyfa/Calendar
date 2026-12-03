@@ -48,8 +48,6 @@ export const calendar: Messages['calendar'] = {
     calendarGroup: (name) => `Kalender: ${name}`,
   },
   filter: {
-    open: 'Nach Kategorie filtern',
-    openActive: 'Nach Kategorie filtern (aktiv)',
     title: 'Nach Kategorie filtern',
     uncategorized: 'Ohne Kategorie',
     reset: 'Alle anzeigen',
@@ -100,7 +98,6 @@ export const calendar: Messages['calendar'] = {
     viewByNumber: 'Ansichten der Reihe nach',
     refresh: 'Termine neu laden',
     saveForm: 'Formular speichern',
-    endPlanPreview: 'Planungsvorschau abbrechen',
     eventsHint: 'Diese Tasten wirken in der Vorschau und auf dem Termin, der den Fokus hat.',
   },
   tour: {

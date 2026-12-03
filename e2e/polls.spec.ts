@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import {
+  addDays,
   api,
   createTeamCalendar,
   createUser,
@@ -29,11 +30,6 @@ const pollsOf = async (user: TestUser) => (await api<ListedPoll[]>(user, 'GET', 
 
 const mailsTo = async (to: string) =>
   (await api<Mail[]>(null, 'GET', '/dev/mails')).data.filter((mail) => mail.to === to).map((mail) => mail.subject)
-
-const addDays = (date: string, days: number) => {
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
-}
 
 const openMenuItem = async (page: Page, name: string) => {
   await page.getByRole('button', { name: 'Menü öffnen' }).click()
