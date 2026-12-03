@@ -2,7 +2,15 @@
 
 All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
-## Unreleased
+## 3.0.0 – unreleased
+
+Version 3 asks more of a backend and of hosts on the public tenant service. In short:
+
+- **Clicks:** a click on an event opens a preview, a click in the grid the quick entry, no longer the full dialog.
+- **New features on by default** that need endpoints: push, free/busy, polls and templates. A backend without them shows a hint instead; turn them off with `features`.
+- **Tenant mode** only starts with legal links in the tenant settings and accepted terms; the public tenant service refuses requests without a tenant.
+
+Every change for an integration or a backend is listed below.
 
 ### Upgrading from 2.2
 
@@ -56,7 +64,7 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 ### Changed
 
 - Smaller first load: the calendar switcher, the category filter, the planning preview, the notification list and CalDAV calendars of other providers now load when first used. The budget of `npm run check:size` is 210 KB gzip
-- Updated dependencies, including fixes for security advisories in development tools (`cross-spawn`, `minimatch`)
+- Updated dependencies, including fixes for security advisories in development tools (`cross-spawn`, `minimatch`). Development uses TypeScript 7 for `tsc` and Playwright 1.65 for the browser tests; run `npx playwright install` once after updating
 - Holiday names in the days of the neighboring month (month view) have enough contrast in dark mode
 - Opening a task again right after saving it shows the saved values at once, not the old ones until the list has reloaded
 - Styles of parts that load only when opened (settings, task view, dialogs, booking pages, polls and more) load after the calendar is shown instead of with it, which takes about 5 KB gzip off the initial load

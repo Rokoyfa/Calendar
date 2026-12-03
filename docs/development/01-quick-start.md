@@ -22,7 +22,7 @@ Unter Windows (PowerShell) statt `cp`: `Copy-Item .example.env .env`. Ohne `.env
 | `npm run check:all` | Wie `check`, zusätzlich die Browser-Tests |
 | `npm publish` | Veröffentlichen, prüft vorher Lint und Typen und baut die Bibliothek (siehe [Veröffentlichen](04-publishing.md)) |
 
-**Technik:** React 19, React Router 8, TypeScript 6, Vite 8, ESLint. Voraussetzung ist **Node.js 22.22 oder neuer** (verlangt von React Router 8).
+**Technik:** React 19, React Router 8, TypeScript 7, Vite 8, ESLint. `npx tsc` ist TypeScript 7; weil typescript-eslint die Schnittstelle von TypeScript 7 noch nicht kann, liegt unter dem Paketnamen `typescript` zusätzlich TypeScript 6 (`@typescript/typescript6`, Befehl `npx tsc6`), wie von Microsoft für den Übergang empfohlen. Voraussetzung ist **Node.js 22.22 oder neuer** (verlangt von React Router 8).
 
 ---
 
