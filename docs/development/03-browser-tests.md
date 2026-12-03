@@ -16,7 +16,7 @@ npx playwright install
 cd ../TestBE && npm install
 ```
 
-**Starten:** `npm run test:e2e`. Playwright startet dafür selbst ein TestBE (Port 3998) und den Entwicklungsserver (Port 5198), jeweils mit eigenen, leeren Daten in einem temporären Ordner. Laufende Server auf 3999 und 5173 stören nicht, `data.json` des TestBE bleibt unberührt.
+**Starten:** `npm run test:e2e`. Playwright startet dafür selbst ein TestBE (Port 3998) und baut die App samt `e2e/harness/features.html` einmal fertig (`vite build` mit `E2E_HARNESS=true`, ausgeliefert mit `vite preview` auf Port 5198), jeweils mit eigenen, leeren Daten in einem temporären Ordner. Getestet wird also der Stand, der auch ausgeliefert wird, und Firefox muss nicht Hunderte einzelne Dateien des Entwicklungsservers laden. Service Worker sind in den Tests gesperrt, damit nichts aus einem Zwischenspeicher kommt. Laufende Server auf 3999 und 5173 stören nicht, `data.json` des TestBE bleibt unberührt.
 
 | Variable | Standard | Bedeutung |
 | --- | --- | --- |

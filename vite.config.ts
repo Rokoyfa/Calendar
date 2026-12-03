@@ -18,5 +18,6 @@ export default defineConfig(({ mode }) => {
     define: versionDefine,
     server: { proxy },
     preview: { proxy },
+    build: env.E2E_HARNESS ? { rollupOptions: { input: ['index.html', 'e2e/harness/features.html'] } } : undefined,
   }
 })
