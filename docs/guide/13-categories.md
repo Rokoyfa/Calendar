@@ -6,7 +6,7 @@ Besides them there are seven **fixed categories** that every calendar has and no
 
 - **Managing.** Categories are created, renamed and deleted in the calendar's settings, by members with `manage_calendars` and by the owner of a personal calendar. A calendar holds up to 30.
 - **Assigning.** The event dialog shows the categories of the event's calendar as chips. Anyone who may edit the event may assign them. Whoever may manage the categories can also create a new one right there with "+ New category"; it is selected at once.
-- **Filtering.** The filter button appears as soon as one of the shown calendars has categories. It also offers "Without category". The choice lasts until the page is reloaded.
+- **Filtering.** **Filter by category** in the calendar menu (or `F`) appears as soon as one of the shown calendars has categories, and the menu marks it while a filter is active. It also offers "Without category". The choice lasts until the page is reloaded.
 - **Deleting.** A deleted category disappears from its events.
 - **Local mode.** Categories work without a backend, stored in the browser.
 - **Export and subscriptions.** Exported `.ics` files carry the category names as `CATEGORIES`, which Google Calendar, Outlook and Apple Calendar understand. Your subscription feed should do the same.

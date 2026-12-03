@@ -19,8 +19,9 @@ Everything below is exported from `@rokoyfa/calendar`.
 | `CalendarRouting`, `StorageMode`, `HolidaySource`, `HostTheme` | types | The values of `routing`, `storageMode`, `holidaySource`, `theme` |
 | `EventCallbacks`, `DeletedEvent` | types | The three callbacks, and `{ id }` |
 | `CalendarHandle`, `CalendarState`, `NewEventDraft` | types | The methods of `ref` and of the element, the state they report, and the argument of `createEvent()` |
-| `CalendarAppearance` | type | The value of `appearance` |
+| `CalendarAppearance`, `LegalLinks` | types | The values of `appearance` and `legal` |
 | `Messages`, `PartialMessages`, `MessageOverrides`, `DeepPartial` | types | All texts, a part of them, and the type of `messages` |
+| `enableInstallPrompt`, `enablePageSync` | functions | Offering to install the app, and keeping the page's theme color and language in step, see [App and push notifications](31-app-and-push-notifications.md) |
 
 The fields of `CalendarOptions` are the options in [Options](02-options.md); `CalendarFeatures` has one `boolean` per feature in [Features](03-features.md).
 
@@ -38,7 +39,7 @@ The fields of `CalendarOptions` are the options in [Options](02-options.md); `Ca
 | `TrashedEvent`, `EventChange` | An entry in the trash, and a message of `events.subscribe` (live updates) |
 | `SharedCalendar` | `{ id, name, color, categories }`, what a public link shows of a calendar |
 | `ChatMessage`, `ChatKey`, `ChatPage`, `ChatUnread`, `ChatEvent` | Chat, see [Event chat](11-event-chat.md) |
-| `Task`, `TaskInput`, `TaskPerson`, `TaskQuery`, `TaskRepository` | Tasks, see [Tasks](29-tasks.md) |
+| `Task`, `TaskInput`, `TaskStatus`, `TaskPriority`, `TaskChecklistItem`, `TaskChecklistInput`, `TaskPerson`, `TaskQuery`, `TaskRepository` | Tasks, see [Tasks](29-tasks.md) |
 | `FreeBusyRepository`, `FreeBusyQuery`, `FreeBusyPerson`, `BusyInterval` | Busy time of attendees, see [Finding a common time](30-finding-a-common-time.md) |
 | `PushRepository`, `PushSubscriptionInput` | Push subscriptions, see [App and push notifications](31-app-and-push-notifications.md) |
 | `TemplateRepository`, `Template`, `TemplateInput`, `TemplateKind`, `EventTemplateContent`, `TaskTemplateContent` | Templates, see [Templates and daily overview](32-templates-and-daily-overview.md) |
@@ -80,7 +81,10 @@ type DataRepositories = {
   shared?: SharedCalendarRepository
   attachments?: AttachmentRepository
   tasks?: TaskRepository
-  // externalCalendars, history, notifications, appPasswords, caldav, bookings, personalSharing, freeBusy and push are filled by restDataSource;
+  freeBusy?: FreeBusyRepository
+  push?: PushRepository
+  templates?: TemplateRepository
+  // externalCalendars, history, notifications, appPasswords, caldav, bookings, polls and personalSharing are filled by restDataSource;
   // leave them out in your own adapter and the matching features stay hidden
 }
 
@@ -106,6 +110,9 @@ type TaskInput = {
   builtinCategories: BuiltinCategory[]
   checklist: { id?: string; title: string; done: boolean }[]
   assigneeId: string | null
+  recurrence: Recurrence | null
+  seriesDate: string | null
+  seriesTime: string | null
 }
 
 type TaskStatus = 'open' | 'inProgress' | 'waiting' | 'done'

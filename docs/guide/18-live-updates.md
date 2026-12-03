@@ -8,7 +8,7 @@ When someone changes an event in a calendar that is shown, everyone else sees it
 - **Local mode.** Without a backend, changes made in another tab of the same browser show up at once.
 - **Own adapter.** Implement `events.subscribe(listener)` and call the listener with an `EventChange`. Return a function that ends the subscription. Without `subscribe` there are no live updates.
 
-Without a WebSocket on your backend, turn chat and live updates off: `features: { chat: false, liveUpdates: false }`. The calendar then opens no connection.
+Without a WebSocket on your backend, turn chat and live updates off: `features: { chat: false, liveUpdates: false }`. The bell ([Notifications](25-notifications.md)) uses the same connection; it still works without one but only shows new notifications when the calendar is opened again. With `notifications` off as well, the calendar opens no connection at all.
 
 ---
 

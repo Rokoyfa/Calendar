@@ -22,6 +22,8 @@ type CalendarEvent = EventInput & {
   createdAt: string             // ISO date-time
   updatedAt: string
   version: number               // starts at 1, goes up on every change, read-only
+  createdBy: string | null      // user id of the creator, read-only
+  attachmentCount: number       // read-only, 0 in public links
   request?: { status: 'pending' | 'accepted'; requester: { id: string; name: string } | null } | null // read-only, missing means null
 }
 
@@ -85,6 +87,7 @@ type PublicHoliday = { date: string; name: string } // GET /holidays, only with 
 // and the task planning: planningDistribution ('even' | 'early' | 'late'), planningCountry ('auto' or a country such as 'DE'),
 // planningDayStart and planningDayEnd ('HH:MM', at least one hour apart)
 // and shareFreeBusy (boolean, default true): whether others may see when the user is busy, see section 30
+// and dailyDigest ('off' | 'push' | 'email' | 'both') with dailyDigestTime ('HH:MM'): the daily overview, see section 32
 // and detectedTimeZone (IANA zone or null): the browser's zone, sent by the component whenever it changes; while timeZone
 // is 'auto', use it for everything you schedule or format for the user (reminders, due tasks, daily overview), not your server's zone
 type Problem = { code: string; message: string }   // every error response
@@ -142,7 +145,7 @@ Before editing "following" or "all" of a series, the component loads its detache
 - **Language:** every request carries `Accept-Language`. Use it, or the stored `locale`, for emails.
 - **Emails about events** (your backend sends them, the component only stores the user's choice): an invitation with yes / maybe / no links to `/respond?status=accepted&token=…` when someone is added as attendee (`emailInvites`), a notice when title, time, place or repetition change or the event is cancelled (`emailChanges`), and reminders at the user's own reminder times even while the calendar is closed (`emailReminders`, off by default). Only to verified addresses, never to the person who made the change.
 - **Subscriptions:** `GET /feeds/:token.ics` answers without a session with the calendar as iCalendar (RFC 5545), the subscriber's own reminders and the category names as `CATEGORIES` (comma-separated, with `,` and `;` inside a name escaped as `\,` and `\;`). Keep one secret token per user and calendar, a new one replaces the old. Stop serving it when the user leaves the calendar.
-- **Version:** this is version 2 of the REST contract (`api/openapi.yaml`, `info.version`). Serve it under a versioned base path such as `/api/v2` and set `apiBaseUrl` / `api-base-url` to it, so a later major version can run next to it.
+- **Version:** this is version 3 of the REST contract (`api/openapi.yaml`, `info.version`). Serve it under a versioned base path such as `/api/v3` and set `apiBaseUrl` / `api-base-url` to it, so a later major version can run next to it.
 - **Rate limits:** any endpoint may answer `429` with `Retry-After` (seconds or HTTP date) and the code `rateLimited` or a more specific one. The component shows how long to wait. Cross-origin backends must list `Retry-After` in `Access-Control-Expose-Headers`.
 - **Editing at the same time:** every event has a `version` that starts at 1. Raise it on every `PUT`, attendee response and removed category, but not when someone only changes their own reminders. `PUT` and `DELETE /events/:id` send `If-Match: "<version>"` with the version the user saw, but only when your events carry a `version`; without it nothing changes for your backend. If the event has a newer version, answer `412` with `eventChanged` and change nothing. The dialog then offers to save anyway (sent without `If-Match`) or to load the current version. Without `If-Match`, or with `*`, skip the check.
 - **Categories:** belong to one calendar, names are unique per calendar without regard to case. Reject an event whose `categoryIds` are not from its calendar, and remove a deleted category from all events.

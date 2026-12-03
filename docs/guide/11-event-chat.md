@@ -12,7 +12,7 @@ Messages go over REST (see the OpenAPI file, tag *Chat*). New, edited and delete
 
 Emails link to the host page with `?calendar=…&event=…&date=…&tab=chat`, which opens the event with the chat.
 
-Without a WebSocket on your backend, turn the feature off: `features: { chat: false }`. The calendar then shows no chat. The same WebSocket also carries [live updates](18-live-updates.md); with both off, no connection is opened.
+Without a WebSocket on your backend, turn the feature off: `features: { chat: false }`. The calendar then shows no chat. The same WebSocket also carries [live updates](18-live-updates.md) and new [notifications](25-notifications.md); with all three off, no connection is opened.
 
 ---
 

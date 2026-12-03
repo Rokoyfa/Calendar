@@ -75,7 +75,7 @@ info:
       address), with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
     - Responses carry `Cache-Control: no-store`, except `GET /tenant/config` and feeds.
 
-    **Versioning.** This is version 2 of the contract. Serve it under a versioned base path such as `/api/v2` and set
+    **Versioning.** This is version 3 of the contract. Serve it under a versioned base path such as `/api/v3` and set
     the component's `apiBaseUrl` (`api-base-url`) to it; a later major version can then run next to it. Changes within
     a major version only add endpoints, fields or optional parameters.
 
@@ -183,7 +183,7 @@ info:
     | `serverError` | 500 | Unexpected error |
     | `externalCalendarUnavailable` | 502 | The external calendar could not be loaded |
 servers:
-  - url: /api/v2
+  - url: /api/v3
     description: Recommended, with `apiBaseUrl` set to it
   - url: /api
     description: Default of the component
@@ -1868,6 +1868,8 @@ paths:
       description: |
         Newest first. Read notifications are kept for 30 days, unread ones for 90 days. A user has at most 500: a new
         notification removes the oldest one.
+        The component loads the first page on start and again whenever the WebSocket connects or reconnects, so
+        notifications created while it was not connected are not missed.
       parameters:
         - { name: before, in: query, required: false, schema: { type: string }, description: '`id` of the oldest notification already loaded' }
         - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }

@@ -29,7 +29,8 @@ import { Calendar, localDataSource, restDataSource, tenantDataSource } from '@ro
 | `getUserToken` | – | Sign-in through your page, see above |
 | `holidaySource` | `library` | `backend` asks `GET /holidays` |
 | `chat` | `true` | `false` turns the chat off |
-| `liveUpdates` | `true` | `false` turns live updates of events off. Without chat and live updates no WebSocket is opened |
+| `liveUpdates` | `true` | `false` turns live updates of events off |
+| `notifications` | `true` | `false` turns the bell off. Without chat, live updates and notifications no WebSocket is opened |
 | `chatSocketUrl` | from `baseUrl` | Address of the WebSocket, used by the chat and live updates |
 
 Note that `restDataSource` defaults to `auth: true`, while the `auth` feature of the component defaults to off.

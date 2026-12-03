@@ -14,6 +14,7 @@ Every change for an integration or a backend is listed below.
 
 ### Upgrading from 2.2
 
+- The REST contract is now version 3 (`info.version` in `api/openapi.yaml`). No path changes, but a backend has to accept the new values and fields below; the recommended base path is `/api/v3`.
 - `planningDistribution` has the new value `late`. A backend that checks the value has to accept it.
 - Tasks gain `recurrence`. A backend has to store it and create the next task when a repeating task is done (see section 29 of the developer guide).
 - A user keeps at most 500 notifications: a backend deletes the oldest before it stores a new one (documented now, the test backend already did it).

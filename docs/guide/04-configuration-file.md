@@ -48,7 +48,7 @@ features:
 
 ## What can be in the file
 
-All options from [Options](02-options.md) under their prop names, except those that cannot be written as data: `dataSource`, `getUserToken`, the event callbacks, `className`, `style` and `config` itself. `features` is an object of feature names with `true` or `false`, `messages` an object of language → texts, `appearance` an object with `accentColor`, `fontFamily`, `radius` and `density`.
+All options from [Options](02-options.md) under their prop names, except those that cannot be written as data: `dataSource`, `getUserToken`, the event callbacks, `className`, `style` and `config` itself. `features` is an object of feature names with `true` or `false`, `messages` an object of language → texts, `appearance` an object with `accentColor`, `fontFamily`, `radius` and `density`, `legal` an object with `imprintUrl` and `privacyUrl`.
 
 ## How the file is read
 
