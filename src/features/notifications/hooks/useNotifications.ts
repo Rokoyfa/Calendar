@@ -34,24 +34,28 @@ export function useNotifications(repository: NotificationRepository | undefined)
   useEffect(() => {
     if (!repository) return
     let cancelled = false
-    repository
-      .list()
-      .then((page) => {
-        if (!cancelled) setState(page)
-      })
-      .catch((caught: unknown) => {
-        if (!cancelled) setError(getErrorMessage(caught, m))
-      })
-    const unsubscribe = repository.subscribe((notification) =>
-      setState((current) =>
-        current.notifications.some((entry) => entry.id === notification.id)
-          ? current
-          : {
-              ...current,
-              notifications: [notification, ...current.notifications],
-              unread: current.unread + (notification.readAt ? 0 : 1),
-            },
-      ),
+    const refresh = () =>
+      repository
+        .list()
+        .then((page) => {
+          if (!cancelled) setState(page)
+        })
+        .catch((caught: unknown) => {
+          if (!cancelled) setError(getErrorMessage(caught, m))
+        })
+    void refresh()
+    const unsubscribe = repository.subscribe(
+      (notification) =>
+        setState((current) =>
+          current.notifications.some((entry) => entry.id === notification.id)
+            ? current
+            : {
+                ...current,
+                notifications: [notification, ...current.notifications],
+                unread: current.unread + (notification.readAt ? 0 : 1),
+              },
+        ),
+      () => void refresh(),
     )
     return () => {
       cancelled = true

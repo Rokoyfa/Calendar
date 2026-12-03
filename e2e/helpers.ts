@@ -143,6 +143,13 @@ export const showView = async (page: Page, view: 'Tag' | 'Woche' | 'Monat' | 'Ja
   await page.locator('.segment', { hasText: view }).click()
 }
 
+export const SEND_TOUCH = `(target, type, touches, changed) => {
+  const event = new Event(type, { bubbles: true, cancelable: true, composed: true })
+  const list = (points) => points.map(({ x, y }) => ({ identifier: 1, target, clientX: x, clientY: y }))
+  Object.defineProperties(event, { touches: { value: list(touches) }, changedTouches: { value: list(changed) } })
+  return target.dispatchEvent(event)
+}`
+
 export const centerHour = (page: Page, hour: string) =>
   page
     .locator(`.slot[aria-label$="${hour}"]`)

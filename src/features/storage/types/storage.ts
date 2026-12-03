@@ -138,7 +138,7 @@ export interface NotificationRepository {
   list(options?: { before?: string }): Promise<NotificationPage>
   markRead(ids?: readonly string[]): Promise<void>
   remove(id: string): Promise<void>
-  subscribe(listener: (notification: AppNotification) => void): () => void
+  subscribe(listener: (notification: AppNotification) => void, onConnect?: () => void): () => void
 }
 
 export interface SharedCalendarRepository {

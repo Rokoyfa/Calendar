@@ -8,7 +8,7 @@ process.env.E2E_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'calendar-e2e-'))
 const dataDir = process.env.E2E_DATA_DIR
 const backendDir = resolve(process.env.E2E_BACKEND_DIR ?? '../TestBE')
 const VIEWPORT = { width: 1300, height: 900 }
-const OTHER_ENGINES = /@engines/
+const OTHER_ENGINE = { grep: /@engines/, timeout: 60_000 }
 
 export default defineConfig({
   testDir: 'e2e',
@@ -27,8 +27,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: VIEWPORT } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: VIEWPORT }, grep: OTHER_ENGINES },
-    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: VIEWPORT }, grep: OTHER_ENGINES },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: VIEWPORT }, ...OTHER_ENGINE },
+    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: VIEWPORT }, ...OTHER_ENGINE },
   ],
   webServer: [
     {

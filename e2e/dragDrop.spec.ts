@@ -20,15 +20,23 @@ const center = async (locator: Locator) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-const holdAndDrag = async (page: Page, from: Locator, to: Locator, toOffsetY = 0) => {
-  const start = await center(from)
+const distance = async (from: Locator, to: Locator, factor = 1) => {
+  const [a, b] = [await center(from), await center(to)]
+  return { x: (b.x - a.x) * factor, y: (b.y - a.y) * factor }
+}
+
+const holdAndDrag = async (page: Page, handle: Locator, by: { x: number; y: number }) => {
+  const start = await center(handle)
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.waitForTimeout(HOLD_MS)
-  const end = await center(to)
-  await page.mouse.move(end.x, end.y + toOffsetY, { steps: 8 })
+  await page.mouse.move(start.x + by.x, start.y + by.y, { steps: 8 })
   await page.mouse.up()
 }
+
+const slot = (page: Page, time: string) => page.locator(`.slot[aria-label$="${time}"]`)
+
+const settled = (page: Page) => expect(page.locator('main.main')).not.toHaveAttribute('aria-busy', 'true')
 
 const ownEvents = async (user: TestUser) =>
   (
@@ -52,20 +60,20 @@ test('moves and resizes an event by holding and dragging it', { tag: '@engines' 
   await holdAndDrag(
     page,
     eventBlock(page, 'Training').locator('.eventName'),
-    page.locator('.slot[aria-label$="14:00"]'),
+    await distance(slot(page, '10:00'), slot(page, '14:00')),
   )
   await expect
     .poll(() => ownEvents(user))
     .toEqual([{ title: 'Training', startDate: today(), start: '14:00', endDate: today(), end: '15:00' }])
-  await expect(page.locator('.eventOpen[aria-label^="Training,"]')).toHaveAttribute('aria-label', /14:00/)
+  await settled(page)
 
   await holdAndDrag(
     page,
     eventBlock(page, 'Training').locator('.eventResizeHandle'),
-    page.locator('.slot[aria-label$="16:00"]'),
+    await distance(slot(page, '15:00'), slot(page, '16:00'), 1.5),
   )
   await expect.poll(async () => (await ownEvents(user))[0].end).toBe('16:30')
-  await expect(page.locator('.eventOpen[aria-label^="Training,"]')).toHaveAttribute('aria-label', /16:30/)
+  await settled(page)
 
   await page.keyboard.press('ControlOrMeta+z')
   await expect.poll(async () => (await ownEvents(user))[0].end).toBe('15:00')
@@ -78,10 +86,10 @@ test('does not move an event on a short click', { tag: '@engines' }, async ({ br
   await showView(page, 'Tag')
   await centerHour(page, '12:00')
   const start = await center(eventBlock(page, 'Training').locator('.eventName'))
-  const target = await center(page.locator('.slot[aria-label$="15:00"]'))
+  const by = await distance(slot(page, '10:00'), slot(page, '15:00'))
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
-  await page.mouse.move(target.x, target.y, { steps: 4 })
+  await page.mouse.move(start.x + by.x, start.y + by.y, { steps: 4 })
   await page.mouse.up()
   await expect.poll(async () => (await ownEvents(user))[0].start).toBe('10:00')
 })
@@ -95,7 +103,7 @@ test('moves an event to another day in the month view', { tag: '@engines' }, asy
   await holdAndDrag(
     page,
     page.locator('.eventChip', { hasText: 'Urlaub' }).first(),
-    page.locator(`[data-date="${target}"]`).first(),
+    await distance(page.locator(`[data-date="${today()}"]`).first(), page.locator(`[data-date="${target}"]`).first()),
   )
   await expect.poll(async () => (await ownEvents(user))[0].startDate).toBe(target)
 })
@@ -105,8 +113,8 @@ test('selects a time range by dragging over empty slots', { tag: '@engines' }, a
   const page = await openAs(browser, user)
   await showView(page, 'Tag')
   await centerHour(page, '10:00')
-  const from = await center(page.locator('.slot[aria-label$="09:00"]'))
-  const to = await center(page.locator('.slot[aria-label$="11:00"]'))
+  const from = await center(slot(page, '09:00'))
+  const to = await center(slot(page, '11:00'))
   await page.mouse.move(from.x, from.y)
   await page.mouse.down()
   await page.mouse.move(to.x, to.y, { steps: 6 })

@@ -1,5 +1,16 @@
 import { devices, type Locator, type Page } from '@playwright/test'
-import { api, centerHour, createUser, eventInput, expect, newPageAs, test, today, type TestUser } from './helpers.ts'
+import {
+  api,
+  centerHour,
+  createUser,
+  eventInput,
+  expect,
+  newPageAs,
+  SEND_TOUCH,
+  test,
+  today,
+  type TestUser,
+} from './helpers.ts'
 
 const PHONES = { chromium: devices['Pixel 7'], webkit: devices['iPhone 15'] } as const
 
@@ -49,27 +60,16 @@ const touchDrag = async (page: Page, from: Locator, to: Locator, holdMs: number)
   const ty = target.y + 4
   await page.evaluate(`(async () => {
     const host = document.querySelector('#root > div')
-    const root = host?.shadowRoot ?? document
-    const element = root.elementFromPoint(${sx}, ${sy})
-    const point = (clientX, clientY) => new Touch({ identifier: 1, target: element, clientX, clientY })
-    const send = (type, touch, last) =>
-      element.dispatchEvent(
-        new TouchEvent(type, {
-          touches: touch ? [touch] : [],
-          changedTouches: [last],
-          bubbles: true,
-          cancelable: true,
-          composed: true,
-        }),
-      )
-    send('touchstart', point(${sx}, ${sy}), point(${sx}, ${sy}))
+    const element = (host?.shadowRoot ?? document).elementFromPoint(${sx}, ${sy})
+    const send = ${SEND_TOUCH}
+    send(element, 'touchstart', [{ x: ${sx}, y: ${sy} }], [{ x: ${sx}, y: ${sy} }])
     await new Promise((resolve) => setTimeout(resolve, ${holdMs}))
     for (let step = 1; step <= 8; step++) {
-      const touch = point(${sx} + ((${tx} - ${sx}) * step) / 8, ${sy} + ((${ty} - ${sy}) * step) / 8)
-      send('touchmove', touch, touch)
+      const point = { x: ${sx} + ((${tx} - ${sx}) * step) / 8, y: ${sy} + ((${ty} - ${sy}) * step) / 8 }
+      send(element, 'touchmove', [point], [point])
       await new Promise((resolve) => requestAnimationFrame(resolve))
     }
-    send('touchend', null, point(${tx}, ${ty}))
+    send(element, 'touchend', [], [{ x: ${tx}, y: ${ty} }])
   })()`)
 }
 

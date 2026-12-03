@@ -35,7 +35,7 @@ type EventActionOptions = {
 }
 
 export function useEventActions({
-  events: { createEvent, updateEvent, deleteEvent, moveEvent },
+  events: { createEvent, updateEvent, deleteEvent, moveEvent, isLoading },
   undo,
   attempt,
   setError,
@@ -52,6 +52,12 @@ export function useEventActions({
   const attachmentRepository = useAttachmentRepository()
   const [eventToDelete, setEventToDelete] = useState<EventOccurrence | null>(null)
   const [pendingDrop, setPendingDrop] = useState<PendingDrop | null>(null)
+  const [dropState, setDropState] = useState<'saving' | 'settling' | null>(null)
+
+  if (dropState === 'settling' && !isLoading) {
+    setDropState(null)
+    setDragPreview(null)
+  }
 
   const removeEvent = async (occurrence: EventOccurrence, scope: EditScope) => {
     const revert = await deleteEvent(occurrence, scope)
@@ -100,11 +106,12 @@ export function useEventActions({
 
   const saveDrop = async (occurrence: EventOccurrence, period: EventPeriod, scope: EditScope) => {
     setPendingDrop(null)
+    setDropState('saving')
     await attempt(async () => {
       const revert = await updateEvent(occurrence, toDropInput(occurrence, period, viewerTimeZone, scope), scope)
       undo.offerUndo(i18n.m.calendar.undo.moved(occurrence.title), revert)
     })
-    setDragPreview(null)
+    setDropState('settling')
   }
 
   const drop = (occurrence: EventOccurrence, period: EventPeriod) => {
@@ -126,6 +133,7 @@ export function useEventActions({
     requestDelete,
     save,
     pendingDrop,
+    isDropping: pendingDrop !== null || dropState !== null,
     drop,
     saveDrop,
     cancelDrop,

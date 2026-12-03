@@ -1,5 +1,16 @@
 import type { Page } from '@playwright/test'
-import { api, createTeamCalendar, createUser, eventInput, expect, openAs, showView, test, today } from './helpers.ts'
+import {
+  api,
+  createTeamCalendar,
+  createUser,
+  eventInput,
+  expect,
+  openAs,
+  SEND_TOUCH,
+  showView,
+  test,
+  today,
+} from './helpers.ts'
 
 const ownTitles = async (user: Parameters<typeof api>[0]) =>
   (await api<{ title: string }[]>(user, 'GET', '/events?from=2000-01-01&to=2100-01-01&calendarId=personal')).data
@@ -13,9 +24,9 @@ const swipe = (page: Page, dx: number) =>
     const { left, top, width, height } = main.getBoundingClientRect()
     const x = left + width / 2
     const y = top + height / 2
-    const touch = (clientX) => new Touch({ identifier: 1, target: main, clientX, clientY: y })
-    main.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(x)], changedTouches: [touch(x)], bubbles: true }))
-    main.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [touch(x + ${dx})], bubbles: true }))
+    const send = ${SEND_TOUCH}
+    send(main, 'touchstart', [{ x, y }], [{ x, y }])
+    send(main, 'touchend', [], [{ x: x + ${dx}, y }])
   })()`)
 
 test('adds an event right in the grid and opens all options when wanted', async ({ browser }) => {

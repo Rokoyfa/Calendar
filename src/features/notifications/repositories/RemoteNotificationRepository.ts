@@ -26,9 +26,10 @@ export class RemoteNotificationRepository implements NotificationRepository {
     return this.#api.delete(`${PATH}/${encodePathSegment(id)}`)
   }
 
-  subscribe(listener: (notification: AppNotification) => void) {
+  subscribe(listener: (notification: AppNotification) => void, onConnect?: () => void) {
     if (!this.#socket) return () => undefined
     return this.#socket.subscribe((message) => {
+      if (message.type === 'connected') onConnect?.()
       if (message.type !== 'notification.created') return
       const notification = parseNotification(message.notification)
       if (notification) listener(notification)

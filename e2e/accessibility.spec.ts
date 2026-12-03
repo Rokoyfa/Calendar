@@ -17,12 +17,20 @@ test.describe.configure({ timeout: 120_000 })
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
+const FINISH_ANIMATIONS = `Promise.all(
+  [document, ...[...document.querySelectorAll('*')].map((element) => element.shadowRoot).filter(Boolean)]
+    .flatMap((root) => root.getAnimations())
+    .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+    .map((animation) => animation.finished.catch(() => undefined)),
+)`
+
 type Finding = { screen: string; rule: string; impact: string | null | undefined; targets: string[] }
 
 const auditor = () => {
   const findings: Finding[] = []
   const audit = async (page: Page, screen: string) => {
     await page.waitForLoadState('networkidle')
+    await page.evaluate(FINISH_ANIMATIONS)
     const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
     for (const { id, impact, nodes } of violations)
       findings.push({ screen, rule: id, impact, targets: nodes.slice(0, 5).map((node) => node.target.join(' ')) })

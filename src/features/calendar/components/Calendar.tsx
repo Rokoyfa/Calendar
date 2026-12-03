@@ -404,7 +404,7 @@ export function Calendar({
 
   useEventDrag({
     containerRef: mainRef,
-    enabled: canCreate && !planPreview.preview,
+    enabled: canCreate && !planPreview.preview && !actions.isDropping,
     occurrences: draggableByKey,
     onPreview: setDragPreview,
     onDrop: actions.drop,
@@ -569,6 +569,7 @@ export function Calendar({
                   className="main scrollArea"
                   data-view={view}
                   data-placing={placement.placing ? 'task' : undefined}
+                  aria-busy={actions.isDropping || undefined}
                 >
                   <Suspense fallback={null}>
                     <ViewComponent
