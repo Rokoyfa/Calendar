@@ -4,7 +4,7 @@ import postcss from 'postcss'
 
 export const CSS_DIRECTORY = 'src/assets/css'
 export const LAZY_DIRECTORY = join(CSS_DIRECTORY, 'lazy')
-const BUNDLE_DIRECTORY = 'dist-lib/cdn'
+export const BUNDLE_DIRECTORY = 'dist-lib/cdn'
 const STATIC_IMPORT = /(?:from|import)\s*"\.\/([^"]+\.js)"/g
 const CLASS = /\.([a-zA-Z][\w-]*)/g
 const PSEUDO_WITH_SELECTOR = /:(?:not|has|is|where)\((?:[^()]|\([^()]*\))*\)/g
@@ -29,7 +29,7 @@ const initialSourceText = (entry) => {
     if (!existsSync(mapPath)) continue
     for (const source of JSON.parse(readFileSync(mapPath, 'utf8')).sources) {
       const path = resolve(dirname(mapPath), source)
-      if (/\/src\/.*\.tsx?$/.test(path) && existsSync(path)) sources.add(path)
+      if (/[\\/]src[\\/].*\.tsx?$/.test(path) && existsSync(path)) sources.add(path)
     }
   }
   return [...sources].map((path) => readFileSync(path, 'utf8')).join('\n')

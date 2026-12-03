@@ -1,23 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { BUNDLE_DIRECTORY, initialChunks } from './lazy-styles.mjs'
 
-const DIRECTORY = 'dist-lib/cdn'
 const ENTRY = 'calendar-widget.js'
 const BUDGET_KB = 210
-const STATIC_IMPORT = /(?:from|import)\s*"\.\/([^"]+\.js)"/g
 
-const loaded = new Set()
-const pending = [ENTRY]
-while (pending.length > 0) {
-  const file = pending.pop()
-  if (loaded.has(file)) continue
-  loaded.add(file)
-  for (const [, dependency] of readFileSync(join(DIRECTORY, file), 'utf8').matchAll(STATIC_IMPORT))
-    pending.push(dependency)
-}
-
-const gzipBytes = [...loaded].reduce((sum, file) => sum + gzipSync(readFileSync(join(DIRECTORY, file))).length, 0)
+const loaded = initialChunks(ENTRY)
+const gzipBytes = [...loaded].reduce(
+  (sum, file) => sum + gzipSync(readFileSync(join(BUNDLE_DIRECTORY, file))).length,
+  0,
+)
 const sizeKb = Math.round(gzipBytes / 1024)
 console.log(`Initial load of ${ENTRY}: ${loaded.size} files, ${sizeKb} KB gzip (budget ${BUDGET_KB} KB)`)
 if (sizeKb > BUDGET_KB) {
