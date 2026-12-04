@@ -7,6 +7,7 @@ import { useAsyncResource } from '../../../../hooks/useAsyncResource.ts'
 import { useI18n } from '../../../../i18n/index.ts'
 import { useAuth } from '../../hooks/useAuth.ts'
 import type { SecurityActions, TwoFactorState } from '../../types/auth.ts'
+import { PasswordSection } from '../account/PasswordSection.tsx'
 import { SessionsSection } from './SessionsSection.tsx'
 
 const UNKNOWN: TwoFactorState | null = null
@@ -37,11 +38,12 @@ function TwoFactorSummary({ security }: { security: SecurityActions }) {
 export function SecuritySettings() {
   const { twoFactor } = useFeatures()
   const { security, user } = useAuth()
-  if (!security || !user) return null
+  if (!user) return null
   return (
     <>
-      {twoFactor && user.hasPassword !== false && <TwoFactorSummary security={security} />}
-      <SessionsSection security={security} />
+      <PasswordSection />
+      {security && twoFactor && user.hasPassword !== false && <TwoFactorSummary security={security} />}
+      {security && <SessionsSection security={security} />}
     </>
   )
 }

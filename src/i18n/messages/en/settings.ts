@@ -11,6 +11,13 @@ export const settings = {
     connections: 'Connections',
     planning: 'Planning',
     templates: 'Templates',
+    general: 'General',
+    sharing: 'Sharing',
+  },
+  tabGroups: {
+    calendars: 'Calendars',
+    personal: 'Personal',
+    account: 'Account',
   },
   dataExport: {
     title: 'Your data',

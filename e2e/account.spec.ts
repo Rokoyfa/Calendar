@@ -72,6 +72,7 @@ test('changes name, password, language and color scheme in the settings', async 
   await page.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.getByText('Gespeichert')).toBeVisible()
 
+  await page.getByRole('tab', { name: 'Sicherheit' }).click()
   await page.locator('input[name=currentPassword]').fill(PASSWORD)
   await page.locator('input[name=password]').fill(NEW_PASSWORD)
   await page.locator('input[name=passwordConfirmation]').fill(NEW_PASSWORD)
@@ -79,9 +80,10 @@ test('changes name, password, language and color scheme in the settings', async 
   await expect(page.getByText('Dein Passwort wurde geändert.')).toBeVisible()
   expect(await signInStatus(user.email, NEW_PASSWORD)).toBe(200)
 
-  await page.goto('/settings?tab=appearance')
+  await page.getByRole('tab', { name: 'Darstellung' }).click()
   await page.locator('.segment', { hasText: 'Dunkel' }).click()
   await expect(page.locator('[data-theme="dark"]')).toHaveCount(1)
+  await page.getByRole('tab', { name: 'Allgemein' }).click()
   await page.locator('select[name=language]').selectOption('en-US')
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
 

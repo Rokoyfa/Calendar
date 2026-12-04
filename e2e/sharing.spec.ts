@@ -182,6 +182,6 @@ test('hides sharing when the backend does not offer it', async ({ browser }) => 
   await page.goto(`/calendars/${calendars[0].id}/settings`)
   await expect(page.getByRole('tab', { name: 'Allgemein' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Freigabe' })).toHaveCount(0)
-  await page.goto('/settings?tab=connections')
+  await page.goto('/settings?tab=sharing')
   await expect(page.getByRole('heading', { name: 'Kalender anderer Personen' })).toHaveCount(0)
 })

@@ -192,6 +192,65 @@
   scrollbar-width: none;
 }
 
+.tabGroup,
+.tabIcon {
+  display: none;
+}
+
+@container calendar (min-width: 901px) {
+  .tabs--sidebar {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .tabs--sidebar .tabList {
+    top: var(--space-3);
+    flex-direction: column;
+    gap: 2px;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    overflow: visible;
+    border-bottom: none;
+    background-color: transparent;
+  }
+
+  .tabs--sidebar .tab {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: none;
+    border-radius: var(--radius-md);
+    text-align: start;
+  }
+
+  .tabs--sidebar .tab:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  .tabs--sidebar .tab.active {
+    background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  }
+
+  .tabs--sidebar .tabIcon {
+    display: inline-flex;
+  }
+
+  .tabs--sidebar .tabGroup {
+    display: block;
+    margin: var(--space-4) var(--space-3) var(--space-1);
+    color: var(--color-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  .tabs--sidebar .tabGroup:first-child {
+    margin-top: 0;
+  }
+}
+
 .tabs--stable .tabPanels {
   display: grid;
 }

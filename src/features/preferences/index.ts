@@ -1,6 +1,7 @@
 export { PreferencesProvider } from './context/PreferencesProvider.tsx'
 export { usePreferences } from './hooks/usePreferences.ts'
-export { PreferencesSettings } from './components/PreferencesSettings.tsx'
+export { AppearanceSettings } from './components/AppearanceSettings.tsx'
+export { RegionSettings } from './components/RegionSettings.tsx'
 export { NotificationSettings } from './components/NotificationSettings.tsx'
 export { DailyDigestSettings } from './components/DailyDigestSettings.tsx'
 export { TimeZoneSync } from './components/TimeZoneSync.tsx'

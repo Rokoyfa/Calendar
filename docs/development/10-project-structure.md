@@ -58,7 +58,7 @@ src/
 │  ├─ BookingPage.tsx          Öffentliche Buchungsseite /book/:token: freie Zeiten, Name, E-Mail, Notiz (ohne Anmeldung)
 │  ├─ BookingLinkPage.tsx      Buchung aus den E-Mail-Links bestätigen und absagen (ohne Anmeldung)
 │  ├─ SharedCalendarPage.tsx   Öffentlicher Link auf einen Kalender (nur lesen)
-│  ├─ SettingsPage.tsx         Einstellungen in Tabs: Kalender, Verbindungen, Einladungen, Darstellung, Planung, Benachrichtigungen, Konto, Sicherheit, Daten
+│  ├─ SettingsPage.tsx         Einstellungen in Tabs, gruppiert (Kalender: Kalender, Teilen, Verbindungen, Einladungen; Persönlich: Allgemein, Darstellung, Planung, Vorlagen, Benachrichtigungen; Konto: Konto, Sicherheit, Daten), ab 900 px als Liste links
 │  └─ useCanSetAbsence.ts      Ob Kalendermenü und Einstellungen die Abwesenheit anbieten (Feature verfügbar und mindestens ein Team)
 ├─ main.tsx                    Einstieg der Website: <Calendar routing="browser" /> mit Werten aus der .env
 ├─ env.d.ts                    Typen der Umgebungsvariablen
@@ -217,7 +217,7 @@ src/
    │  └─ utils/                Regeln: persönlich oder Team (`kind`), wer verlassen darf, welche Kalender gerade sichtbar sind
    │                           (`visibleCalendarIds`: im persönlichen Kalender dieser plus alle Teams mit showInPersonal)
    ├─ preferences/             Einstellungen (Farbschema, Startansicht)
-   │  ├─ components/           PreferencesSettings, NotificationSettings (E-Mails zu Terminen)
+   │  ├─ components/           RegionSettings (Sprache, Zeitzonen), AppearanceSettings (Design, Startansicht), NotificationSettings (E-Mails zu Terminen)
    │  ├─ context/              PreferencesProvider (lädt, speichert, setzt data-theme)
    │  └─ hooks/                usePreferences
    └─ authorization/           Anmeldung, Registrierung, Abmeldung, Konto, Passwort, E-Mail

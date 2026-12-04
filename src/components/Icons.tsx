@@ -169,3 +169,53 @@ export const PollIcon = (props: IconProps) => (
 export const ChartIcon = (props: IconProps) => (
   <IconBase {...props} strokeWidth={2} path="M4 20h16M7 16V10M12 16V5M17 16v-4" />
 )
+
+export const CalendarIcon = (props: IconProps) => (
+  <IconBase
+    {...props}
+    strokeWidth={2.5}
+    path="M7 3v4M17 3v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+  />
+)
+
+export const LinkIcon = (props: IconProps) => (
+  <IconBase
+    {...props}
+    strokeWidth={2.5}
+    path="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+  />
+)
+
+export const MailIcon = (props: IconProps) => <IconBase {...props} strokeWidth={2.5} path="M4 6h16v12H4zM4 7l8 6 8-6" />
+
+export const PaletteIcon = (props: IconProps) => (
+  <IconBase
+    {...props}
+    strokeWidth={2.5}
+    path="M12 3a9 9 0 0 0 0 18c1 0 1.5-.8 1.5-1.5 0-1.2-1-1.5-1-2.5s.8-1.5 1.8-1.5H16a5 5 0 0 0 5-5c0-4-4-7.5-9-7.5zM7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01"
+  />
+)
+
+export const ChecklistIcon = (props: IconProps) => (
+  <IconBase {...props} strokeWidth={2.5} path="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" />
+)
+
+export const TemplateIcon = (props: IconProps) => (
+  <IconBase {...props} strokeWidth={2.5} path="M4 4h16v6H4zM4 14h7v6H4zM15 15h5M15 19h5" />
+)
+
+export const UserIcon = (props: IconProps) => (
+  <IconBase {...props} strokeWidth={2.5} path="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
+)
+
+export const LockIcon = (props: IconProps) => (
+  <IconBase {...props} strokeWidth={2.5} path="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" />
+)
+
+export const DatabaseIcon = (props: IconProps) => (
+  <IconBase
+    {...props}
+    strokeWidth={2.5}
+    path="M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"
+  />
+)

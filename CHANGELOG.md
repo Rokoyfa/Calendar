@@ -16,6 +16,10 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 - **Away** under Settings › Notifications and in the calendar menu, for a day, a week, until a date or until turned off (feature `absence`): team calendars send no emails or push notifications meanwhile, the bell still collects everything and own reminders keep coming. A banner shows the status and ends it. Team members see **Away until …** in the member list and the attendee picker; people who are away at the start of an event cannot be invited, and **Invite all** leaves them out and names them. When the absence ends, the backend sends one summary of the missed team notifications
 - Settings sections can be opened directly with `?section=` next to `?tab=`
 
+### Changed
+
+- The settings are regrouped. On widths from 900 pixels the tabs stand as a list on the left in three groups (**Calendars**, **Personal**, **Account**) with icons; narrower they stay a bar that scrolls the active tab into view. New tabs: **Sharing** (calendars of other people and availability, before under Connections) and **General** (language, time zones, holidays and app install, before under Appearance). **Security** now holds the password and appears for every sign-in with password, also without two-factor sign-in. Links with `?tab=appearance` still open the appearance tab; language and time zone are now at `?tab=general`
+
 ## 3.0.0 – 2026-12-03
 
 Version 3 asks more of a backend and of hosts on the public tenant service. In short:

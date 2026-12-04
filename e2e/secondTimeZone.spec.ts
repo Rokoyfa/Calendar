@@ -4,7 +4,7 @@ test('shows a second time column chosen in the settings', { tag: '@engines' }, a
   const user = await createUser('Anna')
   await api(user, 'PATCH', '/preferences', { timeZone: 'Europe/Berlin' })
   const page = await openAs(browser, user)
-  await page.goto('/settings?tab=appearance')
+  await page.goto('/settings?tab=general')
 
   const toggle = page.getByRole('switch', { name: 'Zweite Zeitzone anzeigen' })
   await toggle.focus()

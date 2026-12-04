@@ -22,7 +22,7 @@ test('shows the public holidays of the region in every view', async ({ browser }
   await expect(page.locator('[data-date="2027-01-01"]').first()).toHaveAttribute('aria-label', /Neujahr/)
   await expect(epiphany).toHaveCount(0)
 
-  await page.goto('/settings?tab=appearance')
+  await page.goto('/settings?tab=general')
   await expect(page.locator('select[name=holidayCountry]')).toHaveValue('auto')
   await page.locator('select[name=holidayCountry]').selectOption('DE')
   await page.locator('select[name=holidayRegion]').selectOption('BY')
@@ -33,7 +33,7 @@ test('shows the public holidays of the region in every view', async ({ browser }
   await showView(page, 'Agenda')
   await expect(epiphany).toBeVisible()
 
-  await page.goto('/settings?tab=appearance')
+  await page.goto('/settings?tab=general')
   await page.locator('select[name=holidayCountry]').selectOption('off')
   await expect.poll(() => savedRegion(user)).toBe('off')
   await page.goto('/')

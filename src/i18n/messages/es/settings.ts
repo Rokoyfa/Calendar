@@ -13,6 +13,13 @@ export const settings: Messages['settings'] = {
     connections: 'Conexiones',
     planning: 'Planificación',
     templates: 'Plantillas',
+    general: 'General',
+    sharing: 'Compartir',
+  },
+  tabGroups: {
+    calendars: 'Calendarios',
+    personal: 'Personal',
+    account: 'Cuenta',
   },
   dataExport: {
     title: 'Tus datos',

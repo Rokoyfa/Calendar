@@ -60,7 +60,7 @@ test('hides busy time after opting out', async ({ browser }) => {
   const ben = await createUser('Ben')
   await createTeamCalendar(anna, 'Projekt', [ben])
   const benPage = await openAs(browser, ben)
-  await benPage.goto('/settings?tab=connections')
+  await benPage.goto('/settings?tab=sharing')
   const toggle = benPage.getByRole('switch', { name: 'Belegte Zeiten zeigen' })
   await expect(toggle).toBeChecked()
   await toggle.focus()

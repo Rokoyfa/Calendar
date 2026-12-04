@@ -137,7 +137,7 @@ Getestet mit einer statischen HTML-Seite (nur die Script-Datei) und einem frisch
 
 Standardsprache ist **Englisch**. Mitgeliefert werden außerdem **Deutsch, Französisch, Spanisch, Italienisch, Niederländisch, Polnisch und Portugiesisch** (brasilianische Schreibweise). Weitere Sprachen oder eigene Begriffe gibt der Gastgeber über `messages` mit (siehe unten). Welche Sprache gilt, entscheidet in dieser Reihenfolge:
 
-1. **Einstellung des Nutzers** unter Einstellungen → Darstellung → Sprache und Region (`Automatisch` und jede mitgelieferte Sprache mit Region, Namen jeweils in der eigenen Sprache über `Intl.DisplayNames`, dazu Sprachen aus `messages`). Gespeichert in den Einstellungen (`locale`, Standard `auto`).
+1. **Einstellung des Nutzers** unter Einstellungen → Allgemein → Sprache und Region (`Automatisch` und jede mitgelieferte Sprache mit Region, Namen jeweils in der eigenen Sprache über `Intl.DisplayNames`, dazu Sprachen aus `messages`). Gespeichert in den Einstellungen (`locale`, Standard `auto`).
 2. **Prop `locale` bzw. Attribut `locale`** des Gastgebers
 3. **Browser** (`navigator.languages`)
 4. Sonst `en-US`

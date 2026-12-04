@@ -30,7 +30,7 @@ Your backend only needs the endpoints of the features that are on, plus a small 
 | `subscriptions` | `feature-subscriptions` | on | Subscription links in the calendar settings | `/calendars/:id/feed`, `/feeds/:token.ics` |
 | `importExport` | `feature-import-export` | on | iCalendar import and export | – |
 | `emailNotifications` | `feature-email-notifications` | on | E-mail settings of a signed-in user | Sending the e-mails |
-| `timeZones` | `feature-time-zones` | on | Time zone per event and in the settings, and an optional second time column in the day and week views (Settings › Appearance), see [Second time zone](35-second-time-zone.md) | `showSecondTimeZone`, `secondTimeZone` in `/preferences` |
+| `timeZones` | `feature-time-zones` | on | Time zone per event and in the settings, and an optional second time column in the day and week views (Settings › General), see [Second time zone](35-second-time-zone.md) | `showSecondTimeZone`, `secondTimeZone` in `/preferences` |
 | `customColors` | `feature-custom-colors` | on | Own event colors | `/colors` |
 | `categories` | `feature-categories` | on | Categories per calendar and the filter, see [Categories](13-categories.md) | `/categories`, `/calendars/:id/categories` |
 | `attachments` | `feature-attachments` | on | Files on events, see [Attachments](17-attachments.md). Not in local mode | `/events/:id/attachments`, `/attachments/:id` |
