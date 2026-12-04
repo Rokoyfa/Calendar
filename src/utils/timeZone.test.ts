@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { convertWallTime, formatTimeZoneOffset, isTimeZone, toInstant } from './timeZone.ts'
+import { convertWallTime, formatTimeZoneCity, formatTimeZoneOffset, isTimeZone, toInstant } from './timeZone.ts'
 
 describe('time zones', () => {
   it('recognizes IANA zones', () => {
@@ -38,5 +38,10 @@ describe('time zones', () => {
   it('formats offsets', () => {
     expect(formatTimeZoneOffset('Asia/Kolkata')).toBe('UTC+5:30')
     expect(formatTimeZoneOffset('UTC')).toBe('UTC+0')
+  })
+
+  it('names the city of a zone', () => {
+    expect(formatTimeZoneCity('America/Argentina/Buenos_Aires')).toBe('Buenos Aires')
+    expect(formatTimeZoneCity('UTC')).toBe('UTC')
   })
 })

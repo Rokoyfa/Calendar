@@ -23,6 +23,7 @@ import { nearestView } from '../domain/calendarView.ts'
 import { getStartView, isCompactWidth } from '../domain/preferences.ts'
 import { useExternalCalendars, externalCalendarId } from '../features/external/index.ts'
 import { NotificationBell } from '../features/notifications/index.ts'
+import { AbsenceBanner } from '../features/absence/index.ts'
 import { useCaldav, caldavCalendarId } from '../features/caldav/index.ts'
 import { usePeerCalendars, peerCalendarId } from '../features/peers/index.ts'
 import { useCalendarLink } from './calendar/useCalendarLink.ts'
@@ -89,7 +90,7 @@ export function CalendarPage() {
       const calendar = calendarById.get(calendarId)
       if (!calendar || isPersonalCalendar(calendar)) return []
       const members = await repository.listMembers(calendar.teamId)
-      return members.map(({ email, name }) => ({ email, name }))
+      return members.map(({ email, name, absence }) => ({ email, name, absence }))
     }
   }, [host.features.attendees, user, calendarById, repository])
   const external = useExternalCalendars()
@@ -200,6 +201,7 @@ export function CalendarPage() {
   return (
     <div className="app">
       <EmailVerificationBanner />
+      <AbsenceBanner />
       <Calendar
         calendarIds={calendarIds}
         targetCalendarId={activePeer ? peerCalendarId(activePeer.id) : activeCalendar.id}

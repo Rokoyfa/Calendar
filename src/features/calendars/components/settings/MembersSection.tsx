@@ -9,6 +9,7 @@ import type { CalendarSummary, TeamMember, TeamRole } from '../../types/calendar
 import { getAssignableRoles, hasPermission, outranks } from '../../utils/permissions.ts'
 import { useConfirm } from '../../../../hooks/useConfirm.ts'
 import { Select } from '../../../../components/Input.tsx'
+import { useAbsenceLabel } from '../../../absence/index.ts'
 
 type MembersSectionProps = {
   calendar: CalendarSummary
@@ -32,6 +33,7 @@ function MemberRow({ member, isSelf, canManage, roles, onChangeRole, onRemove }:
   const { m } = useI18n()
   const { members: text, roles: roleLabels } = m.calendars
   const { run, isPending, error } = useAsyncAction(onChangeRole)
+  const absenceLabel = useAbsenceLabel()
   const options = roles.includes(member.role) ? roles : [member.role, ...roles]
 
   return (
@@ -42,6 +44,7 @@ function MemberRow({ member, isSelf, canManage, roles, onChangeRole, onRemove }:
           {isSelf && text.you}
         </span>
         <span className="itemRowMeta">{member.email}</span>
+        {member.absence && <span className="itemRowMeta">{absenceLabel(member.absence)}</span>}
         <ActionFeedback error={error} />
       </span>
       {canManage ? (

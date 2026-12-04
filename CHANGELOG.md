@@ -2,7 +2,21 @@
 
 All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
-## 3.0.0 – unreleased
+## 3.1.0 – unreleased
+
+### Upgrading from 3.0
+
+- The REST contract is version 3.1 (`info.version` in `api/openapi.yaml`). All additions are optional for a backend; nothing changes for a backend that leaves them out.
+- The preferences gain `showSecondTimeZone` (default `false`) and `secondTimeZone` (IANA zone, default `UTC`), both optional in `StoredPreferences`. A backend only stores them; without them the second time column stays off.
+- The new feature `absence` is on by default (with `teams`) and needs `GET`, `PUT` and `DELETE /absence`, `absence` in `GET /teams/{teamId}/members` and the error code `attendeeAbsent`. While a user is away, the backend sends no push notifications and no emails from team calendars and sends a summary when the absence ends (see section 36 of the developer guide). Without the endpoints the calendar menu and the settings show no **Away**, because `GET /absence` fails; to hide it from the start use `features: { absence: false }` or `feature-absence="false"`. `DataRepositories` gains an optional `absence` repository, and `TeamMember` an optional `absence`.
+
+### Added
+
+- **Second time zone** under Settings › Appearance (off by default): a second column of times in the day and week views, for any IANA zone, with city and UTC offset in its header. Hidden on narrow screens
+- **Away** under Settings › Notifications and in the calendar menu, for a day, a week, until a date or until turned off (feature `absence`): team calendars send no emails or push notifications meanwhile, the bell still collects everything and own reminders keep coming. A banner shows the status and ends it. Team members see **Away until …** in the member list and the attendee picker; people who are away at the start of an event cannot be invited, and **Invite all** leaves them out and names them. When the absence ends, the backend sends one summary of the missed team notifications
+- Settings sections can be opened directly with `?section=` next to `?tab=`
+
+## 3.0.0 – 2026-12-03
 
 Version 3 asks more of a backend and of hosts on the public tenant service. In short:
 

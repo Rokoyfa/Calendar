@@ -31,6 +31,10 @@ export const settings: Messages['settings'] = {
     'Wydarzenia są wyświetlane w tej strefie czasowej, a nowe wydarzenia mają ją ustawioną domyślnie.',
   timeZoneLabel: 'Strefa czasowa',
   timeZoneAuto: (zone) => `Automatyczna: ${zone} (zalecane)`,
+  secondTimeZoneTitle: 'Druga strefa czasowa',
+  secondTimeZoneDescription:
+    'Pokazuje w widoku dnia i tygodnia dodatkową kolumnę z godzinami innej strefy czasowej. Wydarzenia pozostają w twojej strefie czasowej. Na wąskich ekranach kolumna jest ukryta.',
+  secondTimeZoneShow: 'Pokaż drugą strefę czasową',
   holidaysTitle: 'Święta',
   holidaysDescription: 'Pokazuje dni ustawowo wolne w kalendarzu. Dane: date-holidays (CC BY-SA 4.0).',
   holidaysCountry: 'Kraj',

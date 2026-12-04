@@ -43,6 +43,7 @@ The fields of `CalendarOptions` are the options in [Options](02-options.md); `Ca
 | `FreeBusyRepository`, `FreeBusyQuery`, `FreeBusyPerson`, `BusyInterval` | Busy time of attendees, see [Finding a common time](30-finding-a-common-time.md) |
 | `PushRepository`, `PushSubscriptionInput` | Push subscriptions, see [App and push notifications](31-app-and-push-notifications.md) |
 | `TemplateRepository`, `Template`, `TemplateInput`, `TemplateKind`, `EventTemplateContent`, `TaskTemplateContent` | Templates, see [Templates and daily overview](32-templates-and-daily-overview.md) |
+| `AbsenceRepository`, `Absence` | Away status, see [Away status](36-away-status.md). `TeamMember` carries the running `absence` of a member (`null` or left out when not away) |
 
 ## Data adapters
 
@@ -84,6 +85,7 @@ type DataRepositories = {
   freeBusy?: FreeBusyRepository
   push?: PushRepository
   templates?: TemplateRepository
+  absence?: AbsenceRepository
   // externalCalendars, history, notifications, appPasswords, caldav, bookings, polls and personalSharing are filled by restDataSource;
   // leave them out in your own adapter and the matching features stay hidden
 }

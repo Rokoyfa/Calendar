@@ -38,3 +38,5 @@ Everything you need to put `@rokoyfa/calendar` on your page: embedding, all opti
 32. [Templates and daily overview](docs/guide/32-templates-and-daily-overview.md)
 33. [Scheduling polls and time statistics](docs/guide/33-polls-and-time-statistics.md)
 34. [Privacy and data retention](docs/guide/34-privacy-and-data-retention.md)
+35. [Second time zone](docs/guide/35-second-time-zone.md)
+36. [Away status](docs/guide/36-away-status.md)

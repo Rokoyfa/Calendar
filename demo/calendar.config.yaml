@@ -182,6 +182,9 @@ features:
   # Hours per calendar, category and day, and the effort of tasks, opened from the calendar menu.
   timeStats: true
 
+  # Away status from the account menu: no team emails or push, and no invitations to events in that time. Remote mode only, off without teams.
+  absence: true
+
 # Shows events without letting anyone create, change, move, delete or import them.
 readOnly: false
 

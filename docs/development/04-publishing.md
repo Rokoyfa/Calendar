@@ -18,7 +18,7 @@ npm pack                       # erzeugt rokoyfa-calendar-3.0.0.tgz
 
 1. Version mit `npm version patch|minor|major --no-git-tag-version` erhöhen und `CHANGELOG.md` ergänzen. Ab 1.0 gilt SemVer streng: `1.0.1` für Korrekturen, `1.1.0` für Neues, das bestehende Einbindungen nicht bricht, `2.0.0` für alles, was Props, Attribute, DOM-Events, exportierte Typen, den Daten-Adapter oder den REST-Vertrag inkompatibel ändert.
 2. `npm publish`. Vorher laufen automatisch Lint, Typprüfung, Tests und `build:lib`. `publishConfig.access` ist `public`, nötig für gescopete Pakete.
-3. Commit taggen, z. B. `git tag v3.0.0 && git push --tags`.
+3. Commit taggen, z. B. `git tag v3.0.0 && git push --tags`. Am sichersten in einem Schritt mit `npm publish && git tag v3.0.0 && git push --tags` (PowerShell 7 oder Bash), damit der Tag nur entsteht, wenn die Veröffentlichung klappt.
 
 **Danach erreichbar** (CDN nach wenigen Minuten):
 

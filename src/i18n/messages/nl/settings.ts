@@ -30,6 +30,10 @@ export const settings: Messages['settings'] = {
   timeZoneDescription: 'Afspraken worden in deze tijdzone getoond en nieuwe afspraken krijgen hem vooraf ingesteld.',
   timeZoneLabel: 'Tijdzone',
   timeZoneAuto: (zone) => `Automatisch: ${zone} (aanbevolen)`,
+  secondTimeZoneTitle: 'Tweede tijdzone',
+  secondTimeZoneDescription:
+    'Toont in de dag- en weekweergave een extra kolom met de tijden van een andere tijdzone. Afspraken blijven in je eigen tijdzone. Op smalle schermen is de kolom verborgen.',
+  secondTimeZoneShow: 'Tweede tijdzone tonen',
   holidaysTitle: 'Feestdagen',
   holidaysDescription: 'Toont officiële feestdagen in de agenda. Gegevens: date-holidays (CC BY-SA 4.0).',
   holidaysCountry: 'Land',

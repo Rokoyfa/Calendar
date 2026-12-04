@@ -58,7 +58,8 @@ src/
 │  ├─ BookingPage.tsx          Öffentliche Buchungsseite /book/:token: freie Zeiten, Name, E-Mail, Notiz (ohne Anmeldung)
 │  ├─ BookingLinkPage.tsx      Buchung aus den E-Mail-Links bestätigen und absagen (ohne Anmeldung)
 │  ├─ SharedCalendarPage.tsx   Öffentlicher Link auf einen Kalender (nur lesen)
-│  └─ SettingsPage.tsx         Einstellungen in Tabs: Kalender, Verbindungen, Einladungen, Darstellung, Planung, Benachrichtigungen, Konto, Sicherheit, Daten
+│  ├─ SettingsPage.tsx         Einstellungen in Tabs: Kalender, Verbindungen, Einladungen, Darstellung, Planung, Benachrichtigungen, Konto, Sicherheit, Daten
+│  └─ useCanSetAbsence.ts      Ob Kalendermenü und Einstellungen die Abwesenheit anbieten (Feature verfügbar und mindestens ein Team)
 ├─ main.tsx                    Einstieg der Website: <Calendar routing="browser" /> mit Werten aus der .env
 ├─ env.d.ts                    Typen der Umgebungsvariablen
 ├─ config/
@@ -136,7 +137,8 @@ src/
 │  ├─ calendarView.ts          Ansichten Tag, Woche, Monat, Jahr, Agenda, Aufgaben
 │  ├─ holidays.ts              Feiertags-Region auflösen (Einstellung, Host, Sprache), Antworten des Backends prüfen
 │  ├─ location.ts              Ort eines Termins als Kartenlink
-│  └─ preferences.ts           Einstellungen: Typen, Standardwerte, Prüfung, Startansicht
+│  ├─ preferences.ts           Einstellungen: Typen, Standardwerte, Prüfung, Startansicht
+│  └─ absence.ts               Abwesenheit: Ende berechnen, Zeitpunkte prüfen, Antworten lesen
 ├─ utils/                      Allgemeine Hilfen ohne Fachwissen
 │  ├─ api.ts                   API-Client (fetch mit JSON, Query, Token, Timeout, Abbruch)
 │  ├─ apiError.ts, appError.ts Fehler des API-Clients und der App mit Fehler-Codes
@@ -183,6 +185,7 @@ src/
    ├─ bookings/                Buchungsseiten: Repository (lazy geladen), BookingPagesSection, BookingPageForm, Wochenzeiten und freie Zeiten (utils/booking)
    ├─ polls/                   Terminumfragen: Repository (lazy geladen), PollsModal mit PollForm und PollDetails (lazy), Auswertung und gemerkte Antworten (utils/poll)
    ├─ timeStats/               Zeitauswertung: TimeStatsModal (lazy), Summen nach Kalender, Kategorie, Tag und Monat (utils/timeStats)
+   ├─ absence/                 Abwesenheit: Provider, Einstellungen, Banner, RemoteAbsenceRepository
    ├─ caldav/                  CalDAV: Server-Konten und App-Passwörter, CaldavProvider, CaldavEventRepository (Termine fremder Server)
    ├─ external/                Abonnierte Kalender (iCal-URL): Repository, Einstellungen, Termine als schreibgeschützte Quelle
    ├─ notifications/           Benachrichtigungen im Kalender: Repository, NotificationBell

@@ -30,7 +30,7 @@ Your backend only needs the endpoints of the features that are on, plus a small 
 | `subscriptions` | `feature-subscriptions` | on | Subscription links in the calendar settings | `/calendars/:id/feed`, `/feeds/:token.ics` |
 | `importExport` | `feature-import-export` | on | iCalendar import and export | – |
 | `emailNotifications` | `feature-email-notifications` | on | E-mail settings of a signed-in user | Sending the e-mails |
-| `timeZones` | `feature-time-zones` | on | Time zone per event and in the settings | – |
+| `timeZones` | `feature-time-zones` | on | Time zone per event and in the settings, and an optional second time column in the day and week views (Settings › Appearance), see [Second time zone](35-second-time-zone.md) | `showSecondTimeZone`, `secondTimeZone` in `/preferences` |
 | `customColors` | `feature-custom-colors` | on | Own event colors | `/colors` |
 | `categories` | `feature-categories` | on | Categories per calendar and the filter, see [Categories](13-categories.md) | `/categories`, `/calendars/:id/categories` |
 | `attachments` | `feature-attachments` | on | Files on events, see [Attachments](17-attachments.md). Not in local mode | `/events/:id/attachments`, `/attachments/:id` |
@@ -56,11 +56,12 @@ Your backend only needs the endpoints of the features that are on, plus a small 
 | `templates` | `feature-templates` | on | Templates for events and tasks: **Save as template** in the dialogs, chips in the quick entry and the dialogs for new entries, Settings › **Templates**, see [Templates and daily overview](32-templates-and-daily-overview.md) | `/templates*` |
 | `polls` | `feature-polls` | on | **Scheduling polls** in the calendar menu: suggest times, let others answer through a link and fix the time, see [Scheduling polls and time statistics](33-polls-and-time-statistics.md). Not in local mode | `/polls*`, `/poll/*` |
 | `timeStats` | `feature-time-stats` | on | **Time statistics** in the calendar menu: scheduled time by calendar, category and day, see [Scheduling polls and time statistics](33-polls-and-time-statistics.md) | – |
+| `absence` | `feature-absence` | on | **Away** in the calendar menu and under Settings › Notifications: for a day, a week, until a date or until turned off, team calendars send no emails or push notifications and team members cannot invite the person to events in that time, see [Away status](36-away-status.md). Not in local mode | `/absence`, `absence` in `/teams/:id/members` |
 | `tips` | `feature-tips` | on | A guided tour on first use: it highlights the grid, **+**, the arrows, the title, the calendar badge, the views, **Tasks**, the menu, the bell and the account one after another and explains each, including tasks and automatic planning. Steps whose control is not there are left out. Shown once per user and device, again from **Tour** in the calendar menu | – |
 
 Good to know:
 
-- `chat` and `attendees` need `teams`. Without teams they are off, whatever you set.
+- `chat`, `attendees` and `absence` need `teams`. Without teams they are off, whatever you set.
 - With `undo` off, deleting an event asks for confirmation first.
 - With `recurrence`, `links` or `reminders` off, existing data is kept when an event is saved. It is only no longer shown or editable.
 - With `timeZones` off, the calendar always uses the automatic zone (your `timeZone`, otherwise the browser's).

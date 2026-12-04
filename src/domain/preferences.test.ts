@@ -42,4 +42,16 @@ describe('preferences', () => {
       planningDayEnd: '20:00',
     })
   })
+
+  it('keeps the second time zone and falls back to off and UTC', () => {
+    expect(parsePreferences({})).toMatchObject({ showSecondTimeZone: false, secondTimeZone: 'UTC' })
+    expect(parsePreferences({ showSecondTimeZone: true, secondTimeZone: 'Asia/Tokyo' })).toMatchObject({
+      showSecondTimeZone: true,
+      secondTimeZone: 'Asia/Tokyo',
+    })
+    expect(parsePreferences({ showSecondTimeZone: 'yes', secondTimeZone: 'Mars/Base' })).toMatchObject({
+      showSecondTimeZone: false,
+      secondTimeZone: 'UTC',
+    })
+  })
 })

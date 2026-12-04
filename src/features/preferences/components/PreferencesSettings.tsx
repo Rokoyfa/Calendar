@@ -1,6 +1,7 @@
 import { PageSection } from '../../../components/PageSection.tsx'
 import { SegmentedField } from '../../../components/SegmentedField.tsx'
 import { SelectField } from '../../../components/SelectField.tsx'
+import { Switch } from '../../../components/Switch.tsx'
 import { ErrorMessage } from '../../../components/StatusMessage.tsx'
 import { useAsyncAction } from '../../../hooks/useAsyncAction.ts'
 import { getLocaleChoices, getLocaleName, useI18n } from '../../../i18n/index.ts'
@@ -39,6 +40,7 @@ export function PreferencesSettings() {
     },
     ...zones.map((zone) => ({ value: zone, label: formatTimeZoneLabel(zone) })),
   ]
+  const secondZones = zones.includes(preferences.secondTimeZone) ? zones : [preferences.secondTimeZone, ...zones]
 
   return (
     <>
@@ -61,6 +63,25 @@ export function PreferencesSettings() {
             options={timeZoneOptions}
             onChange={(timeZone) => void run({ timeZone })}
           />
+        </PageSection>
+      )}
+
+      {features.timeZones && (
+        <PageSection title={m.settings.secondTimeZoneTitle} description={m.settings.secondTimeZoneDescription}>
+          <Switch
+            label={m.settings.secondTimeZoneShow}
+            checked={preferences.showSecondTimeZone}
+            onChange={(showSecondTimeZone) => void run({ showSecondTimeZone })}
+          />
+          {preferences.showSecondTimeZone && (
+            <SelectField
+              label={m.settings.secondTimeZoneTitle}
+              name="secondTimeZone"
+              value={preferences.secondTimeZone}
+              options={secondZones.map((zone) => ({ value: zone, label: formatTimeZoneLabel(zone) }))}
+              onChange={(secondTimeZone) => void run({ secondTimeZone })}
+            />
+          )}
         </PageSection>
       )}
 

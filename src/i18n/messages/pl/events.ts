@@ -116,6 +116,8 @@ export const events: Messages['events'] = {
   inviteAll: (count) => `Zaproś wszystkich (${count})`,
   removeAttendee: (name) => `Usuń ${name}`,
   allMembersInvited: 'Wszyscy członkowie są zaproszeni.',
+  awayCandidate: (label, status) => `${label} – ${status}`,
+  awaySkipped: (names) => `Nieobecni w tym czasie i niezaproszeni: ${names}`,
   attendeeStatus: { needsAction: 'Brak odpowiedzi', accepted: 'Akceptuje', tentative: 'Może', declined: 'Odmawia' },
   yourResponse: 'Twoja odpowiedź',
   respond: { accepted: 'Tak', tentative: 'Może', declined: 'Nie' },

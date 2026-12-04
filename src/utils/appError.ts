@@ -50,6 +50,7 @@ const ERROR_CODES = [
   'alreadyOwner',
   'lastCalendar',
   'tooManyColors',
+  'attendeeAbsent',
   'managedByHost',
   'tenantRequired',
   'unknownTenant',

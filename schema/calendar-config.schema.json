@@ -252,6 +252,11 @@
           "type": "boolean",
           "default": true,
           "description": "Time statistics: hours per calendar, category and day for a week, month or year, and the planned and done effort of tasks, opened from the calendar menu."
+        },
+        "absence": {
+          "type": "boolean",
+          "default": true,
+          "description": "Away status for signed-in users: set from the account menu for a day, a week, until a date or until turned off. Team calendars then send no emails or push notifications, team members see the status and cannot invite the person to events in that time. Remote mode with teams only, needs the /absence endpoints."
         }
       }
     },

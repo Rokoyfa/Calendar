@@ -42,6 +42,7 @@ import type { TaskRepository } from '../../tasks/index.ts'
 import type { FreeBusyRepository } from '../../freebusy/index.ts'
 import type { PushRepository } from '../../push/index.ts'
 import type { TemplateRepository } from '../../templates/index.ts'
+import type { AbsenceRepository } from '../../absence/index.ts'
 import type {
   Poll,
   PollAnswerInput,
@@ -246,6 +247,7 @@ export type StorageRepositories = {
   freeBusy?: FreeBusyRepository
   push?: PushRepository
   templates?: TemplateRepository
+  absence?: AbsenceRepository
 }
 
 export type StorageContextValue = StorageRepositories & {

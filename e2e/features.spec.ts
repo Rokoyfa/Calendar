@@ -37,6 +37,7 @@ const PROBES: Probe[] = [
   { feature: 'teams', place: 'settings', name: 'Kalender erstellen', role: 'text' },
   { feature: 'customColors', place: 'settings', name: 'Eigene Farben', role: 'heading', tab: 'appearance' },
   { feature: 'holidays', place: 'settings', name: 'Feiertage', role: 'heading', tab: 'appearance' },
+  { feature: 'timeZones', place: 'settings', name: 'Zweite Zeitzone', role: 'heading', tab: 'appearance' },
   { feature: 'categories', place: 'calendarSettings', name: 'Kategorien', role: 'heading' },
   { feature: 'publicLinks', place: 'calendarSettings', name: 'Öffentlicher Link', role: 'heading' },
   { feature: 'personalSharing', place: 'calendarSettings', name: 'Freigabe', role: 'tab' },

@@ -27,6 +27,10 @@ export const settings = {
   timeZoneDescription: 'Events are shown in this time zone, and new events start in it.',
   timeZoneLabel: 'Time zone',
   timeZoneAuto: (zone: string) => `Automatic: ${zone} (recommended)`,
+  secondTimeZoneTitle: 'Second time zone',
+  secondTimeZoneDescription:
+    'Shows an extra column with the times of another time zone in the day and week views. Events stay in your time zone. The column is hidden on narrow screens.',
+  secondTimeZoneShow: 'Show second time zone',
   holidaysTitle: 'Public holidays',
   holidaysDescription: 'Shows public holidays in the calendar. Holiday data: date-holidays (CC BY-SA 4.0).',
   holidaysCountry: 'Country',

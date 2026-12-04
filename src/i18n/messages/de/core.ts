@@ -79,6 +79,7 @@ export const errors: Messages['errors'] = {
   alreadyOwner: 'Dieses Mitglied ist bereits Owner.',
   lastCalendar: 'Das ist der letzte Kalender des Teams. Lösche stattdessen das Team.',
   tooManyColors: 'Du kannst höchstens 12 eigene Farben speichern.',
+  attendeeAbsent: 'Eine eingeladene Person ist zu dieser Zeit abwesend.',
   managedByHost: 'Dein Konto wird von der Website verwaltet, auf der du den Kalender nutzt.',
   tenantRequired: 'Dieser Kalender ist nicht richtig eingerichtet (Tenant fehlt).',
   unknownTenant: 'Dieser Kalender ist nicht richtig eingerichtet (unbekannter Tenant).',

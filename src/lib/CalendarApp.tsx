@@ -16,6 +16,7 @@ import { ExternalCalendarsProvider } from '../features/external/index.ts'
 import { PushSync } from '../features/push/index.ts'
 import { PageSync } from '../features/pwa/index.ts'
 import { TemplatesProvider } from '../features/templates/index.ts'
+import { AbsenceProvider } from '../features/absence/index.ts'
 
 type EventCallbacksRef = RefObject<EventCallbacks>
 
@@ -32,7 +33,8 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
   const { m } = useI18n()
   const getLanguage = useLocaleGetter()
   const { status, user, expireSession } = useAuth()
-  const { reminders, caldav, caldavAccounts, personalSharing, tasks, freeBusy, push, notifications } = useFeatures()
+  const { reminders, caldav, caldavAccounts, personalSharing, tasks, freeBusy, push, notifications, absence } =
+    useFeatures()
   const isAuthenticated = status === 'authenticated'
   const repositories = useMemo(
     () => dataSource.connect({ isAuthenticated }, { getLanguage, onUnauthorized: expireSession }),
@@ -74,6 +76,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       freeBusy: freeBusy && isAuthenticated ? repositories.freeBusy : undefined,
       push: push && notifications && isAuthenticated ? repositories.push : undefined,
       templates: repositories.templates,
+      absence: absence && isAuthenticated ? repositories.absence : undefined,
     }),
     [
       repositories,
@@ -86,6 +89,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       freeBusy,
       push,
       notifications,
+      absence,
       isAuthenticated,
     ],
   )
@@ -106,8 +110,10 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
             <CaldavProvider>
               <PeerCalendarsProvider>
                 <TemplatesProvider>
-                  {children}
-                  {reminders && <ReminderNotices />}
+                  <AbsenceProvider>
+                    {children}
+                    {reminders && <ReminderNotices />}
+                  </AbsenceProvider>
                 </TemplatesProvider>
               </PeerCalendarsProvider>
             </CaldavProvider>

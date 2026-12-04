@@ -1,6 +1,7 @@
 import { PageLayout } from '../components/PageLayout.tsx'
 import { Tabs, type TabDefinition } from '../components/Tabs.tsx'
 import { useTabParam } from '../hooks/useTabParam.ts'
+import { useSectionParam } from '../hooks/useSectionParam.ts'
 import { AccountSettings, DataExportSection, SecuritySettings, useAuth } from '../features/authorization/index.ts'
 import { CalendarSettings, InvitationList, useCalendars } from '../features/calendars/index.ts'
 import { useFeatures } from '../context/HostContext.ts'
@@ -21,6 +22,8 @@ import { PushSettings } from '../features/push/index.ts'
 import { AppInstallSettings } from '../features/pwa/index.ts'
 import { TemplateSettings, useTemplates } from '../features/templates/index.ts'
 import { useStorage } from '../features/storage/index.ts'
+import { AbsenceSettings } from '../features/absence/index.ts'
+import { useCanSetAbsence } from './useCanSetAbsence.ts'
 import { useI18n } from '../i18n/index.ts'
 import { compact } from '../utils/list.ts'
 
@@ -49,6 +52,7 @@ export function SettingsPage() {
   const freeBusy = useFreeBusyRepository()
   const hasPush = useStorage().push !== undefined
   const hasTemplates = useTemplates().isAvailable
+  const canSetAbsence = useCanSetAbsence()
   const tabs = compact<TabDefinition<SettingsTab>>([
     {
       value: 'calendars',
@@ -104,7 +108,7 @@ export function SettingsPage() {
       label: m.settings.tabs.templates,
       content: <TemplateSettings />,
     },
-    (emailNotifications || hasPush) &&
+    (emailNotifications || hasPush || canSetAbsence) &&
       enabled &&
       user && {
         value: 'notifications',
@@ -116,6 +120,7 @@ export function SettingsPage() {
             {dailyDigest && (
               <DailyDigestSettings canPush={hasPush} canEmail={emailNotifications} emailVerified={user.emailVerified} />
             )}
+            {canSetAbsence && <AbsenceSettings />}
           </>
         ),
       },
@@ -142,6 +147,7 @@ export function SettingsPage() {
       },
   ])
   const [active, select] = useTabParam(tabs)
+  useSectionParam()
 
   return (
     <PageLayout title={m.common.settings} variant="full">

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Calendar API
-  version: 3.0.0
+  version: 3.1.0
   description: |
     REST contract between the calendar component (`restDataSource`) and a backend.
     The test backend (`TestBE`) is the reference implementation.
@@ -143,6 +143,7 @@ info:
     | `seriesHasDetached` | 409 | The repetition is removed while detached events exist |
     | `seriesDeleted` | 409 | A detached event is restored while its series is in the trash |
     | `tooManyColors` | 409 | More than 12 custom colors |
+    | `attendeeAbsent` | 409 | A newly invited member of the team calendar is away at the start of the event |
     | `categoryExists` | 409 | A category with this name exists in the calendar |
     | `templateExists` | 409 | The user has a template of this kind with this name (compared without case and accents) |
     | `tooManyTemplates` | 409 | More than 50 templates per user |
@@ -257,6 +258,16 @@ tags:
       Web push (RFC 8030, encrypted with RFC 8291 `aes128gcm`, VAPID RFC 8292). For every new notification of the bell
       the backend sends `{ title, body, url, tag }` to the user's subscribed devices; `url` points into the app, `tag`
       is the notification id. Subscriptions that answer `404` or `410` are deleted.
+  - name: Absence
+    description: |
+      A user marks themselves as away from now on. While away, the backend sends no push notifications and no emails
+      that come from team calendars: invitations, changes and cancellations of events in team calendars, chat
+      messages, answers to invitations, assigned tasks, polls of team calendars and team invitations. The bell still
+      gets every notification. Own reminders, due tasks, planning conflicts, the daily overview and everything from the
+      personal calendar keep coming. Team members see the absence in `GET /teams/{teamId}/members` and cannot invite
+      the user to events in that time (`attendeeAbsent`). When the absence ends, by `DELETE /absence` or because
+      `until` passed, the backend sends one push notification and, if the user gets any event emails, one email with
+      the number of unread team notifications that arrived meanwhile, and nothing when there are none.
   - name: Free/busy
     description: |
       Busy time of other people for finding a common time, without titles, places or any other detail.
@@ -713,6 +724,10 @@ paths:
       description: |
         Needs `create_entry`.
         `409` with `uidTaken` when another event of the calendar has the same `uid`.
+        `409` with `attendeeAbsent` (x-feature absence) when an attendee who is new to the event (for a detached event: not invited to the series) is a member of the
+        team calendar and away at the start of the event (all-day events: start of the day in that member's time zone,
+        series: start of the first occurrence). Attendees who were already invited and addresses of non-members are
+        never checked.
       requestBody:
         required: true
         content:
@@ -868,6 +883,10 @@ paths:
         `409` with `seriesHasDetached` when the recurrence is removed while detached events exist.
         `412` with `eventChanged` when `If-Match` names an older `version`. The response carries the new `version`.
         `409` with `uidTaken` when the new `uid` belongs to another event of the calendar.
+        `409` with `attendeeAbsent` (x-feature absence) when an attendee who is new to the event is a member of the
+        team calendar and away at the start of the event (all-day events: start of the day in that member's time zone,
+        series: start of the first occurrence). Attendees who were already invited and addresses of non-members are
+        never checked.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       requestBody:
@@ -2017,6 +2036,8 @@ paths:
                 dailyDigest: { $ref: '#/components/schemas/DailyDigest' }
                 dailyDigestTime: { $ref: '#/components/schemas/PlanningTime' }
                 detectedTimeZone: { oneOf: [{ type: string, maxLength: 64 }, { type: 'null' }] }
+                showSecondTimeZone: { type: boolean }
+                secondTimeZone: { type: string, maxLength: 64 }
       responses:
         '401': { $ref: '#/components/responses/Problem' }
         '200': { $ref: '#/components/responses/Preferences' }
@@ -3341,6 +3362,47 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
+  /absence:
+    get:
+      tags: [Absence]
+      x-feature: absence
+      summary: The own running absence
+      responses:
+        '401': { $ref: '#/components/responses/Problem' }
+        '200':
+          description: The user is away
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Absence' }
+        '204': { description: The user is not away }
+    put:
+      tags: [Absence]
+      x-feature: absence
+      summary: Start or change the own absence
+      description: |
+        Starts the absence now or changes the end of a running one (its start stays). `until` must lie in the future
+        and at most 366 days ahead, otherwise `400`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Absence' }
+      responses:
+        '401': { $ref: '#/components/responses/Problem' }
+        '200':
+          description: The saved absence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Absence' }
+        '400': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Absence]
+      x-feature: absence
+      summary: End the own absence
+      description: Ends a running absence and sends the summary described under the tag. `204` also when the user was not away.
+      responses:
+        '401': { $ref: '#/components/responses/Problem' }
+        '204': { description: Ended }
   /free-busy:
     post:
       tags: [Free/busy]
@@ -4514,6 +4576,17 @@ components:
         email: { type: string }
         role: { $ref: '#/components/schemas/TeamRole' }
         joinedAt: { type: string, format: date-time }
+        absence:
+          oneOf: [{ $ref: '#/components/schemas/Absence' }, { type: 'null' }]
+          description: 'x-feature absence. The running absence of the member, `null` or left out when the member is not away. Optional for backends without the feature.'
+    Absence:
+      type: object
+      required: [until]
+      properties:
+        until:
+          type: [string, 'null']
+          format: date-time
+          description: 'End of the absence (exclusive). The component sends the start of the day after the last absent day in the user''s time zone. `null`: until the user ends it.'
     InvitationInput:
       type: object
       required: [email, role]
@@ -4695,6 +4768,15 @@ components:
             IANA time zone of the browser the user last used, sent by the calendar when it differs from the stored value.
             While `timeZone` is `auto`, the backend uses it for everything it schedules or formats for the user (daily
             overview, reminders, due tasks, planning, free/busy) instead of its own time zone. `400` for an unknown zone.
+        showSecondTimeZone:
+          type: boolean
+          default: false
+          description: 'x-feature timeZones. Shows a second column of times in the day and week views. Only used by the calendar; a backend just stores it. Optional: a backend that leaves it out turns the column off.'
+        secondTimeZone:
+          type: string
+          maxLength: 64
+          default: UTC
+          description: 'x-feature timeZones. IANA time zone of that column, kept while the column is off. `400` for an unknown zone. Optional like showSecondTimeZone.'
     DailyDigest:
       type: string
       enum: ['off', push, email, both]

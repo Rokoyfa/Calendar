@@ -86,6 +86,7 @@ export const errors: Record<ErrorCode, string> & {
   alreadyOwner: 'This member is already an owner.',
   lastCalendar: 'This is the last calendar of the team. Delete the team instead.',
   tooManyColors: 'You can save at most 12 custom colors.',
+  attendeeAbsent: 'A person you invited is away at that time.',
   managedByHost: 'Your account is managed by the website you are using.',
   tenantRequired: 'This calendar is not set up correctly (tenant missing).',
   unknownTenant: 'This calendar is not set up correctly (unknown tenant).',

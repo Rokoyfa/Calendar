@@ -31,6 +31,10 @@ export const settings: Messages['settings'] = {
     'Les événements sont affichés dans ce fuseau horaire, qui est aussi présélectionné pour les nouveaux événements.',
   timeZoneLabel: 'Fuseau horaire',
   timeZoneAuto: (zone) => `Automatique\u00a0: ${zone} (recommandé)`,
+  secondTimeZoneTitle: 'Deuxième fuseau horaire',
+  secondTimeZoneDescription:
+    'Affiche dans les vues jour et semaine une colonne supplémentaire avec les heures d’un autre fuseau horaire. Les événements restent dans votre fuseau horaire. Sur les écrans étroits, la colonne est masquée.',
+  secondTimeZoneShow: 'Afficher un deuxième fuseau horaire',
   holidaysTitle: 'Jours fériés',
   holidaysDescription: 'Affiche les jours fériés dans le calendrier. Données\u00a0: date-holidays (CC BY-SA 4.0).',
   holidaysCountry: 'Pays',

@@ -31,6 +31,10 @@ export const settings: Messages['settings'] = {
     'Gli eventi vengono mostrati in questo fuso orario, che è preselezionato anche per i nuovi eventi.',
   timeZoneLabel: 'Fuso orario',
   timeZoneAuto: (zone) => `Automatico: ${zone} (consigliato)`,
+  secondTimeZoneTitle: 'Secondo fuso orario',
+  secondTimeZoneDescription:
+    'Mostra nelle viste giorno e settimana una colonna aggiuntiva con gli orari di un altro fuso orario. Gli eventi restano nel tuo fuso orario. Sugli schermi stretti la colonna è nascosta.',
+  secondTimeZoneShow: 'Mostra secondo fuso orario',
   holidaysTitle: 'Festività',
   holidaysDescription: 'Mostra le festività ufficiali nel calendario. Dati: date-holidays (CC BY-SA 4.0).',
   holidaysCountry: 'Paese',

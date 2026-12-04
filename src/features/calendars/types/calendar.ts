@@ -1,3 +1,4 @@
+import type { Absence } from '../../../domain/absence.ts'
 import type { EventColor } from '../../../domain/event.ts'
 
 type CalendarKind = 'personal' | 'team'
@@ -65,6 +66,7 @@ export type TeamMember = {
   email: string
   role: TeamRole
   joinedAt: string
+  absence?: Absence | null
 }
 
 export type TeamInvitation = PendingInvitation & { email: string }

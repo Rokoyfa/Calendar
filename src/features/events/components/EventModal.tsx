@@ -9,8 +9,9 @@ import { ActionFeedback } from '../../../components/StatusMessage.tsx'
 import { Modal } from '../../../components/Modal.tsx'
 import { Tabs, type TabDefinition } from '../../../components/Tabs.tsx'
 import { useAsyncAction } from '../../../hooks/useAsyncAction.ts'
-import { isISODate } from '../../../utils/date.ts'
+import { isISODate, isTime } from '../../../utils/date.ts'
 import {
+  ALL_DAY_TIME,
   changesOnlyReminders,
   hasValidationErrors,
   normalizeEventInput,
@@ -44,7 +45,7 @@ import { REPLAN_SUBMITTER, type PlanConflictCheck } from './PlanConflictNotice.t
 import { compact } from '../../../utils/list.ts'
 import { RequestDecision, type RequestDecisionOptions } from './RequestDecision.tsx'
 import { FindTimeModal, useFreeBusyRepository, type FoundTime } from '../../freebusy/index.ts'
-import { convertWallTime } from '../../../utils/timeZone.ts'
+import { convertWallTime, toInstant } from '../../../utils/timeZone.ts'
 import {
   applyEventTemplate,
   SaveTemplateButton,
@@ -173,6 +174,10 @@ export function EventModal({
   const canUseTemplates = !readOnly && !isRequest
 
   const eventTimeZone = values.timeZone ?? viewerTimeZone
+  const startsAt =
+    isISODate(values.startDate) && (values.allDay || isTime(values.start))
+      ? toInstant({ date: values.startDate, time: values.allDay ? ALL_DAY_TIME : values.start }, eventTimeZone)
+      : null
   const canFindTime =
     freeBusy !== undefined &&
     attendeeOptions !== undefined &&
@@ -297,6 +302,7 @@ export function EventModal({
             <AttendeesField
               attendees={values.attendees}
               candidates={attendeeOptions.candidates}
+              startsAt={startsAt}
               ownEmail={attendeeOptions.ownEmail}
               onChange={(attendees) => setField('attendees', attendees)}
               onRespond={occurrence ? attendeeOptions.onRespond : undefined}

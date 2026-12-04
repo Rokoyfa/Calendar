@@ -24,6 +24,12 @@ export const SETTINGS_CALENDARS_PATH = `${ROUTES.settings}?tab=calendars`
 export const SETTINGS_INVITATIONS_PATH = `${ROUTES.settings}?tab=invitations`
 export const SETTINGS_SECURITY_PATH = `${ROUTES.settings}?tab=security`
 
+export const SECTION_PARAM = 'section'
+
+export const ABSENCE_SECTION = 'absence'
+
+export const SETTINGS_ABSENCE_PATH = `${ROUTES.settings}?${new URLSearchParams({ tab: 'notifications', [SECTION_PARAM]: ABSENCE_SECTION })}`
+
 export const TOKEN_PARAM = 'token'
 
 const REDIRECT_PARAM = 'redirect'

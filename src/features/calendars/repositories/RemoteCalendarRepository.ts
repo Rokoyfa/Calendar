@@ -1,3 +1,4 @@
+import { parseAbsence } from '../../../domain/absence.ts'
 import { encodePathSegment, type ApiClient } from '../../../utils/api.ts'
 import type {
   CalendarChanges,
@@ -52,8 +53,9 @@ export class RemoteCalendarRepository implements CalendarRepository {
     return this.#api.post<CalendarSummary[]>(teamPath(teamId, 'transfer-ownership'), { userId })
   }
 
-  listMembers(teamId: string) {
-    return this.#api.get<TeamMember[]>(teamPath(teamId, 'members'))
+  async listMembers(teamId: string) {
+    const members = await this.#api.get<TeamMember[]>(teamPath(teamId, 'members'))
+    return members.map((member) => ({ ...member, absence: parseAbsence(member.absence) }))
   }
 
   changeMemberRole(teamId: string, userId: string, role: TeamRole) {

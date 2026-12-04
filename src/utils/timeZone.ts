@@ -83,3 +83,5 @@ export const formatTimeZoneOffset = (timeZone: string, at = Date.now()) => {
   const rest = absolute % MINUTES_PER_HOUR
   return `UTC${sign}${hours}${rest ? `:${String(rest).padStart(2, '0')}` : ''}`
 }
+
+export const formatTimeZoneCity = (timeZone: string) => (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ')

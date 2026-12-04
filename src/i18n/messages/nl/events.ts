@@ -114,6 +114,8 @@ export const events: Messages['events'] = {
   inviteAll: (count) => `Iedereen uitnodigen (${count})`,
   removeAttendee: (name) => `${name} verwijderen`,
   allMembersInvited: 'Alle leden zijn uitgenodigd.',
+  awayCandidate: (label, status) => `${label} – ${status}`,
+  awaySkipped: (names) => `Op dat moment afwezig en niet uitgenodigd: ${names}`,
   attendeeStatus: {
     needsAction: 'Geen antwoord',
     accepted: 'Geaccepteerd',

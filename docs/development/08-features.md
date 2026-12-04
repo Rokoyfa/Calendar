@@ -320,6 +320,14 @@ Feature unter `features/polls/` (Schalter `polls`, nur mit Backend): `utils/poll
 
 Feature unter `features/timeStats/` (Schalter `timeStats`, auch lokal): `utils/timeStats.ts` rechnet aus den aufgeklappten Terminen (`expandEvents` in der Anzeige-Zeitzone) Minuten je Tag (über Mitternacht aufgeteilt, auf den Zeitraum gekürzt), Summen je Kalender, Kategorie (`builtin:…`, `custom:…`, `none`) und Tag bzw. Monat sowie erledigte Aufgaben und Aufgabenblöcke. `TimeStatsModal` (lazy über `LazyTimeStatsModal`) lädt Termine, Kategorien und erledigte Aufgaben der angezeigten eigenen Kalender und zeigt Kacheln und Balken (CSS, ohne Diagramm-Bibliothek).
 
+## Zweite Zeitzone
+
+Einstellungen `showSecondTimeZone` und `secondTimeZone` in `domain/preferences.ts` (Schalter `timeZones`). `PreferencesSettings` zeigt den Abschnitt unter „Darstellung“. `TimeGridView` holt über `useSecondTimeZone` beide Zonen und zeigt links eine zweite `TimeColumn` (`dayTime--secondary`); `utils/zoneHours.ts` rechnet jede Zeile mit `convertWallTime` am angezeigten Tag (heute, sonst erster Tag) um. Bis 600 px Breite ist die Spalte per CSS ausgeblendet.
+
+## Abwesenheit
+
+Feature unter `features/absence/` (Schalter `absence`, hängt an `teams`, nur remote und angemeldet). `domain/absence.ts` rechnet das Ende (`getAbsenceUntil`: Beginn des Tags nach dem letzten Abwesenheitstag in der Anzeige-Zeitzone, `null` für unbegrenzt) und prüft Zeitpunkte (`isAbsentAt`). `AbsenceProvider` (in `CalendarApp`) lädt `GET /absence` und setzt den Zustand bei Ablauf von selbst zurück. `AbsenceSettings` liegt im Reiter „Benachrichtigungen“ (Anker `absence`). Der Menüpunkt in `pages/calendar/useCalendarMenu.tsx` öffnet `SETTINGS_ABSENCE_PATH` und trägt „aktiv“, solange man abwesend ist; `hooks/useSectionParam.ts` scrollt zu dem `PageSection` mit passendem `anchor` (`?section=`) und setzt den Fokus auf das erste Bedienelement. Menüpunkt und Abschnitt gibt es nur mit mindestens einem Team-Kalender oder laufender Abwesenheit (`pages/useCanSetAbsence.ts`). `AbsenceBanner` zeigt den Zustand mit „Abwesenheit beenden“. `RemoteCalendarRepository.listMembers` liest `absence` der Mitglieder; `MembersSection` zeigt sie, `AttendeesField` sperrt Mitglieder, die zum Beginn des Termins (`startsAt` aus `EventModal`) abwesend sind, und „Alle einladen“ lässt sie aus. Das Backend prüft dasselbe (`attendeeAbsent`) und unterdrückt Push und E-Mails aus Team-Kalendern.
+
 ## Steuerung durch den Gastgeber
 
 - `HostBridge` (`context/HostBridge.ts`) verbindet die Hülle (`CalendarWidget`) mit der gerade sichtbaren `Calendar`-Komponente. `useHostController` meldet dort den Controller an und berichtet Ansichtswechsel.

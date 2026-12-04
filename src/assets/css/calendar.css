@@ -11,6 +11,32 @@
   color: var(--color-muted);
 }
 
+.dayTime--secondary {
+  border-right: 1px dashed var(--color-grid);
+}
+
+.dayTime--secondary .time {
+  font-size: var(--font-size-sm);
+}
+
+.timeZoneCaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: 1.3;
+}
+
+.timeZoneCity {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .day {
   flex: 1;
   min-width: var(--day-column-min-width);
@@ -650,6 +676,11 @@ button.miniDay:disabled {
 
   .calendar--day .dayTime {
     width: 48px;
+  }
+
+  .dayTime--secondary,
+  .timeZoneCaption {
+    display: none;
   }
 
   .monthView {

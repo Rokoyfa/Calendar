@@ -79,6 +79,7 @@ export const errors: Messages['errors'] = {
   alreadyOwner: 'Dit lid is al eigenaar.',
   lastCalendar: 'Dit is de laatste agenda van het team. Verwijder in plaats daarvan het team.',
   tooManyColors: 'Je kunt maximaal 12 eigen kleuren opslaan.',
+  attendeeAbsent: 'Iemand die je uitnodigt is op dat moment afwezig.',
   managedByHost: 'Je account wordt beheerd door de website die je gebruikt.',
   tenantRequired: 'Deze agenda is niet goed ingesteld (klant ontbreekt).',
   unknownTenant: 'Deze agenda is niet goed ingesteld (onbekende klant).',

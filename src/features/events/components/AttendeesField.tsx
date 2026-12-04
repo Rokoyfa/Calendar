@@ -6,8 +6,10 @@ import { Button } from '../../../components/Button.tsx'
 import { getErrorMessage, useI18n } from '../../../i18n/index.ts'
 import { MAX_ATTENDEES, type Attendee, type AttendeeStatus } from '../../../domain/event.ts'
 import { CloseButton } from '../../../components/RemoveButton.tsx'
+import { isAbsentAt, type Absence } from '../../../domain/absence.ts'
+import { useAbsenceLabel } from '../../absence/index.ts'
 
-export type AttendeeCandidate = { email: string; name: string }
+export type AttendeeCandidate = { email: string; name: string; absence?: Absence | null }
 
 type Response = Exclude<AttendeeStatus, 'needsAction'>
 
@@ -19,21 +21,37 @@ const isResponse = (value: string): value is Response => (RESPONSES as readonly 
 type AttendeesFieldProps = {
   attendees: readonly Attendee[]
   candidates: readonly AttendeeCandidate[]
+  startsAt: number | null
   ownEmail: string | null
   onChange: (attendees: Attendee[]) => void
   onRespond?: (status: Response) => Promise<void>
 }
 
-export function AttendeesField({ attendees, candidates, ownEmail, onChange, onRespond }: AttendeesFieldProps) {
-  const { m } = useI18n()
+const candidateLabel = ({ email, name }: AttendeeCandidate) => (name ? `${name} (${email})` : email)
+
+export function AttendeesField({
+  attendees,
+  candidates,
+  startsAt,
+  ownEmail,
+  onChange,
+  onRespond,
+}: AttendeesFieldProps) {
+  const { m, format } = useI18n()
   const [responseError, setResponseError] = useState<string | null>(null)
   const invited = new Set(attendees.map(({ email }) => email))
+  const absenceLabel = useAbsenceLabel()
+  const isAway = (candidate: AttendeeCandidate): candidate is AttendeeCandidate & { absence: Absence } =>
+    startsAt !== null && isAbsentAt(candidate.absence, startsAt)
   const available = candidates.filter(({ email }) => !invited.has(email.toLowerCase()))
+  const invitable = available.filter((candidate) => !isAway(candidate))
+  const away = available.filter(isAway)
+  const absenceOf = new Map(candidates.map(({ email, absence }) => [email.toLowerCase(), absence]))
   const own = ownEmail ? attendees.find(({ email }) => email === ownEmail.toLowerCase()) : undefined
   const accepted = attendees.filter(({ status }) => status === 'accepted').length
 
   const add = (email: string) => {
-    const candidate = available.find((entry) => entry.email === email)
+    const candidate = invitable.find((entry) => entry.email === email)
     if (candidate && attendees.length < MAX_ATTENDEES)
       onChange([...attendees, { email: candidate.email.toLowerCase(), name: candidate.name, status: 'needsAction' }])
   }
@@ -41,7 +59,7 @@ export function AttendeesField({ attendees, candidates, ownEmail, onChange, onRe
   const addAll = () =>
     onChange([
       ...attendees,
-      ...available
+      ...invitable
         .slice(0, MAX_ATTENDEES - attendees.length)
         .map(({ email, name }) => ({ email: email.toLowerCase(), name, status: 'needsAction' as const })),
     ])
@@ -85,21 +103,25 @@ export function AttendeesField({ attendees, candidates, ownEmail, onChange, onRe
 
       {attendees.length > 0 && (
         <ul className="attendeeList">
-          {attendees.map((attendee) => (
-            <li key={attendee.email} className="attendee">
-              <span className="attendeeName">
-                {attendee.name || attendee.email}
-                {attendee.name && <span className="attendeeEmail">{attendee.email}</span>}
-              </span>
-              <span className={`attendeeStatus attendeeStatus--${attendee.status}`}>
-                {m.events.attendeeStatus[attendee.status]}
-              </span>
-              <CloseButton
-                label={m.events.removeAttendee(attendee.name || attendee.email)}
-                onClick={() => onChange(attendees.filter((entry) => entry !== attendee))}
-              />
-            </li>
-          ))}
+          {attendees.map((attendee) => {
+            const absence = absenceOf.get(attendee.email)
+            return (
+              <li key={attendee.email} className="attendee">
+                <span className="attendeeName">
+                  {attendee.name || attendee.email}
+                  {attendee.name && <span className="attendeeEmail">{attendee.email}</span>}
+                  {absence && <span className="attendeeEmail">{absenceLabel(absence)}</span>}
+                </span>
+                <span className={`attendeeStatus attendeeStatus--${attendee.status}`}>
+                  {m.events.attendeeStatus[attendee.status]}
+                </span>
+                <CloseButton
+                  label={m.events.removeAttendee(attendee.name || attendee.email)}
+                  onClick={() => onChange(attendees.filter((entry) => entry !== attendee))}
+                />
+              </li>
+            )
+          })}
         </ul>
       )}
 
@@ -112,14 +134,24 @@ export function AttendeesField({ attendees, candidates, ownEmail, onChange, onRe
               value={ADD}
               options={[
                 { value: ADD, label: '…' },
-                ...available.map(({ email, name }) => ({ value: email, label: name ? `${name} (${email})` : email })),
+                ...invitable.map((candidate) => ({ value: candidate.email, label: candidateLabel(candidate) })),
+                ...away.map((candidate) => ({
+                  value: candidate.email,
+                  label: m.events.awayCandidate(candidateLabel(candidate), absenceLabel(candidate.absence)),
+                  disabled: true,
+                })),
               ]}
               onChange={add}
             />
-            {available.length > 1 && attendees.length < MAX_ATTENDEES && (
+            {invitable.length > 1 && attendees.length < MAX_ATTENDEES && (
               <Button variant="outline" className="button--small" onClick={addAll}>
-                {m.events.inviteAll(available.length)}
+                {m.events.inviteAll(invitable.length)}
               </Button>
+            )}
+            {away.length > 0 && (
+              <p className="formHint">
+                {m.events.awaySkipped(format.list(away.map(({ name, email }) => name || email)))}
+              </p>
             )}
           </div>
         ) : (

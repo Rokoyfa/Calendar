@@ -52,6 +52,7 @@ export const DEFAULT_FEATURES = {
   templates: true,
   polls: true,
   timeStats: true,
+  absence: true,
 }
 
 export type CalendarFeatures = typeof DEFAULT_FEATURES
@@ -60,7 +61,7 @@ export type CalendarFeature = keyof CalendarFeatures
 
 export const FEATURE_NAMES = Object.keys(DEFAULT_FEATURES) as CalendarFeature[]
 
-const TEAM_FEATURES: readonly CalendarFeature[] = ['chat', 'attendees']
+const TEAM_FEATURES: readonly CalendarFeature[] = ['chat', 'attendees', 'absence']
 
 export const resolveFeatures = (features: Partial<CalendarFeatures> = {}): CalendarFeatures => {
   const resolved = { ...DEFAULT_FEATURES }

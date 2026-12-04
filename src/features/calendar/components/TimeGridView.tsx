@@ -12,6 +12,7 @@ import { useHolidayMap } from '../context/HolidaysContext.ts'
 import { TimeColumn } from './TimeColumn.tsx'
 import { useSlotNavigation } from '../hooks/useSlotNavigation.ts'
 import { useTaskRows } from '../../tasks/index.ts'
+import { useSecondTimeZone } from '../hooks/useSecondTimeZone.ts'
 
 const NO_SEGMENTS: readonly EventSegment[] = []
 const NO_ALL_DAY: readonly AllDaySegment[] = []
@@ -50,6 +51,8 @@ export function TimeGridView({
   const fixedRows = holidayRows + taskRows
   const hasAllDayEvents = [...lanes.allDay.values()].some((segments) => segments.length > 0)
   const allDayRows = fixedRows + (hasAllDayEvents || fixedRows === 0 ? lanes.rows : 0)
+  const zones = useSecondTimeZone()
+  const zoneDate = showsToday ? today : (dates[0] ?? today)
 
   return (
     <div
@@ -57,7 +60,18 @@ export function TimeGridView({
       className={classNames('calendar', isSingleDay ? 'calendar--day' : 'calendar--week', range && 'isSelecting')}
       style={{ '--all-day-rows': allDayRows } as CSSProperties}
     >
-      <TimeColumn />
+      {zones && (
+        <TimeColumn
+          zone={{ timeZone: zones.secondary, viewerTimeZone: zones.primary, date: zoneDate, isSecondary: true }}
+        />
+      )}
+      <TimeColumn
+        zone={
+          zones
+            ? { timeZone: zones.primary, viewerTimeZone: zones.primary, date: zoneDate, isSecondary: false }
+            : undefined
+        }
+      />
       {dates.map((date) => {
         const hours = range && getHoursOnDate(range, date)
         return (

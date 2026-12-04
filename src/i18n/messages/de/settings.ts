@@ -30,6 +30,10 @@ export const settings: Messages['settings'] = {
   timeZoneDescription: 'Termine werden in dieser Zeitzone angezeigt, neue Termine bekommen sie vorausgewählt.',
   timeZoneLabel: 'Zeitzone',
   timeZoneAuto: (zone) => `Automatisch: ${zone} (empfohlen)`,
+  secondTimeZoneTitle: 'Zweite Zeitzone',
+  secondTimeZoneDescription:
+    'Zeigt in der Tages- und Wochenansicht eine zusätzliche Spalte mit den Uhrzeiten einer anderen Zeitzone. Termine bleiben in deiner Zeitzone. Auf schmalen Bildschirmen ist die Spalte ausgeblendet.',
+  secondTimeZoneShow: 'Zweite Zeitzone anzeigen',
   holidaysTitle: 'Feiertage',
   holidaysDescription: 'Zeigt gesetzliche Feiertage im Kalender an. Feiertagsdaten: date-holidays (CC BY-SA 4.0).',
   holidaysCountry: 'Land',

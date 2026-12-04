@@ -57,12 +57,21 @@ export type Preferences = {
   dailyDigest: DailyDigest
   dailyDigestTime: string
   detectedTimeZone: string | null
+  showSecondTimeZone: boolean
+  secondTimeZone: string
 }
 
 export type PlanningPreferenceKey = 'planningDistribution' | 'planningCountry' | 'planningDayStart' | 'planningDayEnd'
 
 type OptionalPreferenceKey =
-  PlanningPreferenceKey | 'shareFreeBusy' | 'emailTaskDue' | 'dailyDigest' | 'dailyDigestTime' | 'detectedTimeZone'
+  | PlanningPreferenceKey
+  | 'shareFreeBusy'
+  | 'emailTaskDue'
+  | 'dailyDigest'
+  | 'dailyDigestTime'
+  | 'detectedTimeZone'
+  | 'showSecondTimeZone'
+  | 'secondTimeZone'
 
 export type StoredPreferences = Omit<Preferences, OptionalPreferenceKey> &
   Partial<Pick<Preferences, OptionalPreferenceKey>>
@@ -87,6 +96,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   dailyDigest: 'off',
   dailyDigestTime: '07:00',
   detectedTimeZone: null,
+  showSecondTimeZone: false,
+  secondTimeZone: 'UTC',
 }
 
 const COMPACT_MAX_WIDTH = 700
@@ -114,6 +125,8 @@ export const parsePreferences = (value: unknown): Preferences => {
     dailyDigest,
     dailyDigestTime,
     detectedTimeZone,
+    showSecondTimeZone,
+    secondTimeZone,
   } = asRecord(value)
   const hasWindow =
     typeof planningDayStart === 'string' &&
@@ -141,6 +154,9 @@ export const parsePreferences = (value: unknown): Preferences => {
     dailyDigest: isOneOf(DAILY_DIGESTS, dailyDigest) ? dailyDigest : DEFAULT_PREFERENCES.dailyDigest,
     dailyDigestTime: isPlanningTime(dailyDigestTime) ? dailyDigestTime : DEFAULT_PREFERENCES.dailyDigestTime,
     detectedTimeZone: isTimeZone(detectedTimeZone) ? detectedTimeZone : null,
+    showSecondTimeZone:
+      typeof showSecondTimeZone === 'boolean' ? showSecondTimeZone : DEFAULT_PREFERENCES.showSecondTimeZone,
+    secondTimeZone: isTimeZone(secondTimeZone) ? secondTimeZone : DEFAULT_PREFERENCES.secondTimeZone,
   }
 }
 

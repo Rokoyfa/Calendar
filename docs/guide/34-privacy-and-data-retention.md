@@ -58,4 +58,4 @@ Your backend decides what it keeps. We recommend the same periods as above, so t
 
 ---
 
-[← Previous](33-polls-and-time-statistics.md) · [Contents](../../DEVELOPER_GUIDE.md)
+[← Previous](33-polls-and-time-statistics.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](35-second-time-zone.md)

@@ -14,6 +14,7 @@ import { tasks } from './tasks.ts'
 import { templates } from './templates.ts'
 import { polls } from './polls.ts'
 import { timeStats } from './timeStats.ts'
+import { absence } from './absence.ts'
 import { calendar, views } from './calendar.ts'
 import { colors, common, errors, legal, recurrence, themes, validation } from './core.ts'
 
@@ -41,5 +42,6 @@ export const pt: Messages = {
   templates,
   polls,
   timeStats,
+  absence,
   legal,
 }

@@ -94,6 +94,10 @@ export const GlobeIcon = (props: IconProps) => (
   />
 )
 
+export const AwayIcon = (props: IconProps) => (
+  <IconBase {...props} strokeWidth={2.5} path="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+)
+
 export const MapPinIcon = (props: IconProps) => (
   <IconBase
     {...props}
