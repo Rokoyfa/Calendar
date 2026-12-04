@@ -32,7 +32,7 @@ const markFired = (key: string, now: number) => {
 
 export function useReminders(notify: (reminder: ScheduledReminder) => void) {
   const { events: repository, version } = useStorage()
-  const { calendars } = useCalendars()
+  const { calendars, isLoading } = useCalendars()
   const viewerTimeZone = useViewerTimeZone()
   const [tick, setTick] = useState(0)
 
@@ -52,7 +52,7 @@ export function useReminders(notify: (reminder: ScheduledReminder) => void) {
 
   useEffect(() => {
     const calendarIds = calendars.map((calendar) => calendar.id)
-    if (calendarIds.length === 0) return
+    if (isLoading || calendarIds.length === 0) return
     let isCurrent = true
     const timers: ReturnType<typeof setTimeout>[] = []
     const now = Date.now()
@@ -81,5 +81,5 @@ export function useReminders(notify: (reminder: ScheduledReminder) => void) {
       isCurrent = false
       timers.forEach(clearTimeout)
     }
-  }, [repository, calendars, viewerTimeZone, version, tick, notify])
+  }, [repository, calendars, isLoading, viewerTimeZone, version, tick, notify])
 }

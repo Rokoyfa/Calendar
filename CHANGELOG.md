@@ -19,6 +19,7 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 ### Changed
 
 - The settings are regrouped. On widths from 900 pixels the tabs stand as a list on the left in three groups (**Calendars**, **Personal**, **Account**) with icons; narrower they stay a bar that scrolls the active tab into view. New tabs: **Sharing** (calendars of other people and availability, before under Connections) and **General** (language, time zones, holidays and app install, before under Appearance). **Security** now holds the password and appears for every sign-in with password, also without two-factor sign-in. Links with `?tab=appearance` still open the appearance tab; language and time zone are now at `?tab=general`
+- Faster start with a backend: calendars, templates, absence, shared and external calendars load at the same time as the preferences, and events, tasks, categories and reminders wait for the calendar list instead of loading once for the placeholder of the personal calendar and again for its real ID (5 requests and one round trip fewer)
 
 ## 3.0.0 – 2026-12-03
 

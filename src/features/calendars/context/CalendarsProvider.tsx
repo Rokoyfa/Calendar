@@ -55,7 +55,6 @@ export function CalendarsProvider({ repository, storageScope, children }: Calend
 
   const personalCalendar = calendars.find(isPersonalCalendar) ?? { ...PERSONAL_CALENDAR, name: personalName }
   const activeCalendar = calendars.find((calendar) => calendar.id === activeId) ?? personalCalendar
-  const isRestoring = isLoading && activeId !== null && activeCalendar.id !== activeId
 
   const selectCalendar = useCallback(
     (id: string) => {
@@ -152,8 +151,8 @@ export function CalendarsProvider({ repository, storageScope, children }: Calend
   )
 
   const visibleCalendarIds = useMemo(
-    () => (isRestoring ? NO_CALENDAR_IDS : getVisibleCalendarIds(calendars, activeCalendar)),
-    [isRestoring, calendars, activeCalendar],
+    () => (isLoading ? NO_CALENDAR_IDS : getVisibleCalendarIds(calendars, activeCalendar)),
+    [isLoading, calendars, activeCalendar],
   )
 
   const value = useMemo<CalendarsContextValue>(

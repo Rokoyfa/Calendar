@@ -98,28 +98,28 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
   return (
     <StorageProvider repositories={storage}>
       <PushSync />
-      <PreferencesProvider>
-        <PageSync />
-        <TimeZoneSync />
-        <CalendarsProvider
-          key={user?.id ?? 'guest'}
-          storageScope={user?.id ?? 'guest'}
-          repository={repositories.calendars}
-        >
-          <ExternalCalendarsProvider>
-            <CaldavProvider>
-              <PeerCalendarsProvider>
-                <TemplatesProvider>
-                  <AbsenceProvider>
+      <CalendarsProvider
+        key={user?.id ?? 'guest'}
+        storageScope={user?.id ?? 'guest'}
+        repository={repositories.calendars}
+      >
+        <ExternalCalendarsProvider>
+          <CaldavProvider>
+            <PeerCalendarsProvider>
+              <TemplatesProvider>
+                <AbsenceProvider>
+                  <PreferencesProvider>
+                    <PageSync />
+                    <TimeZoneSync />
                     {children}
                     {reminders && <ReminderNotices />}
-                  </AbsenceProvider>
-                </TemplatesProvider>
-              </PeerCalendarsProvider>
-            </CaldavProvider>
-          </ExternalCalendarsProvider>
-        </CalendarsProvider>
-      </PreferencesProvider>
+                  </PreferencesProvider>
+                </AbsenceProvider>
+              </TemplatesProvider>
+            </PeerCalendarsProvider>
+          </CaldavProvider>
+        </ExternalCalendarsProvider>
+      </CalendarsProvider>
     </StorageProvider>
   )
 }
