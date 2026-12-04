@@ -2,11 +2,18 @@ import type { Messages } from '../types.ts'
 
 export const caldav: Messages['caldav'] = {
   accounts: {
-    title: 'CalDAV-Konten',
+    title: 'Kalender-Konten',
     description:
-      'Verbinde Kalender aus Nextcloud, iCloud, mailbox.org, Fastmail und anderen CalDAV-Diensten. Sie erscheinen neben deinen eigenen Kalendern, und Änderungen hier werden sofort dort gespeichert.',
-    empty: 'Du hast noch kein CalDAV-Konto verbunden.',
-    addTitle: 'Konto verbinden',
+      'Verbinde Kalender aus Google, Outlook, Nextcloud, iCloud, mailbox.org und anderen CalDAV-Diensten. Sie erscheinen neben deinen eigenen Kalendern, und Änderungen hier werden sofort dort gespeichert.',
+    empty: 'Du hast noch kein Kalender-Konto verbunden.',
+    addTitle: 'Anderen CalDAV-Dienst verbinden',
+    connectTitle: 'Google oder Microsoft verbinden',
+    connectHint:
+      'Du meldest dich direkt bei Google oder Microsoft an. Dieser Kalender erhält nur Zugriff auf deine Kalender, nie auf dein Passwort.',
+    connectWith: { google: 'Mit Google verbinden', microsoft: 'Mit Microsoft verbinden' },
+    connecting: 'Wird weitergeleitet …',
+    reconnect: 'Erneut verbinden',
+    providers: { google: 'Google', microsoft: 'Microsoft' },
     serverUrl: 'Serveradresse',
     serverUrlHint:
       'Beginnt mit https://, zum Beispiel https://cloud.example.com/remote.php/dav oder https://caldav.icloud.com. Für iCloud brauchst du ein app-spezifisches Passwort.',
@@ -69,5 +76,5 @@ export const caldav: Messages['caldav'] = {
     revokeMessage: (name) => `App-Passwort „${name}“ widerrufen? Das Programm kann dann nicht mehr abgleichen.`,
     limitReached: (max) => `Du kannst höchstens ${max} App-Passwörter anlegen.`,
   },
-  eventNotice: (name) => `Aus dem CalDAV-Kalender „${name}“. Änderungen werden dort gespeichert.`,
+  eventNotice: (name) => `Aus dem verbundenen Kalender „${name}“. Änderungen werden dort gespeichert.`,
 }

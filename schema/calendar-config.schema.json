@@ -191,7 +191,7 @@
         "caldavAccounts": {
           "type": "boolean",
           "default": true,
-          "description": "Lets users connect accounts of other CalDAV services (Nextcloud, iCloud …) and show and edit their calendars next to their own. Needs the /caldav-accounts and /caldav-calendars endpoints; not available in local mode."
+          "description": "Lets users connect Google, Microsoft and other CalDAV accounts (Nextcloud, iCloud …) and show and edit their calendars next to their own. Needs the /caldav-accounts and /caldav-calendars endpoints; not available in local mode."
         },
         "overlapWarnings": {
           "type": "boolean",

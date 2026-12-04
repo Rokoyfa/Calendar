@@ -9,6 +9,7 @@ import { useAsyncAction } from '../../../hooks/useAsyncAction.ts'
 import { useForm } from '../../../hooks/useForm.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import { isErrorCode } from '../../../utils/appError.ts'
+import { CALENDAR_ACCOUNTS_SECTION } from '../../../config/routes.ts'
 import {
   CALDAV_NAME_MAX_LENGTH,
   CALDAV_PASSWORD_MAX_LENGTH,
@@ -16,9 +17,12 @@ import {
   CALDAV_USERNAME_MAX_LENGTH,
   isServerUrl,
   MAX_CALDAV_ACCOUNTS,
+  OAUTH_CONNECTED,
   type CaldavAccount,
   type CaldavCalendar,
+  type OAuthProvider,
 } from '../utils/caldav.ts'
+import { useOAuthResult } from '../hooks/useOAuthResult.ts'
 import { getEventColorAttributes } from '../../../domain/event.ts'
 import { formatTimestamp } from '../../../utils/timestamp.ts'
 import { NameColorForm } from '../../events/index.ts'
@@ -92,14 +96,18 @@ function CaldavAccountForm({ account, onDone }: { account: CaldavAccount; onDone
         autoComplete="off"
         {...edit.bind('name')}
       />
-      <PasswordField
-        label={text.newPassword}
-        name="password"
-        autoComplete="new-password"
-        maxLength={CALDAV_PASSWORD_MAX_LENGTH}
-        {...edit.bind('password')}
-      />
-      <p className="formHint">{text.newPasswordHint}</p>
+      {account.provider === 'caldav' && (
+        <>
+          <PasswordField
+            label={text.newPassword}
+            name="password"
+            autoComplete="new-password"
+            maxLength={CALDAV_PASSWORD_MAX_LENGTH}
+            {...edit.bind('password')}
+          />
+          <p className="formHint">{text.newPasswordHint}</p>
+        </>
+      )}
       <ActionFeedback error={edit.error} />
       <FormActions isPending={edit.isPending} onCancel={onDone} />
     </Form>
@@ -110,9 +118,11 @@ function CaldavAccountCard({ account, onRemove }: { account: CaldavAccount; onRe
   const { m, locale } = useI18n()
   const text = m.caldav.accounts
   const timeZone = useViewerTimeZone()
-  const { sync } = useCaldav()
+  const { sync, connect } = useCaldav()
   const syncNow = useAsyncAction(() => sync(account.id))
+  const reconnect = useAsyncAction((provider: OAuthProvider) => connect(provider, account.id))
   const syncError = account.syncError && isErrorCode(account.syncError) ? account.syncError : null
+  const { provider } = account
 
   return (
     <li className="calendarSettingCard">
@@ -120,7 +130,7 @@ function CaldavAccountCard({ account, onRemove }: { account: CaldavAccount; onRe
         <span className="itemRowMain">
           <span className="itemRowTitle">{account.name}</span>
           <span className="itemRowMeta">
-            {account.username} · {account.serverHost}
+            {account.username} · {provider === 'caldav' ? account.serverHost : text.providers[provider]}
           </span>
           <span className="itemRowMeta">
             {account.syncedAt ? text.synced(formatTimestamp(account.syncedAt, locale, timeZone)) : text.neverSynced}
@@ -129,7 +139,7 @@ function CaldavAccountCard({ account, onRemove }: { account: CaldavAccount; onRe
       </div>
       <div className="calendarSettingBody">
         {syncError && <ErrorMessage message={m.errors[syncError]} />}
-        <ErrorMessage message={syncNow.error} />
+        <ErrorMessage message={syncNow.error ?? reconnect.error} />
         <h3 className="formSubtitle">{text.calendars}</h3>
         <ItemList items={account.calendars} empty={text.noCalendars} className="caldavCalendarList">
           {(calendar) => <CaldavCalendarRow key={calendar.id} calendar={calendar} />}
@@ -139,20 +149,67 @@ function CaldavAccountCard({ account, onRemove }: { account: CaldavAccount; onRe
           removeLabel={text.remove}
           onRemove={onRemove}
           before={
-            <Button
-              variant="outline"
-              isPending={syncNow.isPending}
-              pendingLabel={text.syncing}
-              onClick={() => void syncNow.run()}
-            >
-              {text.sync}
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                isPending={syncNow.isPending}
+                pendingLabel={text.syncing}
+                onClick={() => void syncNow.run()}
+              >
+                {text.sync}
+              </Button>
+              {provider !== 'caldav' && (
+                <Button
+                  variant="outline"
+                  isPending={reconnect.isPending}
+                  pendingLabel={text.connecting}
+                  onClick={() => void reconnect.run(provider)}
+                >
+                  {text.reconnect}
+                </Button>
+              )}
+            </>
           }
         >
           {(close) => <CaldavAccountForm account={account} onDone={close} />}
         </EditToggle>
       </div>
     </li>
+  )
+}
+
+function OAuthConnect() {
+  const { m } = useI18n()
+  const text = m.caldav.accounts
+  const { providers, connect } = useCaldav()
+  const start = useAsyncAction(connect)
+
+  if (providers.length === 0) return null
+
+  return (
+    <div className="oauthConnect">
+      <h3 className="formSubtitle">{text.connectTitle}</h3>
+      <p className="formHint">{text.connectHint}</p>
+      <div className="formActions">
+        {providers.map((provider) => (
+          <Button key={provider} variant="outline" disabled={start.isPending} onClick={() => void start.run(provider)}>
+            {start.isPending ? text.connecting : text.connectWith[provider]}
+          </Button>
+        ))}
+      </div>
+      <ErrorMessage message={start.error} />
+    </div>
+  )
+}
+
+function OAuthResult() {
+  const { m } = useI18n()
+  const result = useOAuthResult()
+  if (result === null) return null
+  return result === OAUTH_CONNECTED ? (
+    <ActionFeedback error={null} success={m.caldav.accounts.added} />
+  ) : (
+    <ErrorMessage message={m.errors[isErrorCode(result) ? result : 'oauthFailed']} />
   )
 }
 
@@ -187,44 +244,49 @@ export function CaldavAccountSettings() {
       max={MAX_CALDAV_ACCOUNTS}
       error={error}
       onRemove={(item) => remove(item.id)}
+      anchor={CALENDAR_ACCOUNTS_SECTION}
+      notice={<OAuthResult />}
       addForm={
-        <Form onSubmit={add.handleSubmit}>
-          <h3 className="formSubtitle">{text.addTitle}</h3>
-          <UrlField
-            label={text.serverUrl}
-            name="serverUrl"
-            autoComplete="url"
-            maxLength={CALDAV_URL_MAX_LENGTH}
-            {...add.bind('serverUrl')}
-          />
-          <p className="formHint">{text.serverUrlHint}</p>
-          <TextField
-            label={text.username}
-            name="caldavUsername"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={CALDAV_USERNAME_MAX_LENGTH}
-            {...add.bind('username')}
-          />
-          <PasswordField
-            label={text.password}
-            name="caldavPassword"
-            autoComplete="new-password"
-            maxLength={CALDAV_PASSWORD_MAX_LENGTH}
-            {...add.bind('password')}
-          />
-          <p className="formHint">{text.passwordHint}</p>
-          <TextField
-            label={text.name}
-            name="name"
-            autoComplete="off"
-            placeholder={hostOf(add.values.serverUrl)}
-            maxLength={CALDAV_NAME_MAX_LENGTH}
-            {...add.bind('name')}
-          />
-          <ActionFeedback error={add.error} success={add.isSuccess && text.added} />
-          <FormActions isPending={add.isPending} submitLabel={text.add} pendingLabel={text.adding} />
-        </Form>
+        <>
+          <OAuthConnect />
+          <Form onSubmit={add.handleSubmit}>
+            <h3 className="formSubtitle">{text.addTitle}</h3>
+            <UrlField
+              label={text.serverUrl}
+              name="serverUrl"
+              autoComplete="url"
+              maxLength={CALDAV_URL_MAX_LENGTH}
+              {...add.bind('serverUrl')}
+            />
+            <p className="formHint">{text.serverUrlHint}</p>
+            <TextField
+              label={text.username}
+              name="caldavUsername"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={CALDAV_USERNAME_MAX_LENGTH}
+              {...add.bind('username')}
+            />
+            <PasswordField
+              label={text.password}
+              name="caldavPassword"
+              autoComplete="new-password"
+              maxLength={CALDAV_PASSWORD_MAX_LENGTH}
+              {...add.bind('password')}
+            />
+            <p className="formHint">{text.passwordHint}</p>
+            <TextField
+              label={text.name}
+              name="name"
+              autoComplete="off"
+              placeholder={hostOf(add.values.serverUrl)}
+              maxLength={CALDAV_NAME_MAX_LENGTH}
+              {...add.bind('name')}
+            />
+            <ActionFeedback error={add.error} success={add.isSuccess && text.added} />
+            <FormActions isPending={add.isPending} submitLabel={text.add} pendingLabel={text.adding} />
+          </Form>
+        </>
       }
     >
       {(item, askRemove) => <CaldavAccountCard key={item.id} account={item} onRemove={askRemove} />}

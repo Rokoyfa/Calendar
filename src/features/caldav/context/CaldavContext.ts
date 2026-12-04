@@ -5,6 +5,7 @@ import type {
   CaldavAccountInput,
   CaldavCalendar,
   CaldavCalendarChanges,
+  OAuthProvider,
 } from '../utils/caldav.ts'
 
 export type CaldavCalendarEntry = CaldavCalendar & { accountId: string; accountName: string }
@@ -15,6 +16,8 @@ export type CaldavContextValue = {
   calendars: readonly CaldavCalendarEntry[]
   isLoading: boolean
   error: string | null
+  providers: readonly OAuthProvider[]
+  connect: (provider: OAuthProvider, accountId?: string) => Promise<void>
   create: (input: CaldavAccountInput) => Promise<void>
   update: (id: string, changes: CaldavAccountChanges) => Promise<void>
   remove: (id: string) => Promise<void>
@@ -30,6 +33,8 @@ export const NO_CALDAV: CaldavContextValue = {
   calendars: [],
   isLoading: false,
   error: null,
+  providers: [],
+  connect: unavailable,
   create: unavailable,
   update: unavailable,
   remove: unavailable,

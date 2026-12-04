@@ -2,11 +2,18 @@ import type { Messages } from '../types.ts'
 
 export const caldav: Messages['caldav'] = {
   accounts: {
-    title: 'Comptes CalDAV',
+    title: 'Comptes de calendrier',
     description:
-      'Connectez des calendriers de Nextcloud, iCloud, mailbox.org, Fastmail et d’autres services CalDAV. Ils apparaissent à côté de vos calendriers, et les modifications faites ici y sont enregistrées immédiatement.',
-    empty: 'Vous n’avez encore connecté aucun compte CalDAV.',
-    addTitle: 'Connecter un compte',
+      'Connectez des calendriers de Google, Outlook, Nextcloud, iCloud, mailbox.org et d’autres services CalDAV. Ils apparaissent à côté de vos calendriers, et les modifications faites ici y sont enregistrées immédiatement.',
+    empty: 'Vous n’avez encore connecté aucun compte de calendrier.',
+    addTitle: 'Connecter un autre service CalDAV',
+    connectTitle: 'Connecter Google ou Microsoft',
+    connectHint:
+      'Vous vous connectez directement chez Google ou Microsoft. Ce calendrier obtient uniquement l’accès à vos calendriers, jamais à votre mot de passe.',
+    connectWith: { google: 'Se connecter avec Google', microsoft: 'Se connecter avec Microsoft' },
+    connecting: 'Redirection …',
+    reconnect: 'Reconnecter',
+    providers: { google: 'Google', microsoft: 'Microsoft' },
     serverUrl: 'Adresse du serveur',
     serverUrlHint:
       'Commence par https://, par exemple https://cloud.example.com/remote.php/dav ou https://caldav.icloud.com. Pour iCloud, utilisez un mot de passe pour app.',
@@ -70,5 +77,5 @@ export const caldav: Messages['caldav'] = {
       `Révoquer le mot de passe d’application «\u00a0${name}\u00a0»\u202f? Le programme ne pourra plus se synchroniser.`,
     limitReached: (max) => `Vous pouvez créer au maximum ${max} mots de passe d’application.`,
   },
-  eventNotice: (name) => `Du calendrier CalDAV «\u00a0${name}\u00a0». Les modifications y sont enregistrées.`,
+  eventNotice: (name) => `Du calendrier connecté «\u00a0${name}\u00a0». Les modifications y sont enregistrées.`,
 }

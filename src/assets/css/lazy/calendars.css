@@ -298,6 +298,16 @@ button.stepContent:hover .stepLabel {
   gap: var(--space-2);
 }
 
+.oauthConnect {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.oauthConnect .formActions {
+  justify-content: flex-start;
+}
+
 .caldavCalendarHeader {
   display: flex;
   align-items: center;

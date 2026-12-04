@@ -2,7 +2,7 @@
 
 All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
-## 3.1.0 – unreleased
+## 3.1.0 – 2026-12-04
 
 ### Upgrading from 3.0
 
@@ -10,15 +10,21 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 - The preferences gain `showSecondTimeZone` (default `false`) and `secondTimeZone` (IANA zone, default `UTC`), both optional in `StoredPreferences`. A backend only stores them; without them the second time column stays off.
 - The new feature `absence` is on by default (with `teams`) and needs `GET`, `PUT` and `DELETE /absence`, `absence` in `GET /teams/{teamId}/members` and the error code `attendeeAbsent`. While a user is away, the backend sends no push notifications and no emails from team calendars and sends a summary when the absence ends (see section 36 of the developer guide). Without the endpoints the calendar menu and the settings show no **Away**, because `GET /absence` fails; to hide it from the start use `features: { absence: false }` or `feature-absence="false"`. `DataRepositories` gains an optional `absence` repository, and `TeamMember` an optional `absence`.
 
+- Connecting Google and Microsoft accounts needs `GET /caldav-accounts/oauth-providers`, `POST /caldav-accounts/oauth`, the return address `GET /caldav-accounts/oauth/callback`, `provider` in `CaldavAccount` and the error codes `oauthFailed`, `oauthCancelled`, `oauthScopeMissing`, `oauthAccountMismatch`, `oauthExpired` and `recurrenceUnsupported`. A backend without the endpoints shows no sign-in buttons; CalDAV accounts with server address and password work as before. `CaldavRepository` gains `listOAuthProviders` and `startOAuth`.
+
 ### Added
 
+- **Google and Outlook calendars** under Settings › Connections › Calendar accounts, next to CalDAV: one sign-in with Google or Microsoft (personal, work and school accounts), no password in the calendar. Their calendars work in both directions like CalDAV accounts, with repetitions, exceptions, attendees, reminders and the Teams link of Outlook meetings. When the access expires or is revoked, the account shows the error and **Reconnect**. The operator registers an app with Google and Microsoft (see section 26 of the developer guide)
 - **Second time zone** under Settings › Appearance (off by default): a second column of times in the day and week views, for any IANA zone, with city and UTC offset in its header. Hidden on narrow screens
 - **Away** under Settings › Notifications and in the calendar menu, for a day, a week, until a date or until turned off (feature `absence`): team calendars send no emails or push notifications meanwhile, the bell still collects everything and own reminders keep coming. A banner shows the status and ends it. Team members see **Away until …** in the member list and the attendee picker; people who are away at the start of an event cannot be invited, and **Invite all** leaves them out and names them. When the absence ends, the backend sends one summary of the missed team notifications
 - Settings sections can be opened directly with `?section=` next to `?tab=`
+- The REST contract recommends rate limits for a public backend: per IP address in a proxy in front of it, and per account, for writes, per IP address without sign-in, per tenant and for WebSocket connections in the backend (section **Rate limits** of `api/openapi.yaml`)
 
 ### Changed
 
 - The settings are regrouped. On widths from 900 pixels the tabs stand as a list on the left in three groups (**Calendars**, **Personal**, **Account**) with icons; narrower they stay a bar that scrolls the active tab into view. New tabs: **Sharing** (calendars of other people and availability, before under Connections) and **General** (language, time zones, holidays and app install, before under Appearance). **Security** now holds the password and appears for every sign-in with password, also without two-factor sign-in. Links with `?tab=appearance` still open the appearance tab; language and time zone are now at `?tab=general`
+- **CalDAV accounts** is now **Calendar accounts**, and events from them say **From the connected calendar …**
+- New CalDAV events are stored under their `UID` as file name, as Google requires
 - Faster start with a backend: calendars, templates, absence, shared and external calendars load at the same time as the preferences, and events, tasks, categories and reminders wait for the calendar list instead of loading once for the placeholder of the personal calendar and again for its real ID (5 requests and one round trip fewer)
 
 ## 3.0.0 – 2026-12-03

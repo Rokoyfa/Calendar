@@ -2,11 +2,18 @@ import type { Messages } from '../types.ts'
 
 export const caldav: Messages['caldav'] = {
   accounts: {
-    title: 'Konta CalDAV',
+    title: 'Konta kalendarzy',
     description:
-      'Połącz kalendarze z Nextcloud, iCloud, mailbox.org, Fastmail i innych usług CalDAV. Pojawiają się obok Twoich kalendarzy, a zmiany wprowadzone tutaj są od razu tam zapisywane.',
-    empty: 'Nie połączono jeszcze żadnego konta CalDAV.',
-    addTitle: 'Połącz konto',
+      'Połącz kalendarze z Google, Outlooka, Nextcloud, iCloud, mailbox.org i innych usług CalDAV. Pojawiają się obok Twoich kalendarzy, a zmiany wprowadzone tutaj są od razu tam zapisywane.',
+    empty: 'Nie połączono jeszcze żadnego konta kalendarza.',
+    addTitle: 'Połącz inną usługę CalDAV',
+    connectTitle: 'Połącz Google lub Microsoft',
+    connectHint:
+      'Logujesz się bezpośrednio w Google lub Microsoft. Ten kalendarz dostaje dostęp tylko do Twoich kalendarzy, nigdy do hasła.',
+    connectWith: { google: 'Połącz z Google', microsoft: 'Połącz z Microsoft' },
+    connecting: 'Przekierowywanie …',
+    reconnect: 'Połącz ponownie',
+    providers: { google: 'Google', microsoft: 'Microsoft' },
     serverUrl: 'Adres serwera',
     serverUrlHint:
       'Zaczyna się od https://, na przykład https://cloud.example.com/remote.php/dav lub https://caldav.icloud.com. Dla iCloud użyj hasła dla aplikacji.',
@@ -69,5 +76,5 @@ export const caldav: Messages['caldav'] = {
     revokeMessage: (name) => `Unieważnić hasło aplikacji „${name}”? Program nie będzie mógł się już synchronizować.`,
     limitReached: (max) => `Możesz utworzyć najwyżej ${max} haseł aplikacji.`,
   },
-  eventNotice: (name) => `Z kalendarza CalDAV „${name}”. Zmiany są tam zapisywane.`,
+  eventNotice: (name) => `Z połączonego kalendarza „${name}”. Zmiany są tam zapisywane.`,
 }

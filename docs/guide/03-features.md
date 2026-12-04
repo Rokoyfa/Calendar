@@ -44,7 +44,7 @@ Your backend only needs the endpoints of the features that are on, plus a small 
 | `history` | `feature-history` | on | "History" tab of events in team calendars, see [Change history](24-change-history.md). Not in local mode | `GET /events/:id/history` |
 | `notifications` | `feature-notifications` | on | Bell with notifications, see [Notifications](25-notifications.md). Not in local mode | `/notifications*`, `notification.created` over the WebSocket |
 | `caldav` | `feature-caldav` | on | Using the calendars in other programs over CalDAV with app passwords, see [CalDAV](26-caldav.md). Not in local mode | `/auth/app-passwords*`, `GET /caldav`, the CalDAV server from `api/caldav.md` |
-| `caldavAccounts` | `feature-caldav-accounts` | on | Connecting accounts of other CalDAV services and editing their calendars, see [CalDAV](26-caldav.md). Not in local mode | `/caldav-accounts*`, `/caldav-calendars*` |
+| `caldavAccounts` | `feature-caldav-accounts` | on | Connecting Google, Microsoft and other CalDAV accounts and editing their calendars, see [CalDAV](26-caldav.md). Not in local mode | `/caldav-accounts*`, `/caldav-calendars*` |
 | `overlapWarnings` | `feature-overlap-warnings` | on | A note in the event dialog when the time overlaps other events of the shown calendars | – |
 | `print` | `feature-print` | on | An entry in the calendar menu that prints the visible range or saves it as PDF | – |
 | `bookingPages` | `feature-booking-pages` | on | Public pages where others book a free time, see [Booking pages](27-booking-pages.md). Not in local mode | `/calendars/:id/booking-pages`, `/booking-pages/*`, `/booking/*`, `/bookings/*` |

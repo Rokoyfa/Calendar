@@ -5,8 +5,9 @@ export const buildHostLink = (path: string, links: HostLinks | undefined, pageUr
   const url = new URL(pageUrl)
   url.hash = ''
   if (links.routing === 'browser') {
-    url.pathname = `${(links.basename ?? '').replace(/\/+$/, '')}${path}`
-    url.search = ''
+    const [pathname, search = ''] = path.split('?')
+    url.pathname = `${(links.basename ?? '').replace(/\/+$/, '')}${pathname}`
+    url.search = search
     return url.toString()
   }
   if (!links.linkParam) return null

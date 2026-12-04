@@ -24,6 +24,8 @@ type ManagedListSectionProps<T extends { id: string; name: string }> = {
   error: string | null
   onRemove: (item: T) => Promise<void>
   addForm: ReactNode
+  anchor?: string
+  notice?: ReactNode
   children: (item: T, askRemove: () => void) => ReactNode
 }
 
@@ -34,13 +36,16 @@ export function ManagedListSection<T extends { id: string; name: string }>({
   error,
   onRemove,
   addForm,
+  anchor,
+  notice,
   children,
 }: ManagedListSectionProps<T>) {
   const removal = useConfirm<T>()
   const toRemove = removal.target
 
   return (
-    <PageSection title={texts.title} description={texts.description}>
+    <PageSection title={texts.title} description={texts.description} anchor={anchor}>
+      {notice}
       <ErrorMessage message={error} />
       <ItemList items={items} empty={texts.empty} className="calendarSettingList">
         {(item) => children(item, () => removal.ask(item))}

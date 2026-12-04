@@ -9,6 +9,15 @@ export const CALDAV_NAME_MAX_LENGTH = 80
 export const CALDAV_URL_MAX_LENGTH = 2000
 export const CALDAV_USERNAME_MAX_LENGTH = 255
 export const CALDAV_PASSWORD_MAX_LENGTH = 500
+export const OAUTH_PROVIDERS = ['google', 'microsoft'] as const
+export const OAUTH_RESULT_PARAM = 'caldavOAuth'
+export const OAUTH_CONNECTED = 'connected'
+
+export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number]
+
+export type CalendarProvider = 'caldav' | OAuthProvider
+
+export type OAuthStart = { provider: OAuthProvider; accountId?: string; returnUrl: string }
 
 export type AppPassword = { id: string; name: string; createdAt: string; lastUsedAt: string | null }
 
@@ -28,6 +37,7 @@ export type CaldavCalendar = {
 
 export type CaldavAccount = {
   id: string
+  provider: CalendarProvider
   name: string
   serverHost: string
   username: string
@@ -91,6 +101,7 @@ export const parseCaldavAccount = (value: unknown): CaldavAccount | null => {
   if (!id || name === null) return null
   return {
     id,
+    provider: isOAuthProvider(record.provider) ? record.provider : 'caldav',
     name,
     serverHost: textOrNull(record.serverHost) ?? '',
     username: textOrNull(record.username) ?? '',
@@ -101,6 +112,19 @@ export const parseCaldavAccount = (value: unknown): CaldavAccount | null => {
 }
 
 export const parseCaldavAccounts = (value: unknown) => parseList(value, parseCaldavAccount)
+
+export const isOAuthProvider = (value: unknown): value is OAuthProvider =>
+  OAUTH_PROVIDERS.includes(value as OAuthProvider)
+
+export const parseOAuthProviders = (value: unknown): OAuthProvider[] =>
+  Array.isArray(value) ? OAUTH_PROVIDERS.filter((provider) => value.includes(provider)) : []
+
+export const parseAuthorizationUrl = (value: unknown) => {
+  const url = textOrNull(asRecord(value).url)
+  if (!url || !URL.canParse(url)) return null
+  const { protocol } = new URL(url)
+  return protocol === 'https:' || protocol === 'http:' ? url : null
+}
 
 export const parseCaldavObject = (value: unknown): CaldavObject | null => {
   const record = asRecord(value)

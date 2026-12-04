@@ -1,10 +1,17 @@
 export const caldav = {
   accounts: {
-    title: 'CalDAV accounts',
+    title: 'Calendar accounts',
     description:
-      'Connect calendars from Nextcloud, iCloud, mailbox.org, Fastmail and other CalDAV services. They appear next to your own calendars, and changes you make here are saved there right away.',
-    empty: 'You have not connected a CalDAV account yet.',
-    addTitle: 'Connect an account',
+      'Connect calendars from Google, Outlook, Nextcloud, iCloud, mailbox.org and other CalDAV services. They appear next to your own calendars, and changes you make here are saved there right away.',
+    empty: 'You have not connected a calendar account yet.',
+    addTitle: 'Connect another CalDAV service',
+    connectTitle: 'Connect Google or Microsoft',
+    connectHint:
+      'You sign in directly with Google or Microsoft. This calendar only gets access to your calendars, never to your password.',
+    connectWith: { google: 'Connect with Google', microsoft: 'Connect with Microsoft' },
+    connecting: 'Redirecting …',
+    reconnect: 'Reconnect',
+    providers: { google: 'Google', microsoft: 'Microsoft' },
     serverUrl: 'Server address',
     serverUrlHint:
       'Starts with https://, for example https://cloud.example.com/remote.php/dav or https://caldav.icloud.com. For iCloud, use an app-specific password.',
@@ -67,5 +74,5 @@ export const caldav = {
     revokeMessage: (name: string) => `Revoke the app password “${name}”? The program can no longer synchronize.`,
     limitReached: (max: number) => `You can create at most ${max} app passwords.`,
   },
-  eventNotice: (name: string) => `From the CalDAV calendar “${name}”. Changes are saved there.`,
+  eventNotice: (name: string) => `From the connected calendar “${name}”. Changes are saved there.`,
 }

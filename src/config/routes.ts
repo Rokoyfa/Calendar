@@ -28,6 +28,10 @@ export const SECTION_PARAM = 'section'
 
 export const ABSENCE_SECTION = 'absence'
 
+export const CALENDAR_ACCOUNTS_SECTION = 'calendarAccounts'
+
+export const SETTINGS_CALENDAR_ACCOUNTS_PATH = `${ROUTES.settings}?${new URLSearchParams({ tab: 'connections', [SECTION_PARAM]: CALENDAR_ACCOUNTS_SECTION })}`
+
 export const SETTINGS_ABSENCE_PATH = `${ROUTES.settings}?${new URLSearchParams({ tab: 'notifications', [SECTION_PARAM]: ABSENCE_SECTION })}`
 
 export const TOKEN_PARAM = 'token'

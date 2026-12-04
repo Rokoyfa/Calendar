@@ -20,5 +20,8 @@ export {
   type CaldavCalendar,
   type CaldavCalendarChanges,
   type CaldavObject,
+  type CalendarProvider,
   type CreatedAppPassword,
+  type OAuthProvider,
+  type OAuthStart,
 } from './utils/caldav.ts'

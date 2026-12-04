@@ -20,6 +20,8 @@ import type {
   CaldavCalendarChanges,
   CaldavObject,
   CreatedAppPassword,
+  OAuthProvider,
+  OAuthStart,
 } from '../../caldav/index.ts'
 import type { AppNotification, NotificationPage } from '../../notifications/index.ts'
 import type {
@@ -114,6 +116,8 @@ export interface CaldavRepository {
   create(input: CaldavAccountInput): Promise<CaldavAccount>
   update(id: string, changes: CaldavAccountChanges): Promise<CaldavAccount>
   remove(id: string): Promise<void>
+  listOAuthProviders(): Promise<OAuthProvider[]>
+  startOAuth(input: OAuthStart): Promise<string>
   sync(id: string): Promise<CaldavAccount>
   updateCalendar(id: string, changes: CaldavCalendarChanges): Promise<CaldavCalendar>
   listObjects(calendarId: string): Promise<CaldavObject[]>

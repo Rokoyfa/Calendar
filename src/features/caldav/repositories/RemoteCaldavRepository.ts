@@ -5,6 +5,9 @@ import {
   parseCaldavCalendar,
   parseCaldavObject,
   parseCaldavObjects,
+  parseAuthorizationUrl,
+  parseOAuthProviders,
+  type OAuthStart,
   type CaldavAccountChanges,
   type CaldavAccountInput,
   type CaldavCalendarChanges,
@@ -40,6 +43,14 @@ export class RemoteCaldavRepository implements CaldavRepository {
 
   remove(id: string) {
     return this.#api.delete(this.#account(id))
+  }
+
+  async listOAuthProviders() {
+    return parseOAuthProviders(await this.#api.get<unknown>(`${ACCOUNTS}/oauth-providers`))
+  }
+
+  async startOAuth(input: OAuthStart) {
+    return requireValue(parseAuthorizationUrl(await this.#api.post<unknown>(`${ACCOUNTS}/oauth`, input)))
   }
 
   async sync(id: string) {

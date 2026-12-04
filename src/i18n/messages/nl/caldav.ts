@@ -2,11 +2,18 @@ import type { Messages } from '../types.ts'
 
 export const caldav: Messages['caldav'] = {
   accounts: {
-    title: 'CalDAV-accounts',
+    title: 'Agenda-accounts',
     description:
-      'Koppel agenda’s van Nextcloud, iCloud, mailbox.org, Fastmail en andere CalDAV-diensten. Ze verschijnen naast je eigen agenda’s, en wijzigingen die je hier maakt worden daar meteen opgeslagen.',
-    empty: 'Je hebt nog geen CalDAV-account gekoppeld.',
-    addTitle: 'Account koppelen',
+      'Koppel agenda’s van Google, Outlook, Nextcloud, iCloud, mailbox.org en andere CalDAV-diensten. Ze verschijnen naast je eigen agenda’s, en wijzigingen die je hier maakt worden daar meteen opgeslagen.',
+    empty: 'Je hebt nog geen agenda-account gekoppeld.',
+    addTitle: 'Andere CalDAV-dienst koppelen',
+    connectTitle: 'Google of Microsoft koppelen',
+    connectHint:
+      'Je meldt je rechtstreeks aan bij Google of Microsoft. Deze agenda krijgt alleen toegang tot je agenda’s, nooit tot je wachtwoord.',
+    connectWith: { google: 'Koppelen met Google', microsoft: 'Koppelen met Microsoft' },
+    connecting: 'Doorsturen …',
+    reconnect: 'Opnieuw koppelen',
+    providers: { google: 'Google', microsoft: 'Microsoft' },
     serverUrl: 'Serveradres',
     serverUrlHint:
       'Begint met https://, bijvoorbeeld https://cloud.example.com/remote.php/dav of https://caldav.icloud.com. Gebruik voor iCloud een app-specifiek wachtwoord.',
@@ -69,5 +76,5 @@ export const caldav: Messages['caldav'] = {
     revokeMessage: (name) => `App-wachtwoord “${name}” intrekken? Het programma kan dan niet meer synchroniseren.`,
     limitReached: (max) => `Je kunt maximaal ${max} app-wachtwoorden aanmaken.`,
   },
-  eventNotice: (name) => `Uit de CalDAV-agenda “${name}”. Wijzigingen worden daar opgeslagen.`,
+  eventNotice: (name) => `Uit de gekoppelde agenda “${name}”. Wijzigingen worden daar opgeslagen.`,
 }

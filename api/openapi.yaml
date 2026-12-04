@@ -88,6 +88,22 @@ info:
     `rateLimited`, or a more specific one. The component then shows how long to wait. Cross-origin backends must list
     `Retry-After` in `Access-Control-Expose-Headers`, otherwise the browser hides it.
 
+    Besides the limits of single endpoints listed here, a public backend should limit all requests in two layers:
+
+    | Layer | Counted by | Starting value | Purpose |
+    | ----- | ---------- | -------------- | ------- |
+    | Proxy in front of the backend (for example a CDN) | IP address, all of `/api/` | 300 requests per 10 seconds | Floods and denial of service. Keep it generous: offices, schools and mobile networks share one address. |
+    | Backend | Account (session or token) | 20 requests per second, bursts up to 60 | One client or bot sending too much, also from many addresses |
+    | Backend | Account, only `POST`, `PUT`, `PATCH`, `DELETE` | 60 per minute | Mass changes |
+    | Backend | IP address, requests without sign-in (public links, bookings, polls, feeds) | 120 per minute | Scraping of public pages |
+    | Backend | Tenant | 50 times the account limit | One host using up a shared backend |
+    | Backend | Account, WebSocket | 5 open connections | Socket floods |
+
+    The values are a start, to be tuned against measured traffic. The component sends about 30 requests at once when
+    it starts and a handful per action, so a limit per account must allow such a burst. A backend running more than one
+    instance keeps the counters in a shared store (for example Redis). Requests answered with `429` should not count
+    against the limit again, so a client that waits for `Retry-After` gets through.
+
     **Error codes.** Every error is a `Problem` with one of these codes. The component translates them, except
     `invalidInput`, `invalidJson`, `unsupportedMediaType`, `emptyFile`, `routeNotFound` and `methodNotAllowed`: for these
     and for unknown codes it shows `message`, so write it in plain English.
@@ -105,6 +121,12 @@ info:
     | `invalidTwoFactorCode` | 400 | The code or recovery code is wrong or was used already |
     | `invalidCalendarUrl` | 400 | The address of an external calendar is not usable |
     | `caldavAuthFailed` | 400 | The other CalDAV server refused user name or password |
+    | `oauthFailed` | 400 | The sign-in with Google or Microsoft could not be completed |
+    | `oauthCancelled` | 400 | The user cancelled the sign-in with Google or Microsoft |
+    | `oauthScopeMissing` | 400 | The user did not allow access to the calendars |
+    | `oauthAccountMismatch` | 409 | A reconnect signed in with a different Google or Microsoft account |
+    | `oauthExpired` | 400 | Google or Microsoft no longer accepts the access; the user has to reconnect |
+    | `recurrenceUnsupported` | 400 | The other calendar cannot store this repetition |
     | `forbidden` | 403 | The role does not allow this |
     | `wrongPassword` | 403 | The password confirming a change is wrong |
     | `wrongCurrentPassword` | 403 | The current password is wrong when changing it |
@@ -158,7 +180,7 @@ info:
     | `alreadySubscribed` | 409 | The external calendar is already subscribed |
     | `tooManyExternalCalendars` | 409 | More than 10 external calendars |
     | `tooManyAppPasswords` | 409 | More than 20 app passwords |
-    | `tooManyCaldavAccounts` | 409 | More than 5 CalDAV accounts |
+    | `tooManyCaldavAccounts` | 409 | More than 5 calendar accounts |
     | `tooManyBookingPages` | 409 | More than 10 booking pages in a calendar |
     | `slotUnavailable` | 409 | The chosen time of a booking is no longer free |
     | `pollClosed` | 409 | The poll is closed; nothing about it can change any more |
@@ -1723,6 +1745,72 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+  /caldav-accounts/oauth-providers:
+    get:
+      tags: [CalDAV accounts]
+      x-feature: caldavAccounts
+      summary: Providers that can be connected with a sign-in
+      description: The providers for which the operator has set up an app with Google or Microsoft.
+      responses:
+        '200':
+          description: Providers
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/OAuthProvider' } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /caldav-accounts/oauth:
+    post:
+      tags: [CalDAV accounts]
+      x-feature: caldavAccounts
+      summary: Start connecting a Google or Microsoft account
+      description: |
+        Returns the address of the provider's sign-in page; the component opens it in the same window. The backend
+        uses the authorization code flow with PKCE (`S256`) and a random, single-use `state` that expires after
+        10 minutes and is bound to the signed-in user. The provider sends the browser back to
+        `GET /caldav-accounts/oauth/callback`; the backend checks the state and that the same user is still signed in,
+        exchanges the code, connects the account (or, with `accountId`, stores the new access for that account),
+        synchronizes once and redirects to `returnUrl` with `caldavOAuth=connected` or `caldavOAuth=<error code>`.
+        `returnUrl` must belong to an allowed origin of the component (`APP_URL` or `CORS_ORIGINS`).
+        Access and refresh tokens are stored encrypted and never leave the backend.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, returnUrl]
+              properties:
+                provider: { $ref: '#/components/schemas/OAuthProvider' }
+                accountId: { type: string, description: Reconnect this account instead of adding a new one }
+                returnUrl: { type: string, format: uri, maxLength: 2000 }
+      responses:
+        '200':
+          description: Sign-in page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string, format: uri }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /caldav-accounts/oauth/callback:
+    get:
+      tags: [CalDAV accounts]
+      x-feature: caldavAccounts
+      summary: Return address for Google and Microsoft
+      description: |
+        Register this address as redirect URI with Google and Microsoft. Called by the browser, not by the component.
+        Always answers with `303` to the `returnUrl` of the start, or to the app when the state is unknown.
+      parameters:
+        - { name: state, in: query, required: true, schema: { type: string } }
+        - { name: code, in: query, schema: { type: string } }
+        - { name: error, in: query, schema: { type: string } }
+      responses:
+        '303': { description: Back to the component with `caldavOAuth` }
   /caldav-accounts/{caldavAccountId}:
     parameters:
       - { name: caldavAccountId, in: path, required: true, schema: { type: string } }
@@ -1730,6 +1818,7 @@ paths:
       tags: [CalDAV accounts]
       x-feature: caldavAccounts
       summary: Rename an account or store a new password
+      description: A password can only be stored for accounts with the provider `caldav`.
       requestBody:
         required: true
         content:
@@ -1753,7 +1842,9 @@ paths:
       tags: [CalDAV accounts]
       x-feature: caldavAccounts
       summary: Disconnect an account
-      description: Removes the account and the copies of its calendars. Nothing is deleted on the other server.
+      description: |
+        Removes the account and the copies of its calendars. Nothing is deleted on the other server. For Google the
+        backend also revokes the access.
       responses:
         '204': { description: Disconnected }
         '401': { $ref: '#/components/responses/Problem' }
@@ -3722,16 +3813,20 @@ components:
         readOnly: { type: boolean }
         position: { type: integer }
         syncedAt: { oneOf: [{ type: string, format: date-time }, { type: 'null' }] }
+    OAuthProvider:
+      type: string
+      enum: [google, microsoft]
     CaldavAccount:
       type: object
-      required: [id, name, serverHost, username, syncedAt, syncError, calendars]
+      required: [id, provider, name, serverHost, username, syncedAt, syncError, calendars]
       properties:
         id: { type: string }
+        provider: { type: string, enum: [caldav, google, microsoft] }
         name: { type: string }
         serverHost: { type: string }
-        username: { type: string }
+        username: { type: string, description: User name, or the email address of the Google or Microsoft account }
         syncedAt: { oneOf: [{ type: string, format: date-time }, { type: 'null' }] }
-        syncError: { oneOf: [{ type: string }, { type: 'null' }], description: 'Error code of the last synchronization, for example `caldavAuthFailed`' }
+        syncError: { oneOf: [{ type: string }, { type: 'null' }], description: 'Error code of the last synchronization, for example `caldavAuthFailed` or `oauthExpired`' }
         calendars: { type: array, items: { $ref: '#/components/schemas/CaldavCalendar' } }
     CaldavObjectInput:
       type: object

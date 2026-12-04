@@ -1,4 +1,5 @@
 import { API_URL } from './env.ts'
+import type { Page } from '@playwright/test'
 import { api, createUser, eventInput, expect, openAs, openEvent, test, type TestUser } from './helpers.ts'
 
 const propfind = (user: TestUser, password: string) =>
@@ -51,7 +52,7 @@ test('shows and edits the events of a connected CalDAV account', async ({ browse
 
   const page = await openAs(browser, guest)
   const dialog = await openEvent(page, 'Fremdtermin')
-  await expect(dialog).toContainText('Aus dem CalDAV-Kalender „Persönlich“. Änderungen werden dort gespeichert.')
+  await expect(dialog).toContainText('Aus dem verbundenen Kalender „Persönlich“. Änderungen werden dort gespeichert.')
   await dialog.locator('input[name=title]').fill('Fremdtermin geändert')
   await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
   await expect(page.locator('.eventOpen[aria-label^="Fremdtermin geändert,"]').first()).toBeVisible()
@@ -63,7 +64,7 @@ test('shows and edits the events of a connected CalDAV account', async ({ browse
   expect(ownEvents.data.map((event) => event.title)).toEqual(['Fremdtermin geändert'])
 
   await page.goto('/settings?tab=connections')
-  const section = page.locator('section', { hasText: 'CalDAV-Konten' })
+  const section = page.locator('section', { hasText: 'Kalender-Konten' })
   const card = section.locator('.calendarSettingCard', { hasText: 'Olivias Kalender' })
   await expect(card).toContainText(owner.email)
   const row = card.locator('.caldavCalendar', { hasText: 'Persönlich' })
@@ -78,11 +79,11 @@ test('refuses server addresses without https in the form', async ({ browser }) =
   const user = await createUser('Hugo')
   const page = await openAs(browser, user)
   await page.goto('/settings?tab=connections')
-  const section = page.locator('section', { hasText: 'CalDAV-Konten' })
+  const section = page.locator('section', { hasText: 'Kalender-Konten' })
   await section.getByLabel('Serveradresse').fill('http://cloud.example.com/')
   await section.getByLabel('Benutzername').fill('hugo')
   await section.locator('input[name=caldavPassword]').fill('geheim')
-  await section.getByRole('button', { name: 'Verbinden' }).click()
+  await section.getByRole('button', { name: 'Verbinden', exact: true }).click()
   await expect(section).toContainText('Bitte gib eine https://-Adresse ein.')
 })
 
@@ -125,4 +126,60 @@ test('shows a task added in a reminders app and sends changes back', async ({ br
       return (await response.text()).includes('STATUS:COMPLETED')
     })
     .toBe(true)
+})
+
+const accountsSection = (page: Page) => page.locator('section[data-section="calendarAccounts"]')
+
+const signInWithProvider = async (page: Page, button: string, choice: string) => {
+  await page.goto('/settings?tab=connections')
+  await accountsSection(page).getByRole('button', { name: button }).click()
+  await page.getByRole('link', { name: choice, exact: true }).click()
+  await expect(page).toHaveURL(/\/settings\?tab=connections/)
+  await expect(page).not.toHaveURL(/caldavOAuth=/)
+}
+
+test('connects a Microsoft account and edits its events', async ({ browser }) => {
+  const user = await createUser('Mira')
+  const page = await openAs(browser, user)
+  await signInWithProvider(page, 'Mit Microsoft verbinden', 'Deny')
+  await expect(accountsSection(page)).toContainText('Die Verbindung wurde abgebrochen.')
+  await signInWithProvider(page, 'Mit Microsoft verbinden', 'Allow without calendars')
+  await expect(accountsSection(page)).toContainText('Bitte erlaube den Zugriff auf deine Kalender.')
+  await signInWithProvider(page, 'Mit Microsoft verbinden', 'Allow')
+  const section = accountsSection(page)
+  await expect(section).toContainText('Das Konto wurde verbunden.')
+  const card = section.locator('.calendarSettingCard', { hasText: 'Outlook' })
+  await expect(card).toContainText(`${user.email} · Microsoft`)
+  await expect(card.locator('.caldavCalendar', { hasText: 'Holidays' })).toContainText('Nur lesen')
+  await expect(card.getByLabel('Neues Passwort')).toHaveCount(0)
+
+  await page.goto('/')
+  const dialog = await openEvent(page, 'Weekly sync (moved)')
+  await expect(dialog).toContainText('Aus dem verbundenen Kalender „Calendar“. Änderungen werden dort gespeichert.')
+  await dialog.locator('input[name=title]').fill('Weekly sync (shorter)')
+  await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
+  await expect(page.locator('.eventOpen[aria-label^="Weekly sync (shorter),"]').first()).toBeVisible()
+  const accounts = (await api<{ calendars: { id: string; name: string }[] }[]>(user, 'GET', '/caldav-accounts')).data
+  const calendar = accounts[0].calendars.find((entry) => entry.name === 'Calendar')!
+  const objects = (await api<{ data: string }[]>(user, 'GET', `/caldav-calendars/${calendar.id}/objects`)).data
+  expect(objects.some((object) => object.data.includes('SUMMARY:Weekly sync (shorter)'))).toBe(true)
+})
+
+test('reconnects a Google account after the access expired', async ({ browser }) => {
+  const user = await createUser('Gina')
+  const page = await openAs(browser, user)
+  await signInWithProvider(page, 'Mit Google verbinden', 'Allow')
+  const card = accountsSection(page).locator('.calendarSettingCard', { hasText: 'Google' })
+  await expect(card).toContainText(`${user.email} · Google`)
+  await expect(card.locator('.caldavCalendar', { hasText: 'Persönlich' })).toBeVisible()
+  await signInWithProvider(page, 'Mit Google verbinden', 'Allow')
+  await expect(accountsSection(page)).toContainText('Diesen Kalender hast du bereits abonniert.')
+
+  await api(null, 'POST', '/dev/oauth/expire', { email: user.email })
+  await card.getByRole('button', { name: 'Jetzt abgleichen' }).click()
+  await expect(card).toContainText('Der Zugriff ist abgelaufen oder wurde widerrufen.')
+  await card.getByRole('button', { name: 'Erneut verbinden' }).click()
+  await page.getByRole('link', { name: 'Allow', exact: true }).click()
+  await expect(accountsSection(page)).toContainText('Das Konto wurde verbunden.')
+  await expect(card).not.toContainText('Der Zugriff ist abgelaufen')
 })
