@@ -2,6 +2,16 @@
 
 All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.2.0 – unreleased
+
+### Upgrading from 3.1
+
+- With `tenant` and without `apiBaseUrl` the calendar now talks to the public Calverdo backend `https://api.calverdo.com/v3` instead of `/api` on the host page. A page with its own backend for several tenants under `/api` has to set `apiBaseUrl="/api"` (or `api-base-url="/api"`) explicitly.
+
+### Changed
+
+- A tenant of the public Calverdo backend only needs its id: `<calendar-widget tenant="acme"></calendar-widget>`
+
 ## 3.1.0 – 2026-12-04
 
 ### Upgrading from 3.0

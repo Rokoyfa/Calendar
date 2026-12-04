@@ -7,7 +7,7 @@ Every option can be given in three ways: as a React prop, as an attribute of the
 | Prop | Attribute | Default | |
 | --- | --- | --- | --- |
 | `storageMode` | `storage-mode` | `local` | `local` keeps events in the visitor's browser, `remote` in your backend. With the `auth` feature the sign-in decides: signed-in users use the backend, guests the browser |
-| `apiBaseUrl` | `api-base-url` | `/api` | Base URL of your backend, relative or absolute |
+| `apiBaseUrl` | `api-base-url` | `/api`, with `tenant` `https://api.calverdo.com/v3` | Base URL of your backend, relative or absolute |
 | `apiTimeoutMs` | `api-timeout-ms` | `10000` | Time limit per request in milliseconds |
 | `tenant` | `tenant` | – | Tenant of a multi-tenant backend, see [Sign-in and tenants](07-sign-in-and-tenants.md) |
 | `getUserToken` | property `getUserToken` | – | Sign-in through your own page, see [Sign-in and tenants](07-sign-in-and-tenants.md) |

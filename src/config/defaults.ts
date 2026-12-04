@@ -95,3 +95,8 @@ export const DEFAULT_CONFIG: CalendarConfig = {
   apiTimeoutMs: 10_000,
   features: DEFAULT_FEATURES,
 }
+
+export const PUBLIC_API_BASE_URL = 'https://api.calverdo.com/v3'
+
+export const resolveApiBaseUrl = ({ tenant, apiBaseUrl }: { tenant?: string; apiBaseUrl?: string }) =>
+  apiBaseUrl ?? (tenant ? PUBLIC_API_BASE_URL : DEFAULT_CONFIG.apiBaseUrl)

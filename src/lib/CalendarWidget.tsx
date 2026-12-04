@@ -8,7 +8,7 @@ import { isMapUrlTemplate } from '../domain/location.ts'
 import { isTimeZone } from '../utils/timeZone.ts'
 import { CalendarApp } from './CalendarApp.tsx'
 import { DEFAULT_CONFIG, type CalendarProps } from './config.ts'
-import { resolveFeatures, resolveViews } from '../config/defaults.ts'
+import { resolveApiBaseUrl, resolveFeatures, resolveViews } from '../config/defaults.ts'
 import type { EventCallbacks } from './eventCallbacks.ts'
 import { createCalendarHandle } from './handle.ts'
 import { IsolatedRoot } from './IsolatedRoot.tsx'
@@ -50,7 +50,6 @@ function ConfiguredCalendar({
   const {
     tenant,
     storageMode = DEFAULT_CONFIG.storageMode,
-    apiBaseUrl = DEFAULT_CONFIG.apiBaseUrl,
     apiTimeoutMs = DEFAULT_CONFIG.apiTimeoutMs,
     routing = 'memory',
     basename,
@@ -65,6 +64,7 @@ function ConfiguredCalendar({
     readOnly = false,
     legal,
   } = options
+  const apiBaseUrl = resolveApiBaseUrl(options)
   const featureKey = JSON.stringify(options.features ?? {})
   const features = useMemo(() => resolveFeatures(JSON.parse(featureKey) as CalendarOptions['features']), [featureKey])
   const viewKey = options.views?.join() ?? ''
@@ -182,7 +182,7 @@ export function CalendarWidget({
   const pageOptions = state.status === 'ready' ? mergeCalendarOptions(state.options, direct) : direct
   const tenantState = useTenantConfig(
     pageOptions.tenant,
-    pageOptions.apiBaseUrl ?? DEFAULT_CONFIG.apiBaseUrl,
+    resolveApiBaseUrl(pageOptions),
     state.status === 'ready' && !dataSource && usesTenant(pageOptions),
   )
   const options = dataSource ? pageOptions : applyTenantConfig(pageOptions, tenantState.options)

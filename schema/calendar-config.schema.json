@@ -11,7 +11,7 @@
     "tenant": {
       "type": "string",
       "minLength": 1,
-      "description": "Tenant sent to the backend in the X-Calendar-Tenant header."
+      "description": "Tenant sent to the backend in the X-Calendar-Tenant header. Without apiBaseUrl the public Calverdo backend (https://api.calverdo.com/v3) is used."
     },
     "storageMode": {
       "enum": [
@@ -25,7 +25,7 @@
       "type": "string",
       "minLength": 1,
       "default": "/api",
-      "description": "Base URL of the backend."
+      "description": "Base URL of the backend. With tenant and without this setting: https://api.calverdo.com/v3."
     },
     "apiTimeoutMs": {
       "type": "integer",

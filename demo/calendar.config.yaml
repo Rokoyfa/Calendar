@@ -25,7 +25,8 @@ apiBaseUrl: /api
 apiTimeoutMs: 10000
 
 # Multi-tenant backends: sent with every request as the X-Calendar-Tenant header.
-# Setting it turns sign-in on. Default: not set.
+# Setting it turns sign-in on. Without apiBaseUrl the requests go to the public
+# Calverdo backend (https://api.calverdo.com/v3). Default: not set.
 # tenant: acme
 
 # ── Features ────────────────────────────────────────────────────────────────────

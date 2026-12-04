@@ -26,7 +26,13 @@ There are three ways to handle users.
 
 ## Tenants
 
-`tenant` is for a backend that serves several host pages. Every request then carries the header `X-Calendar-Tenant`, and sign-in is always on, whatever the `auth` feature says. With `storageMode="local"` the tenant is ignored and everything stays in the browser. What the backend has to check is described in the OpenAPI file.
+`tenant` is for a backend that serves several host pages. Every request then carries the header `X-Calendar-Tenant`, and sign-in is always on, whatever the `auth` feature says. Without `apiBaseUrl` the calendar uses the public Calverdo backend (`https://api.calverdo.com/v3`), so a tenant there only needs its id:
+
+```html
+<calendar-widget tenant="acme"></calendar-widget>
+```
+
+For your own backend with several tenants, also set `apiBaseUrl`. With `storageMode="local"` the tenant is ignored and everything stays in the browser. What the backend has to check is described in the OpenAPI file.
 
 - **The tenant id is public.** It only says which tenant a request belongs to and is no secret. The secret is the key your server signs the `getUserToken` tokens with; it never goes into the page.
 - **Settings from the backend.** With `tenant` set, the calendar loads `GET /tenant/config` once at start. What the backend sets there wins over the page: built-in defaults, then the settings on the page (attributes, props or config file), then the tenant settings. Whatever the backend leaves out still comes from the page. So a host can change features, look, language and views in an admin dashboard without touching the page. Without `tenant` nothing changes: the page alone decides.
