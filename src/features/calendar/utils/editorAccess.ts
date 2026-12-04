@@ -45,6 +45,7 @@ export const getEventActions = (
   return {
     canEdit,
     canDuplicate: options.canDuplicate && options.canCreate && !isPeer && !isExternal,
+    canAdopt: options.canCreate && !options.readOnly && isExternal,
     canDelete: canEdit && (!isPeer || isOwnRequest),
   }
 }

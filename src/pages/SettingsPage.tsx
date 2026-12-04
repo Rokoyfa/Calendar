@@ -13,6 +13,7 @@ import {
   RegionSettings,
 } from '../features/preferences/index.ts'
 import { HolidaySettings } from '../features/holidays/index.ts'
+import { HostEventsSettings } from '../features/hostEvents/index.ts'
 import { TaskPlanningSettings } from '../features/tasks/index.ts'
 import { ExternalCalendarSettings, useExternalCalendars } from '../features/external/index.ts'
 import {
@@ -134,6 +135,7 @@ export function SettingsPage() {
         <>
           <RegionSettings />
           {holidays && <HolidaySettings />}
+          <HostEventsSettings />
           <AppInstallSettings />
         </>
       ),

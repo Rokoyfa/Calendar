@@ -154,6 +154,8 @@ export const events: Messages['events'] = {
   },
   duplicate: 'Dupliquer',
   duplicateNotice: (title) => `Copie de «\u00a0${title}\u00a0». Elle est créée à l’enregistrement.`,
+  adopt: 'Ajouter à mon calendrier',
+  adoptNotice: (title) => `«\u00a0${title}\u00a0» pour votre calendrier. Il n’est créé qu’à l’enregistrement.`,
   history: {
     tab: 'Historique',
     none: 'Aucune modification enregistrée pour l’instant.',

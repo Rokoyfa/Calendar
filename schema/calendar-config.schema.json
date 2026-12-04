@@ -256,7 +256,12 @@
         "absence": {
           "type": "boolean",
           "default": true,
-          "description": "Away status for signed-in users: set from the account menu for a day, a week, until a date or until turned off. Team calendars then send no emails or push notifications, team members see the status and cannot invite the person to events in that time. Remote mode with teams only, needs the /absence endpoints."
+          "description": "Away status for signed-in users: set from the calendar menu or the settings for a day, a week, until a date or until turned off. Team calendars then send no emails or push notifications, team members see the status and cannot invite the person to events in that time. Remote mode with teams only, needs the /absence endpoints."
+        },
+        "hostEvents": {
+          "type": "boolean",
+          "default": true,
+          "description": "Events the host announces for all users, for example a livestream or a sales launch. They appear read-only in the personal calendar, can be hidden in the settings and added to an own calendar. Remote mode only, needs GET /host-events."
         }
       }
     },

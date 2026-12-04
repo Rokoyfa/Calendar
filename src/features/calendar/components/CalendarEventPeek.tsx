@@ -32,7 +32,7 @@ export function CalendarEventPeek({
   onClose,
 }: CalendarEventPeekProps) {
   const { features } = useHost()
-  const { canEdit, canDuplicate, canDelete } = getEventActions({
+  const { canEdit, canDuplicate, canAdopt, canDelete } = getEventActions({
     occurrence,
     readOnly,
     canCreate,
@@ -48,6 +48,7 @@ export function CalendarEventPeek({
       canEdit={canEdit}
       onOpen={onOpen}
       onDuplicate={canDuplicate ? onDuplicate : undefined}
+      onAdopt={canAdopt ? onDuplicate : undefined}
       onDelete={canDelete ? onDelete : undefined}
       onClose={onClose}
     />

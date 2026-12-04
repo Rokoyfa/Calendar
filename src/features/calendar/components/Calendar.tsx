@@ -20,6 +20,7 @@ import { useActionError } from '../../../hooks/useActionError.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import { addDaysToISODate, MINUTES_PER_HOUR, toISODate } from '../../../utils/date.ts'
 import { isCaldavCalendarId } from '../../caldav/index.ts'
+import { isExternalEvent } from '../../external/index.ts'
 import { CategoryFilterModal, useCategories } from '../../categories/index.ts'
 import { ChatProvider, type ChatAccess } from '../../chat/index.ts'
 import {
@@ -386,8 +387,11 @@ export function Calendar({
     if (occurrence) editor.openEdit(occurrence)
   }
 
-  const duplicate = (input: EventInput) =>
-    editor.duplicate(toDuplicateInput(input), i18n.m.events.duplicateNotice(input.title))
+  const duplicate = (input: EventInput, adopted = false) =>
+    editor.duplicate(
+      toDuplicateInput(input),
+      adopted ? i18n.m.events.adoptNotice(input.title) : i18n.m.events.duplicateNotice(input.title),
+    )
 
   const actions = useEventActions({
     events: eventData,
@@ -431,7 +435,7 @@ export function Calendar({
     eventAccess,
     closePreview: () => setPeek(null),
     onOpen: editor.openEdit,
-    onDuplicate: (occurrence) => duplicate(toOccurrenceInput(occurrence)),
+    onDuplicate: (occurrence) => duplicate(toOccurrenceInput(occurrence), isExternalEvent(occurrence)),
     onDelete: (occurrence) => void actions.requestDelete(occurrence),
     create: canCreateHere ? createNow : undefined,
     search: openSearch,
@@ -606,7 +610,7 @@ export function Calendar({
                   }}
                   onDuplicate={() => {
                     setPeek(null)
-                    duplicate(toOccurrenceInput(peek.occurrence))
+                    duplicate(toOccurrenceInput(peek.occurrence), isExternalEvent(peek.occurrence))
                   }}
                   onDelete={() => {
                     setPeek(null)

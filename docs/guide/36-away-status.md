@@ -15,4 +15,4 @@ The feature needs a backend with teams (`/absence` and `absence` in the member l
 
 ---
 
-[← Previous](35-second-time-zone.md) · [Contents](../../DEVELOPER_GUIDE.md)
+[← Previous](35-second-time-zone.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](37-host-events.md)

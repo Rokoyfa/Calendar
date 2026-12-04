@@ -83,6 +83,7 @@ type EventModalProps = {
   remoteChange?: 'updated' | 'deleted' | null
   onDelete?: () => void | Promise<void>
   onDuplicate?: (input: EventInput) => void
+  onAdopt?: (input: EventInput) => void
   onRemindersChange?: (reminders: number[]) => Promise<void>
   chat?: { key: ChatKey; calendarId: string }
   history?: { eventId: string; calendarNames: ReadonlyMap<string, string> }
@@ -117,6 +118,7 @@ export function EventModal({
   remoteChange = null,
   onDelete,
   onDuplicate,
+  onAdopt,
   onRemindersChange,
   chat,
   history,
@@ -425,6 +427,11 @@ export function EventModal({
             {onDelete && (!readOnly || isRequest) && (
               <Button variant="danger" disabled={isPending} isPending={isDeleting} onClick={() => void remove()}>
                 {isRequest ? m.peers.withdraw : m.common.delete}
+              </Button>
+            )}
+            {onAdopt && (
+              <Button variant="outline" onClick={() => onAdopt(values)}>
+                {m.events.adopt}
               </Button>
             )}
             {onDuplicate && !readOnly && !isRequest && (

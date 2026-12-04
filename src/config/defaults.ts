@@ -53,6 +53,7 @@ export const DEFAULT_FEATURES = {
   polls: true,
   timeStats: true,
   absence: true,
+  hostEvents: true,
 }
 
 export type CalendarFeatures = typeof DEFAULT_FEATURES

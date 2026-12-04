@@ -22,6 +22,7 @@ import { useRootElement } from '../context/RootElementContext.ts'
 import { nearestView } from '../domain/calendarView.ts'
 import { getStartView, isCompactWidth } from '../domain/preferences.ts'
 import { useExternalCalendars, externalCalendarId } from '../features/external/index.ts'
+import { HOST_EVENTS_CALENDAR_ID, HOST_EVENTS_COLOR, useHostEvents } from '../features/hostEvents/index.ts'
 import { NotificationBell } from '../features/notifications/index.ts'
 import { AbsenceBanner } from '../features/absence/index.ts'
 import { useCaldav, caldavCalendarId } from '../features/caldav/index.ts'
@@ -94,6 +95,7 @@ export function CalendarPage() {
     }
   }, [host.features.attendees, user, calendarById, repository])
   const external = useExternalCalendars()
+  const hostEvents = useHostEvents()
   const caldav = useCaldav()
   const caldavById = useMemo(
     () => new Map(caldav.calendars.map((calendar) => [caldavCalendarId(calendar.id), calendar])),
@@ -117,12 +119,19 @@ export function CalendarPage() {
       new Map([
         ...getSharedCalendars(calendars, activeCalendar).map(({ id, name, color }) => [id, { name, color }] as const),
         ...external.calendars.map(({ id, name, color }) => [externalCalendarId(id), { name, color }] as const),
+        [HOST_EVENTS_CALENDAR_ID, { name: m.hostEvents.source, color: HOST_EVENTS_COLOR }] as const,
         ...[...caldavById].map(([id, { name, color }]) => [id, { name, color }] as const),
         ...peers.calendars.map(
           ({ id, ownerName, color }) => [peerCalendarId(id), { name: m.peers.calendarName(ownerName), color }] as const,
         ),
       ]),
     [calendars, activeCalendar, external.calendars, caldavById, peers.calendars, m],
+  )
+
+  const showsHostEvents = showsPeers && !activePeer && preferences.showHostEvents && hostEvents.events.length > 0
+  const shownExternalEvents = useMemo(
+    () => (showsHostEvents ? [...external.events, ...hostEvents.events] : external.events),
+    [showsHostEvents, external.events, hostEvents.events],
   )
 
   const initialView =
@@ -225,7 +234,7 @@ export function CalendarPage() {
         currentUserEmail={user?.email ?? null}
         loadAttendeeCandidates={loadAttendeeCandidates}
         chat={chatAccess}
-        externalEvents={external.events}
+        externalEvents={shownExternalEvents}
         isHistoryAvailable={isTeamCalendar}
         canSetVisibility={canSetVisibility}
         openEvent={link.openEvent}

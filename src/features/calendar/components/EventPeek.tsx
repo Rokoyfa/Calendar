@@ -2,7 +2,7 @@ import { ExternalLink } from '../../../components/ExternalLink.tsx'
 import type { KeyboardEvent } from 'react'
 import { AnchoredPopover, type PopoverAnchor } from '../../../components/AnchoredPopover.tsx'
 import { Button } from '../../../components/Button.tsx'
-import { CloseIcon, CopyIcon, MapPinIcon, TrashIcon } from '../../../components/Icons.tsx'
+import { CalendarPlusIcon, CloseIcon, CopyIcon, MapPinIcon, TrashIcon } from '../../../components/Icons.tsx'
 import { IconButton } from '../../../components/IconButton.tsx'
 import { formatEventPeriod, getEventColorAttributes, type EventOccurrence } from '../../../domain/event.ts'
 import { useLocationUrl } from '../../../hooks/useLocationUrl.ts'
@@ -19,11 +19,21 @@ type EventPeekProps = {
   canEdit: boolean
   onOpen: () => void
   onDuplicate?: () => void
+  onAdopt?: () => void
   onDelete?: () => void
   onClose: () => void
 }
 
-export function EventPeek({ occurrence, anchor, canEdit, onOpen, onDuplicate, onDelete, onClose }: EventPeekProps) {
+export function EventPeek({
+  occurrence,
+  anchor,
+  canEdit,
+  onOpen,
+  onDuplicate,
+  onAdopt,
+  onDelete,
+  onClose,
+}: EventPeekProps) {
   const i18n = useI18n()
   const { m } = i18n
   const source = useEventSource(occurrence)
@@ -33,7 +43,7 @@ export function EventPeek({ occurrence, anchor, canEdit, onOpen, onDuplicate, on
   const attendees = occurrence.attendees.length
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.repeat || event.defaultPrevented) return
-    const action = getEventKeyAction(event, { open: onOpen, duplicate: onDuplicate, remove: onDelete })
+    const action = getEventKeyAction(event, { open: onOpen, duplicate: onDuplicate ?? onAdopt, remove: onDelete })
     if (!action) return
     event.preventDefault()
     action()
@@ -85,6 +95,11 @@ export function EventPeek({ occurrence, anchor, canEdit, onOpen, onDuplicate, on
         {onDuplicate && (
           <IconButton label={m.events.duplicate} plain onClick={onDuplicate}>
             <CopyIcon size={18} />
+          </IconButton>
+        )}
+        {onAdopt && (
+          <IconButton label={m.events.adopt} plain onClick={onAdopt}>
+            <CalendarPlusIcon size={18} />
           </IconButton>
         )}
         <Button className="eventPeekOpen" data-autofocus onClick={onOpen}>

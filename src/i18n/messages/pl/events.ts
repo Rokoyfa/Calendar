@@ -154,6 +154,8 @@ export const events: Messages['events'] = {
   },
   duplicate: 'Duplikuj',
   duplicateNotice: (title) => `Kopia „${title}”. Zostanie utworzona po zapisaniu.`,
+  adopt: 'Dodaj do mojego kalendarza',
+  adoptNotice: (title) => `„${title}” do Twojego kalendarza. Zostanie utworzone dopiero po zapisaniu.`,
   history: {
     tab: 'Historia',
     none: 'Nie zapisano jeszcze żadnych zmian.',

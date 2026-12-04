@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Calendar API
-  version: 3.1.0
+  version: 3.2.0
   description: |
     REST contract between the calendar component (`restDataSource`) and a backend.
     The test backend (`TestBE`) is the reference implementation.
@@ -202,6 +202,9 @@ info:
     | `payloadTooLarge` | 413 | The body is too large |
     | `attachmentTooLarge` | 413 | The file is larger than 10 MB |
     | `tooManyLoginAttempts` | 429 | Too many failed sign-ins, with `Retry-After` |
+    | `invalidHostApiKey` | 401 | The API key of the host API is missing, wrong or revoked |
+    | `hostEventExists` | 409 | A host event with this `externalId` already exists |
+    | `tooManyHostEvents` | 409 | The tenant has reached the maximum number of host events |
     | `rateLimited` | 429 | Any other rate limit, with `Retry-After` |
     | `serverError` | 500 | Unexpected error |
     | `externalCalendarUnavailable` | 502 | The external calendar could not be loaded |
@@ -280,6 +283,16 @@ tags:
       Web push (RFC 8030, encrypted with RFC 8291 `aes128gcm`, VAPID RFC 8292). For every new notification of the bell
       the backend sends `{ title, body, url, tag }` to the user's subscribed devices; `url` points into the app, `tag`
       is the notification id. Subscriptions that answer `404` or `410` are deleted.
+  - name: Host events
+    description: |
+      Events the host announces for all users of a tenant, for example a livestream or a sales launch. The component
+      shows them read-only in the personal calendar view and lets users copy one into an own calendar; they send no
+      notifications, have no attendees and do not count as busy (free/busy, booking pages, common time). Users load
+      them with `GET /host-events`. The host manages them with an API key (`hostApiKey`) under `/host/events`; keys
+      are created in the host dashboard, shown once, stored as a hash, revocable, and only allow managing host
+      events. The host API is meant for servers: answer it without CORS headers. Limits of the public service:
+      1000 host events, 120 requests per minute and key (`429` with `rateLimited`). After every change the backend
+      sends `{ "type": "hostEvents.changed" }` over the live connection to all signed-in users of the tenant.
   - name: Absence
     description: |
       A user marks themselves as away from now on. While away, the backend sends no push notifications and no emails
@@ -2129,6 +2142,7 @@ paths:
                 detectedTimeZone: { oneOf: [{ type: string, maxLength: 64 }, { type: 'null' }] }
                 showSecondTimeZone: { type: boolean }
                 secondTimeZone: { type: string, maxLength: 64 }
+                showHostEvents: { type: boolean }
       responses:
         '401': { $ref: '#/components/responses/Problem' }
         '200': { $ref: '#/components/responses/Preferences' }
@@ -3453,6 +3467,139 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
+  /host-events:
+    get:
+      tags: [Host events]
+      x-feature: hostEvents
+      summary: Host events for the calendar
+      description: |
+        All host events of the tenant as events of the read-only source `host`: series with `recurrence` and
+        `excludedDates` (including the dates of changed occurrences), changed occurrences as their own entries with
+        `seriesId` and `originalDate`. Without this endpoint the component shows no host events.
+      responses:
+        '200':
+          description: Host events
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Event' } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /host/events:
+    get:
+      tags: [Host events]
+      x-feature: hostEvents
+      security: [{ hostApiKey: [] }]
+      summary: List host events
+      responses:
+        '200':
+          description: Host events
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/HostEvent' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Host events]
+      x-feature: hostEvents
+      security: [{ hostApiKey: [] }]
+      summary: Create a host event
+      description: '`409` with `hostEventExists` when `externalId` is taken, `409` with `tooManyHostEvents` above the limit.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HostEventInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostEvent' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /host/events/{hostEventId}:
+    parameters:
+      - { name: hostEventId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Host events]
+      x-feature: hostEvents
+      security: [{ hostApiKey: [] }]
+      summary: Read a host event
+      responses:
+        '200':
+          description: Host event
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostEvent' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      tags: [Host events]
+      x-feature: hostEvents
+      security: [{ hostApiKey: [] }]
+      summary: Replace a host event
+      description: Replaces all fields; `externalId` stays.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HostEventInput' }
+      responses:
+        '200':
+          description: Replaced
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostEvent' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Host events]
+      x-feature: hostEvents
+      security: [{ hostApiKey: [] }]
+      summary: Delete a host event
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /host/events/external/{externalId}:
+    parameters:
+      - { name: externalId, in: path, required: true, schema: { $ref: '#/components/schemas/HostEventExternalId' } }
+    put:
+      tags: [Host events]
+      x-feature: hostEvents
+      security: [{ hostApiKey: [] }]
+      summary: Create or replace a host event by your own id
+      description: For bots and automations that send the same event again; `201` when created, `200` when replaced.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HostEventInput' }
+      responses:
+        '200':
+          description: Replaced
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostEvent' }
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostEvent' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Host events]
+      x-feature: hostEvents
+      security: [{ hostApiKey: [] }]
+      summary: Delete a host event by your own id
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /absence:
     get:
       tags: [Absence]
@@ -3624,6 +3771,10 @@ components:
     bearerToken:
       type: http
       scheme: bearer
+    hostApiKey:
+      type: http
+      scheme: bearer
+      description: 'API key of the host for `/host/events`, `cvh_` followed by 43 characters. Never in a page.'
   parameters:
     Tenant:
       name: X-Calendar-Tenant
@@ -4674,6 +4825,54 @@ components:
         absence:
           oneOf: [{ $ref: '#/components/schemas/Absence' }, { type: 'null' }]
           description: 'x-feature absence. The running absence of the member, `null` or left out when the member is not away. Optional for backends without the feature.'
+    HostEventExternalId:
+      type: string
+      pattern: '^[A-Za-z0-9._:-]{1,200}$'
+      description: Your own id of the event, for example the id of a Discord event or of an entry on your site.
+    HostEventFields:
+      type: object
+      required: [title, startDate]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 100 }
+        location: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        links: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/EventLink' } }
+        color: { allOf: [{ $ref: '#/components/schemas/EventColor' }], default: '#8b5cf6' }
+        startDate: { type: string, format: date }
+        start: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: Required unless allDay }
+        endDate: { type: string, format: date, description: Defaults to startDate }
+        end: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: Required unless allDay }
+        allDay: { type: boolean, default: false }
+        timeZone: { type: [string, 'null'], description: IANA time zone of start and end; null for floating times }
+    HostEventInput:
+      allOf:
+        - { $ref: '#/components/schemas/HostEventFields' }
+        - type: object
+          properties:
+            externalId: { $ref: '#/components/schemas/HostEventExternalId' }
+            recurrence: { oneOf: [{ $ref: '#/components/schemas/Recurrence' }, { type: 'null' }] }
+            excludedDates: { type: array, items: { type: string, format: date }, description: Cancelled occurrences }
+            overrides:
+              type: array
+              maxItems: 100
+              description: Changed occurrences of a series, each replacing the occurrence on originalDate
+              items:
+                allOf:
+                  - { $ref: '#/components/schemas/HostEventFields' }
+                  - type: object
+                    required: [originalDate]
+                    properties:
+                      originalDate: { type: string, format: date }
+    HostEvent:
+      allOf:
+        - { $ref: '#/components/schemas/HostEventInput' }
+        - type: object
+          required: [id, externalId, createdAt, updatedAt]
+          properties:
+            id: { type: string }
+            externalId: { oneOf: [{ $ref: '#/components/schemas/HostEventExternalId' }, { type: 'null' }] }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
     Absence:
       type: object
       required: [until]
@@ -4872,6 +5071,10 @@ components:
           maxLength: 64
           default: UTC
           description: 'x-feature timeZones. IANA time zone of that column, kept while the column is off. `400` for an unknown zone. Optional like showSecondTimeZone.'
+        showHostEvents:
+          type: boolean
+          default: true
+          description: 'x-feature hostEvents. Shows the host events in the personal calendar. Only used by the calendar; a backend just stores it. Optional: without it they are shown.'
     DailyDigest:
       type: string
       enum: ['off', push, email, both]

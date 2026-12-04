@@ -84,6 +84,7 @@ export type { BusyInterval, FreeBusyPerson, FreeBusyQuery, FreeBusyRepository } 
 export type { PushRepository, PushSubscriptionInput } from '../features/push/index.ts'
 export type { AbsenceRepository } from '../features/absence/index.ts'
 export type { Absence } from '../domain/absence.ts'
+export type { HostEventRepository } from '../features/hostEvents/index.ts'
 export type {
   EventTemplateContent,
   TaskTemplateContent,

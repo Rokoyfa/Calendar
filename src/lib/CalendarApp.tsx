@@ -17,6 +17,7 @@ import { PushSync } from '../features/push/index.ts'
 import { PageSync } from '../features/pwa/index.ts'
 import { TemplatesProvider } from '../features/templates/index.ts'
 import { AbsenceProvider } from '../features/absence/index.ts'
+import { HostEventsProvider } from '../features/hostEvents/index.ts'
 
 type EventCallbacksRef = RefObject<EventCallbacks>
 
@@ -33,8 +34,18 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
   const { m } = useI18n()
   const getLanguage = useLocaleGetter()
   const { status, user, expireSession } = useAuth()
-  const { reminders, caldav, caldavAccounts, personalSharing, tasks, freeBusy, push, notifications, absence } =
-    useFeatures()
+  const {
+    reminders,
+    caldav,
+    caldavAccounts,
+    personalSharing,
+    tasks,
+    freeBusy,
+    push,
+    notifications,
+    absence,
+    hostEvents,
+  } = useFeatures()
   const isAuthenticated = status === 'authenticated'
   const repositories = useMemo(
     () => dataSource.connect({ isAuthenticated }, { getLanguage, onUnauthorized: expireSession }),
@@ -77,6 +88,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       push: push && notifications && isAuthenticated ? repositories.push : undefined,
       templates: repositories.templates,
       absence: absence && isAuthenticated ? repositories.absence : undefined,
+      hostEvents: hostEvents && isAuthenticated ? repositories.hostEvents : undefined,
     }),
     [
       repositories,
@@ -90,6 +102,7 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
       push,
       notifications,
       absence,
+      hostEvents,
       isAuthenticated,
     ],
   )
@@ -104,20 +117,22 @@ function SessionProviders({ dataSource, eventCallbacks, children }: SessionProvi
         repository={repositories.calendars}
       >
         <ExternalCalendarsProvider>
-          <CaldavProvider>
-            <PeerCalendarsProvider>
-              <TemplatesProvider>
-                <AbsenceProvider>
-                  <PreferencesProvider>
-                    <PageSync />
-                    <TimeZoneSync />
-                    {children}
-                    {reminders && <ReminderNotices />}
-                  </PreferencesProvider>
-                </AbsenceProvider>
-              </TemplatesProvider>
-            </PeerCalendarsProvider>
-          </CaldavProvider>
+          <HostEventsProvider>
+            <CaldavProvider>
+              <PeerCalendarsProvider>
+                <TemplatesProvider>
+                  <AbsenceProvider>
+                    <PreferencesProvider>
+                      <PageSync />
+                      <TimeZoneSync />
+                      {children}
+                      {reminders && <ReminderNotices />}
+                    </PreferencesProvider>
+                  </AbsenceProvider>
+                </TemplatesProvider>
+              </PeerCalendarsProvider>
+            </CaldavProvider>
+          </HostEventsProvider>
         </ExternalCalendarsProvider>
       </CalendarsProvider>
     </StorageProvider>

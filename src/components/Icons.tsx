@@ -178,6 +178,14 @@ export const CalendarIcon = (props: IconProps) => (
   />
 )
 
+export const CalendarPlusIcon = (props: IconProps) => (
+  <IconBase
+    {...props}
+    strokeWidth={2}
+    path="M7 3v4M17 3v4M4 10h16M12 13v5M9.5 15.5h5M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+  />
+)
+
 export const LinkIcon = (props: IconProps) => (
   <IconBase
     {...props}

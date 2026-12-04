@@ -5,6 +5,7 @@ import type { CalendarEvent, EditScope, EventInput, EventOccurrence } from '../.
 import { useI18n } from '../../../i18n/index.ts'
 import { isCaldavCalendarId } from '../../caldav/index.ts'
 import { getChatKey, type ChatAccess } from '../../chat/index.ts'
+import { HOST_EVENTS_CALENDAR_ID } from '../../hostEvents/index.ts'
 import {
   LazyEventModal as EventModal,
   type AttendeeCandidate,
@@ -56,7 +57,7 @@ type CalendarEventEditorProps = {
   onSwitchToTask?: (draft: { title: string; date: string | null }) => void
   onSave: (input: EventInput, scope: EditScope, attachments: readonly File[], options?: SaveOptions) => Promise<void>
   onDelete: (occurrence: EventOccurrence) => void | Promise<void>
-  onDuplicate: (input: EventInput) => void
+  onDuplicate: (input: EventInput, adopted?: boolean) => void
 }
 
 export function CalendarEventEditor({
@@ -200,11 +201,13 @@ export function CalendarEventEditor({
           shown.notice ??
           peerNotice ??
           requesterNotice ??
-          (isExternal && source
-            ? i18n.m.external.eventNotice(source.name)
-            : isCaldav && source
-              ? i18n.m.caldav.eventNotice(source.name)
-              : source && i18n.m.calendar.sharedEventNotice(getSourceText(source, i18n)))
+          (occurrence?.calendarId === HOST_EVENTS_CALENDAR_ID
+            ? i18n.m.hostEvents.eventNotice
+            : isExternal && source
+              ? i18n.m.external.eventNotice(source.name)
+              : isCaldav && source
+                ? i18n.m.caldav.eventNotice(source.name)
+                : source && i18n.m.calendar.sharedEventNotice(getSourceText(source, i18n)))
         }
         onSave={onSave}
         remoteChange={editor.remoteState}
@@ -220,6 +223,7 @@ export function CalendarEventEditor({
         }
         initialTab={shown.initialTab}
         onDuplicate={features.duplicate && occurrence && canCreate && !isPeer ? onDuplicate : undefined}
+        onAdopt={occurrence && isExternal && canCreate && !readOnly ? (input) => onDuplicate(input, true) : undefined}
         onRemindersChange={
           setReminders && occurrence && !isExternal && !isPeer
             ? async (reminders) => {

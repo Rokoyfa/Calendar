@@ -186,6 +186,7 @@ src/
    ├─ polls/                   Terminumfragen: Repository (lazy geladen), PollsModal mit PollForm und PollDetails (lazy), Auswertung und gemerkte Antworten (utils/poll)
    ├─ timeStats/               Zeitauswertung: TimeStatsModal (lazy), Summen nach Kalender, Kategorie, Tag und Monat (utils/timeStats)
    ├─ absence/                 Abwesenheit: Provider, Einstellungen, Banner, RemoteAbsenceRepository
+   ├─ hostEvents/              Host-Termine: RemoteHostEventRepository, HostEventsProvider, HostEventsSettings, schreibgeschützte Quelle (utils/hostEvents)
    ├─ caldav/                  CalDAV: Server-Konten und App-Passwörter, CaldavProvider, CaldavEventRepository (Termine fremder Server)
    ├─ external/                Abonnierte Kalender (iCal-URL): Repository, Einstellungen, Termine als schreibgeschützte Quelle
    ├─ notifications/           Benachrichtigungen im Kalender: Repository, NotificationBell

@@ -157,6 +157,8 @@ export const events: Messages['events'] = {
   },
   duplicate: 'Dupliceren',
   duplicateNotice: (title) => `Kopie van ‘${title}’. Wordt pas bij opslaan aangemaakt.`,
+  adopt: 'In mijn agenda zetten',
+  adoptNotice: (title) => `“${title}” voor je agenda. Het wordt pas bij opslaan aangemaakt.`,
   history: {
     tab: 'Geschiedenis',
     none: 'Nog geen wijzigingen vastgelegd.',

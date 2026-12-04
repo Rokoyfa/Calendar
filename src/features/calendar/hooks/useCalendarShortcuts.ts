@@ -88,7 +88,7 @@ export function useCalendarShortcuts({
     const allowed = getEventActions({ occurrence, ...eventAccess, canDuplicate: features.duplicate })
     closePreview()
     if (kind === 'open') onOpen(occurrence)
-    else if (kind === 'duplicate' && allowed.canDuplicate) onDuplicate(occurrence)
+    else if (kind === 'duplicate' && (allowed.canDuplicate || allowed.canAdopt)) onDuplicate(occurrence)
     else if (kind === 'remove' && allowed.canDelete) onDelete(occurrence)
     else return false
   }

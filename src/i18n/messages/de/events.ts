@@ -153,6 +153,8 @@ export const events: Messages['events'] = {
   },
   duplicate: 'Duplizieren',
   duplicateNotice: (title) => `Kopie von „${title}“. Sie wird erst beim Speichern angelegt.`,
+  adopt: 'In meinen Kalender übernehmen',
+  adoptNotice: (title) => `„${title}“ für deinen Kalender. Er wird erst beim Speichern angelegt.`,
   history: {
     tab: 'Verlauf',
     none: 'Noch keine Änderungen aufgezeichnet.',

@@ -8,6 +8,13 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 
 - With `tenant` and without `apiBaseUrl` the calendar now talks to the public Calverdo backend `https://api.calverdo.com/v3` instead of `/api` on the host page. A page with its own backend for several tenants under `/api` has to set `apiBaseUrl="/api"` (or `api-base-url="/api"`) explicitly.
 
+- The REST contract is version 3.2. The new feature `hostEvents` is on by default and needs `GET /host-events` and the preference `showHostEvents`; without the endpoint the calendar shows no host events and no settings section. The host API (`/host/events`) is only needed to fill them. `DataRepositories` gains an optional `hostEvents` repository, `StoredPreferences` an optional `showHostEvents`.
+
+### Added
+
+- **Host events** (feature `hostEvents`): events the host announces for all users, for example a livestream or a sales launch, with repetitions, changed and cancelled occurrences, links and color. They appear read-only in the personal calendar, change live, send no notifications and do not count as busy. Users hide them under Settings › General › Events. The host manages them in the dashboard or with an API key over the host API, also by an own `externalId` for bots and automations (see section 37 of the developer guide)
+- **Add to my calendar** for events of host events and subscribed calendars, in the preview, the dialog and with Ctrl+D: opens a new event with the same content in an own calendar, which then gets reminders
+
 ### Changed
 
 - A tenant of the public Calverdo backend only needs its id: `<calendar-widget tenant="acme"></calendar-widget>`

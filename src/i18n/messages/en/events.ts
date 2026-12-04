@@ -149,6 +149,8 @@ export const events = {
   },
   duplicate: 'Duplicate',
   duplicateNotice: (title: string) => `Copy of “${title}”. It is created when you save.`,
+  adopt: 'Add to my calendar',
+  adoptNotice: (title: string) => `Copy of “${title}” for your calendar. It is only added when you save.`,
   history: {
     tab: 'History',
     none: 'No changes recorded yet.',

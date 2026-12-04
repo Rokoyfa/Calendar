@@ -1,0 +1,6 @@
+export { HostEventsProvider } from './components/HostEventsProvider.tsx'
+export { HostEventsSettings } from './components/HostEventsSettings.tsx'
+export { useHostEvents } from './context/HostEventsContext.ts'
+export { RemoteHostEventRepository } from './repositories/RemoteHostEventRepository.ts'
+export type { HostEventRepository } from './types/hostEvents.ts'
+export { HOST_EVENTS_CALENDAR_ID, HOST_EVENTS_COLOR } from './utils/hostEvents.ts'

@@ -40,3 +40,4 @@ Everything you need to put `@rokoyfa/calendar` on your page: embedding, all opti
 34. [Privacy and data retention](docs/guide/34-privacy-and-data-retention.md)
 35. [Second time zone](docs/guide/35-second-time-zone.md)
 36. [Away status](docs/guide/36-away-status.md)
+37. [Host events](docs/guide/37-host-events.md)

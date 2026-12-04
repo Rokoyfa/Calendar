@@ -59,6 +59,7 @@ export type Preferences = {
   detectedTimeZone: string | null
   showSecondTimeZone: boolean
   secondTimeZone: string
+  showHostEvents: boolean
 }
 
 export type PlanningPreferenceKey = 'planningDistribution' | 'planningCountry' | 'planningDayStart' | 'planningDayEnd'
@@ -72,6 +73,7 @@ type OptionalPreferenceKey =
   | 'detectedTimeZone'
   | 'showSecondTimeZone'
   | 'secondTimeZone'
+  | 'showHostEvents'
 
 export type StoredPreferences = Omit<Preferences, OptionalPreferenceKey> &
   Partial<Pick<Preferences, OptionalPreferenceKey>>
@@ -98,6 +100,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   detectedTimeZone: null,
   showSecondTimeZone: false,
   secondTimeZone: 'UTC',
+  showHostEvents: true,
 }
 
 const COMPACT_MAX_WIDTH = 700
@@ -127,6 +130,7 @@ export const parsePreferences = (value: unknown): Preferences => {
     detectedTimeZone,
     showSecondTimeZone,
     secondTimeZone,
+    showHostEvents,
   } = asRecord(value)
   const hasWindow =
     typeof planningDayStart === 'string' &&
@@ -157,6 +161,7 @@ export const parsePreferences = (value: unknown): Preferences => {
     showSecondTimeZone:
       typeof showSecondTimeZone === 'boolean' ? showSecondTimeZone : DEFAULT_PREFERENCES.showSecondTimeZone,
     secondTimeZone: isTimeZone(secondTimeZone) ? secondTimeZone : DEFAULT_PREFERENCES.secondTimeZone,
+    showHostEvents: typeof showHostEvents === 'boolean' ? showHostEvents : DEFAULT_PREFERENCES.showHostEvents,
   }
 }
 

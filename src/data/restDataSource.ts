@@ -22,6 +22,7 @@ import { RemoteTaskRepository } from '../features/tasks/index.ts'
 import { RemoteFreeBusyRepository } from '../features/freebusy/index.ts'
 import { RemotePushRepository } from '../features/push/index.ts'
 import { RemoteAbsenceRepository } from '../features/absence/index.ts'
+import { RemoteHostEventRepository } from '../features/hostEvents/index.ts'
 import type { HolidaySource } from '../config/defaults.ts'
 import { createApiClient } from '../utils/api.ts'
 import { createLocalRepositories } from './localDataSource.ts'
@@ -100,6 +101,7 @@ export function restDataSource({
       push: new RemotePushRepository(api),
       templates: new RemoteTemplateRepository(api),
       absence: new RemoteAbsenceRepository(api),
+      hostEvents: new RemoteHostEventRepository(api, liveUpdates ? socket : undefined),
     }
   }
 

@@ -152,6 +152,8 @@ export const events: Messages['events'] = {
   },
   duplicate: 'Duplicar',
   duplicateNotice: (title) => `Cópia de “${title}”. É criada ao salvar.`,
+  adopt: 'Adicionar ao meu calendário',
+  adoptNotice: (title) => `“${title}” para o seu calendário. Ele só é criado ao salvar.`,
   history: {
     tab: 'Histórico',
     none: 'Nenhuma alteração registrada ainda.',
