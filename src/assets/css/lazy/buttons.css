@@ -45,3 +45,9 @@
 .textButton--danger {
   color: var(--color-red);
 }
+
+.providerLogo {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}

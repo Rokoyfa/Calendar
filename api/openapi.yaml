@@ -126,6 +126,14 @@ info:
     | `oauthScopeMissing` | 400 | The user did not allow access to the calendars |
     | `oauthAccountMismatch` | 409 | A reconnect signed in with a different Google or Microsoft account |
     | `oauthExpired` | 400 | Google or Microsoft no longer accepts the access; the user has to reconnect |
+    | `providerApiDisabled` | 502 | Google or Microsoft refused the access because the calendar interface is not turned on for the operator's app |
+    | `oauthAccountExists` | 409 | A sign-in with Google or Microsoft found an account with the same email address that is not linked |
+    | `oauthEmailUnverified` | 403 | The provider has not confirmed the email address of a new account |
+    | `oauthNoAccount` | 403 | No account is linked to the provider account and `registration` is off |
+    | `oauthIdentityTaken` | 409 | The provider account is already linked to another user |
+    | `tooManyIdentities` | 409 | The user already linked 10 provider accounts |
+    | `lastSignInMethod` | 409 | Removing the link would leave an account without a password and without a way to sign in |
+    | `reauthRequired` | 403 | An account without a password needs a sign-in with Google or Microsoft in the last 10 minutes |
     | `recurrenceUnsupported` | 400 | The other calendar cannot store this repetition |
     | `forbidden` | 403 | The role does not allow this |
     | `wrongPassword` | 403 | The password confirming a change is wrong |
@@ -359,16 +367,14 @@ paths:
       tags: [Auth]
       x-feature: auth
       summary: Delete account
-      description: Deletes the account, sessions, preferences, the personal team and teams the user was alone in.
+      description: |
+        Deletes the account, sessions, preferences, linked sign-in accounts, the personal team and teams the user was
+        alone in. Confirmed as in `StepUp`.
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [password]
-              properties:
-                password: { type: string }
+            schema: { $ref: '#/components/schemas/StepUp' }
       responses:
         '401': { $ref: '#/components/responses/Problem' }
         '204': { description: 'Deleted, session cookie cleared' }
@@ -378,17 +384,19 @@ paths:
     post:
       tags: [Auth]
       x-feature: auth
-      summary: Change password
-      description: Ends all other sessions of the user and revokes all app passwords. `403` with `wrongCurrentPassword`.
+      summary: Change or set the password
+      description: |
+        Ends all other sessions of the user and revokes all app passwords. `403` with `wrongCurrentPassword`. Accounts
+        without a password set one without `currentPassword`; they need a recent sign-in as in `StepUp`.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [currentPassword, newPassword]
+              required: [newPassword]
               properties:
-                currentPassword: { type: string }
+                currentPassword: { type: string, description: Required for accounts with a password }
                 newPassword: { $ref: '#/components/schemas/NewPassword' }
       responses:
         '401': { $ref: '#/components/responses/Problem' }
@@ -564,6 +572,8 @@ paths:
         authenticator app) or `recoveryCode`. A code is accepted once; a recovery code is used up.
         `400` with `invalidTwoFactorCode`. After 5 wrong codes, or 10 minutes after the password step, the challenge is
         void and the answer is `410` with `twoFactorExpired`; the component then starts again with the password.
+        After a sign-in with Google or Microsoft the challenge comes as the HttpOnly cookie `two_factor`; then
+        `challenge` is left out.
       security: []
       requestBody:
         required: true
@@ -571,9 +581,8 @@ paths:
           application/json:
             schema:
               type: object
-              required: [challenge]
               properties:
-                challenge: { type: string, description: Value from the `202` answer of `POST /auth/login` }
+                challenge: { type: string, description: 'Value from the `202` answer of `POST /auth/login`; without it the cookie is used' }
                 code: { type: string, pattern: '^\d{6}$' }
                 recoveryCode: { type: string, maxLength: 32 }
       responses:
@@ -598,17 +607,16 @@ paths:
       x-feature: twoFactor
       summary: Turn the two-factor sign-in off
       description: |
-        Needs the password and a current code or an unused recovery code. Removes the secret and all recovery codes.
-        `403` with `wrongPassword`, `400` with `invalidTwoFactorCode`, `409` with `twoFactorNotEnabled`.
+        Needs a confirmation as in `StepUp` and a current code or an unused recovery code. Removes the secret and all
+        recovery codes. `400` with `invalidTwoFactorCode`, `409` with `twoFactorNotEnabled`.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [password]
               properties:
-                password: { type: string }
+                password: { type: string, description: As in `StepUp` }
                 code: { type: string, pattern: '^\d{6}$' }
                 recoveryCode: { type: string, maxLength: 32 }
       responses:
@@ -624,17 +632,13 @@ paths:
       summary: Start the setup
       description: |
         Creates a new secret (TOTP, RFC 6238: SHA-1, 6 digits, 30 seconds) that is not active yet. A setup that was not
-        confirmed is replaced. Only for accounts with a password; accounts signed in through the host page get `403`
-        `forbidden`, the host protects their sign-in. `403` with `wrongPassword`, `409` with `twoFactorAlreadyEnabled`.
+        confirmed is replaced. Confirmed as in `StepUp`. Accounts signed in through the host page get `403` `forbidden`,
+        the host protects their sign-in. `409` with `twoFactorAlreadyEnabled`.
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [password]
-              properties:
-                password: { type: string }
+            schema: { $ref: '#/components/schemas/StepUp' }
       responses:
         '200':
           description: Secret for the authenticator app
@@ -677,16 +681,12 @@ paths:
       tags: [Auth]
       x-feature: twoFactor
       summary: New recovery codes
-      description: Replaces all recovery codes. `403` with `wrongPassword`, `409` with `twoFactorNotEnabled`.
+      description: Replaces all recovery codes. Confirmed as in `StepUp`. `409` with `twoFactorNotEnabled`.
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [password]
-              properties:
-                password: { type: string }
+            schema: { $ref: '#/components/schemas/StepUp' }
       responses:
         '200': { $ref: '#/components/responses/RecoveryCodes' }
         '401': { $ref: '#/components/responses/Problem' }
@@ -725,6 +725,99 @@ paths:
         '204': { description: Ended }
         '401': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+  /auth/oauth-providers:
+    get:
+      tags: [Auth]
+      x-feature: socialSignIn
+      summary: Providers for signing in
+      description: Providers with an app set up for signing in; an empty list when `socialSignIn` is off.
+      security: []
+      responses:
+        '200':
+          description: Providers
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/OAuthProvider' } }
+  /auth/oauth:
+    post:
+      tags: [Auth]
+      x-feature: socialSignIn
+      summary: Sign in, link or confirm with Google or Microsoft
+      description: |
+        Returns the address of the provider's page; the component opens it in the same window. Uses the authorization
+        code flow with PKCE (`S256`), a single-use `state` valid for 10 minutes, a `nonce` checked in the ID token and an
+        HttpOnly cookie that binds the flow to the browser. The provider returns to `GET /caldav-accounts/oauth/callback`,
+        which redirects to `returnUrl` with `signIn` set to the result or an error code.
+
+        - `signIn` needs no session. It finds the account linked to the provider account; otherwise it creates one when
+          the provider confirmed the email address and no account uses it (`oauthAccountExists`,
+          `oauthEmailUnverified`, `oauthNoAccount`). Results: `signedIn`, `signedUp`, or `twoFactor` with the challenge
+          as a cookie (see `POST /auth/login/two-factor`). With `calendars: true` the same consent asks for calendar
+          access and the account is connected as in `POST /caldav-accounts/oauth`; its result comes as `caldavOAuth`.
+        - `link` needs a session and a confirmation as in `StepUp`, result `linked` (`oauthIdentityTaken`,
+          `tooManyIdentities`).
+        - `reauth` needs a session and a linked provider account; the session then counts as confirmed for 10 minutes,
+          result `reauthenticated` (`oauthAccountMismatch`).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, purpose, returnUrl]
+              properties:
+                provider: { $ref: '#/components/schemas/OAuthProvider' }
+                purpose: { type: string, enum: [signIn, link, reauth] }
+                calendars: { type: boolean, description: 'Only with `signIn`: also connect the calendars' }
+                password: { type: string, description: 'Only with `link`, as in `StepUp`' }
+                returnUrl: { type: string, format: uri, maxLength: 2000 }
+      responses:
+        '200':
+          description: Provider page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string, format: uri }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /auth/identities:
+    get:
+      tags: [Auth]
+      x-feature: socialSignIn
+      summary: Linked sign-in accounts
+      responses:
+        '200':
+          description: Linked accounts, oldest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SignInIdentity' } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /auth/identities/{identityId}:
+    parameters:
+      - { name: identityId, in: path, required: true, schema: { type: string } }
+    delete:
+      tags: [Auth]
+      x-feature: socialSignIn
+      summary: Remove a linked sign-in account
+      description: Confirmed as in `StepUp`. `409` with `lastSignInMethod`, `404` with `notFound`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StepUp' }
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
   /events:
     get:
       tags: [Events]
@@ -1817,13 +1910,14 @@ paths:
       summary: Return address for Google and Microsoft
       description: |
         Register this address as redirect URI with Google and Microsoft. Called by the browser, not by the component.
-        Always answers with `303` to the `returnUrl` of the start, or to the app when the state is unknown.
+        Serves connecting calendars and `POST /auth/oauth` alike. Always answers with `303` to the `returnUrl` of the
+        start, or to the app when the state is unknown.
       parameters:
         - { name: state, in: query, required: true, schema: { type: string } }
         - { name: code, in: query, schema: { type: string } }
         - { name: error, in: query, schema: { type: string } }
       responses:
-        '303': { description: Back to the component with `caldavOAuth` }
+        '303': { description: Back to the component with `caldavOAuth` or `signIn` }
   /caldav-accounts/{caldavAccountId}:
     parameters:
       - { name: caldavAccountId, in: path, required: true, schema: { type: string } }
@@ -3889,6 +3983,24 @@ components:
         message:
           type: string
           description: English description, shown when the component does not know the code.
+    StepUp:
+      type: object
+      description: |
+        Confirms a sensitive change. Accounts with a password send `password` (`403` with `wrongPassword` when it is
+        wrong). Accounts without a password (`hasPassword: false`) send nothing; they need a sign-in with Google or
+        Microsoft in the last 10 minutes, otherwise `403` with `reauthRequired` (start one with `POST /auth/oauth` and
+        `purpose: reauth`).
+      properties:
+        password: { type: string }
+    SignInIdentity:
+      type: object
+      required: [id, provider, email, createdAt, lastUsedAt]
+      properties:
+        id: { type: string }
+        provider: { $ref: '#/components/schemas/OAuthProvider' }
+        email: { type: string, description: Address the provider reported at the last sign-in }
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { oneOf: [{ type: string, format: date-time }, { type: 'null' }] }
     User:
       type: object
       required: [id, email, name, emailVerified]
@@ -3898,7 +4010,7 @@ components:
         name: { $ref: '#/components/schemas/PersonName' }
         emailVerified: { type: boolean }
         twoFactorEnabled: { type: boolean, description: Only sent when the backend offers `twoFactor` }
-        hasPassword: { type: boolean, description: '`false` for accounts that only sign in through the host page' }
+        hasPassword: { type: boolean, description: '`false` for accounts without a password: signed in through the host page, or only with Google or Microsoft' }
     TwoFactorState:
       type: object
       required: [enabled, recoveryCodesLeft, available]
@@ -4343,6 +4455,7 @@ components:
         bookingPages: { type: array, items: { type: object }, description: 'Booking pages the user created, without their token' }
         polls: { type: array, items: { type: object }, description: 'Polls the user created, without token and invited addresses, with names and votes of the answers' }
         pollAnswers: { type: array, items: { type: object }, description: 'Answers the user gave while signed in, with the poll title' }
+        signInAccounts: { type: array, items: { type: object }, description: 'Linked Google and Microsoft sign-in accounts with provider, email address, link date and last use' }
         personalSharing:
           type: object
           description: Whether the own calendar is shared, with whom, and which calendars others share with the user

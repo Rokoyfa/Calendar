@@ -102,6 +102,17 @@ export const errors: Messages['errors'] = {
   oauthScopeMissing: 'Geef toegang tot je agenda’s.',
   oauthAccountMismatch: 'Meld je aan met het account dat eerder gekoppeld was.',
   oauthExpired: 'De toegang is verlopen of ingetrokken. Koppel het account opnieuw.',
+  providerApiDisabled:
+    'Google of Microsoft heeft de toegang geweigerd, omdat de agenda-interface voor deze app niet is ingeschakeld. Neem contact op met de beheerder.',
+  oauthAccountExists:
+    'Er bestaat al een account met dit e-mailadres. Log in met je wachtwoord en koppel het account in de instellingen onder ‘Beveiliging’.',
+  oauthEmailUnverified:
+    'De aanbieder heeft dit e-mailadres niet bevestigd. Registreer je met e-mailadres en wachtwoord.',
+  oauthNoAccount: 'Er is geen account voor deze aanmelding en er kunnen nu geen nieuwe accounts worden aangemaakt.',
+  oauthIdentityTaken: 'Dit account is al gekoppeld aan een andere gebruiker.',
+  tooManyIdentities: 'Je kunt maximaal 10 accounts koppelen.',
+  lastSignInMethod: 'Dit is je enige manier om in te loggen. Stel eerst een wachtwoord in of koppel een ander account.',
+  reauthRequired: 'Bevestig eerst dat jij het bent.',
   recurrenceUnsupported: 'Deze agenda ondersteunt dit soort herhaling niet.',
   tooManyBookingPages: 'Een agenda kan maximaal 10 boekingspagina’s hebben.',
   bookingPageNotFound: 'Deze boekingspagina bestaat niet of is uitgeschakeld.',

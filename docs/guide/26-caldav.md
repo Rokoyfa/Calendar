@@ -30,7 +30,7 @@
 
 **Setting up Google:**
 
-1. In the Google Cloud Console create a project, turn on the **Google Calendar API** and configure the **OAuth consent screen** (app name, support email, privacy policy link, authorized domain) with the scopes `openid`, `email` and `https://www.googleapis.com/auth/calendar`.
+1. In the Google Cloud Console create a project, turn on the **Google Calendar API** and the **CalDAV API** (otherwise connecting fails with `providerApiDisabled`) and configure the **OAuth consent screen** (app name, support email, privacy policy link, authorized domain) with the scopes `openid`, `email` and `https://www.googleapis.com/auth/calendar`.
 2. Create an **OAuth client ID** of type **Web application** with the redirect URI `<API>/caldav-accounts/oauth/callback`, for example `https://api.example.com/api/caldav-accounts/oauth/callback`.
 3. Give the backend the client ID and secret (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` in the test backend).
 4. The calendar scope is a sensitive scope. Until Google has verified the app, at most 100 users can sign in and they see a warning; for the verification Google checks the consent screen, the privacy policy and the domain.

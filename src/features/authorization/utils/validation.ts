@@ -1,6 +1,6 @@
 import type { Messages } from '../../../i18n/index.ts'
 import { validateEmail, type FieldErrors } from '../../../utils/validation.ts'
-import type { AccountDeletionInput, LoginInput, PasswordResetRequestInput, ProfileInput, RegisterInput } from '../types/auth.ts'
+import type { LoginInput, PasswordResetRequestInput, ProfileInput, RegisterInput } from '../types/auth.ts'
 
 export { EMAIL_MAX_LENGTH, normalizeEmail } from '../../../utils/validation.ts'
 
@@ -71,10 +71,3 @@ export const validatePasswordChange = (
     errors.password = m.auth.validation.passwordUnchanged
   return errors
 }
-
-export const validateAccountDeletion = (
-  { password }: AccountDeletionInput,
-  m: Messages,
-): FieldErrors<AccountDeletionInput> => ({
-  password: requirePassword(password, m),
-})

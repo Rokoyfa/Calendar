@@ -102,6 +102,18 @@ export const errors: Messages['errors'] = {
   oauthScopeMissing: 'Bitte erlaube den Zugriff auf deine Kalender.',
   oauthAccountMismatch: 'Bitte melde dich mit dem Konto an, das vorher verbunden war.',
   oauthExpired: 'Der Zugriff ist abgelaufen oder wurde widerrufen. Bitte verbinde das Konto erneut.',
+  providerApiDisabled:
+    'Google oder Microsoft lässt den Zugriff nicht zu, weil die Kalender-Schnittstelle für diese App nicht eingeschaltet ist. Bitte wende dich an den Betreiber.',
+  oauthAccountExists:
+    'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich mit deinem Passwort an und verknüpfe das Konto in den Einstellungen unter „Sicherheit“.',
+  oauthEmailUnverified:
+    'Der Anbieter hat diese E-Mail-Adresse nicht bestätigt. Bitte registriere dich mit E-Mail-Adresse und Passwort.',
+  oauthNoAccount: 'Zu dieser Anmeldung gibt es kein Konto, und neue Konten können gerade nicht erstellt werden.',
+  oauthIdentityTaken: 'Dieses Konto ist schon mit einem anderen Benutzer verknüpft.',
+  tooManyIdentities: 'Du kannst höchstens 10 Konten verknüpfen.',
+  lastSignInMethod:
+    'Das ist deine einzige Anmeldemöglichkeit. Lege zuerst ein Passwort fest oder verknüpfe ein weiteres Konto.',
+  reauthRequired: 'Bitte bestätige zuerst, dass du es bist.',
   recurrenceUnsupported: 'Dieser Kalender unterstützt diese Art der Wiederholung nicht.',
   tooManyBookingPages: 'Ein Kalender kann höchstens 10 Buchungsseiten haben.',
   bookingPageNotFound: 'Diese Buchungsseite gibt es nicht oder sie wurde abgeschaltet.',

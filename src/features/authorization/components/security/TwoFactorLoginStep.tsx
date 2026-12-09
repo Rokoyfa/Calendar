@@ -16,7 +16,7 @@ import { TwoFactorCodeField } from './TwoFactorCodeField.tsx'
 import { TextButton } from '../../../../components/TextButton.tsx'
 
 type TwoFactorLoginStepProps = {
-  challenge: string
+  challenge?: string
   onDone: () => void | Promise<void>
   onRestart: () => void
 }

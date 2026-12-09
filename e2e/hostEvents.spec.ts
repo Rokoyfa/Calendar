@@ -15,7 +15,8 @@ const hostApi = async <T>(key: string, method: string, path: string, body?: unkn
 
 test('shows host events in the personal calendar and adds one to it', async ({ browser }) => {
   const { data: key } = await api<{ id: string; key: string }>(null, 'POST', '/dev/host-api-keys', { name: 'E2E' })
-  const date = addDays(today(), 500)
+  const later = addDays(today(), 500)
+  const date = addDays(later, (8 - new Date(`${later}T00:00:00Z`).getUTCDay()) % 7)
   const title = `Drop ${Date.now()}`
   const created: string[] = []
   try {

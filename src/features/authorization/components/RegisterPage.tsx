@@ -12,6 +12,7 @@ import { useAuth } from '../hooks/useAuth.ts'
 import { useRedirectTarget } from '../hooks/useRedirectTarget.ts'
 import { normalizeEmail, validateRegister, type RegisterFormValues } from '../utils/validation.ts'
 import { EmailField, NameField, NewPasswordFields } from './AuthFields.tsx'
+import { SocialSignIn } from './SocialSignIn.tsx'
 
 const EMPTY_REGISTRATION: RegisterFormValues = { name: '', email: '', password: '', passwordConfirmation: '' }
 
@@ -56,6 +57,7 @@ function RegisterForm() {
           {m.auth.register.submit}
         </Button>
       </Form>
+      <SocialSignIn mode="signUp" />
     </PageLayout>
   )
 }

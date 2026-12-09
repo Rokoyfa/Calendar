@@ -18,7 +18,7 @@ export const api = async <T = unknown>(user: TestUser | null, method: string, pa
   return { status: response.status, data: (text ? JSON.parse(text) : null) as T }
 }
 
-const uniqueEmail = (name: string) =>
+export const uniqueEmail = (name: string) =>
   `${name.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`
 
 export const createUser = async (name: string): Promise<TestUser> => {

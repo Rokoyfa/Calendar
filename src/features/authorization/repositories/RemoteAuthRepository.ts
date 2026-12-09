@@ -2,6 +2,9 @@ import { parseEventResponse, type EventReply } from '../../../domain/event.ts'
 import { ApiError, isApiError } from '../../../utils/apiError.ts'
 import type { ErrorCode } from '../../../utils/appError.ts'
 import { encodePathSegment, type ApiClient } from '../../../utils/api.ts'
+import { parseAuthorizationUrl, parseOAuthProviders } from '../../../utils/oauth.ts'
+import { requireValue } from '../../../utils/parse.ts'
+import { parseIdentities } from '../utils/social.ts'
 import type {
   AccountDeletionInput,
   AuthRepository,
@@ -12,6 +15,8 @@ import type {
   ProfileInput,
   RegisterInput,
   SecurityActions,
+  SocialActions,
+  SocialStart,
   TwoFactorChallenge,
   TwoFactorDisableInput,
   TwoFactorLoginInput,
@@ -27,7 +32,7 @@ const ME_PATH = `${AUTH_PATH}/me`
 type StatusCodes = Partial<Record<number, ErrorCode>>
 
 const withCode = (error: unknown, codes: StatusCodes) => {
-  if (!isApiError(error) || error.status === null) return error
+  if (!isApiError(error) || error.status === null || error.code) return error
   const code = codes[error.status]
   if (!code) return error
   return new ApiError(error.message, { kind: error.kind, code, status: error.status, body: error.body, cause: error })
@@ -73,8 +78,8 @@ export class RemoteAuthRepository implements AuthRepository {
 
   readonly security: SecurityActions = {
     getTwoFactorState: () => this.#api.get<TwoFactorState>(`${AUTH_PATH}/two-factor`),
-    startTwoFactorSetup: (password) =>
-      translateErrors(this.#api.post<TwoFactorSetup>(`${AUTH_PATH}/two-factor/setup`, { password }), {
+    startTwoFactorSetup: (input) =>
+      translateErrors(this.#api.post<TwoFactorSetup>(`${AUTH_PATH}/two-factor/setup`, input), {
         403: 'wrongPassword',
       }),
     confirmTwoFactor: async (code) =>
@@ -84,10 +89,10 @@ export class RemoteAuthRepository implements AuthRepository {
           { 400: 'invalidTwoFactorCode' },
         )
       ).recoveryCodes,
-    renewRecoveryCodes: async (password) =>
+    renewRecoveryCodes: async (input) =>
       (
         await translateErrors(
-          this.#api.post<{ recoveryCodes: string[] }>(`${AUTH_PATH}/two-factor/recovery-codes`, { password }),
+          this.#api.post<{ recoveryCodes: string[] }>(`${AUTH_PATH}/two-factor/recovery-codes`, input),
           { 403: 'wrongPassword' },
         )
       ).recoveryCodes,
@@ -99,6 +104,22 @@ export class RemoteAuthRepository implements AuthRepository {
     listSessions: () => this.#api.get<UserSession[]>(`${AUTH_PATH}/sessions`),
     endSession: (id) => this.#api.delete(`${AUTH_PATH}/sessions/${encodePathSegment(id)}`),
     endOtherSessions: () => this.#api.delete(`${AUTH_PATH}/sessions`),
+  }
+
+  readonly social: SocialActions = {
+    listProviders: async () => parseOAuthProviders(await this.#api.get<unknown>(`${AUTH_PATH}/oauth-providers`)),
+    start: async (input: SocialStart) =>
+      requireValue(
+        parseAuthorizationUrl(
+          await translateErrors(this.#api.post<unknown>(`${AUTH_PATH}/oauth`, input), { 403: 'wrongPassword' }),
+        ),
+      ),
+    listIdentities: async () => parseIdentities(await this.#api.get<unknown>(`${AUTH_PATH}/identities`)),
+    removeIdentity: (id, input) =>
+      translateErrors(
+        this.#api.request<void>('DELETE', `${AUTH_PATH}/identities/${encodePathSegment(id)}`, { body: input }),
+        { 403: 'wrongPassword' },
+      ),
   }
 
   register(input: RegisterInput) {

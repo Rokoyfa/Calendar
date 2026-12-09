@@ -35,6 +35,7 @@ export const DEFAULT_FEATURES = {
   dataExport: true,
   registration: true,
   twoFactor: true,
+  socialSignIn: true,
   externalCalendars: true,
   history: true,
   notifications: true,

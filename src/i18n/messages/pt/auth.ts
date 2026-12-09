@@ -30,6 +30,13 @@ export const auth: Messages['auth'] = {
     hasAccount: 'Já tem uma conta?',
     loginLink: 'Entrar',
   },
+  social: {
+    or: 'ou',
+    signIn: { google: 'Entrar com o Google', microsoft: 'Entrar com a Microsoft' },
+    signUp: { google: 'Cadastrar-se com o Google', microsoft: 'Cadastrar-se com a Microsoft' },
+    redirecting: 'Redirecionando …',
+    connectCalendars: 'Conectar também meus calendários',
+  },
   forgot: {
     title: 'Esqueci a senha',
     remembered: 'Lembrou?',
@@ -85,6 +92,9 @@ export const auth: Messages['auth'] = {
     currentPassword: 'Senha atual',
     newPassword: 'Nova senha',
     passwordChanged: 'Sua senha foi alterada.',
+    setPasswordTitle: 'Definir senha',
+    setPasswordDescription: 'Com uma senha você também pode entrar com seu endereço de e-mail.',
+    setPasswordSubmit: 'Definir senha',
     passwordPending: 'Alterando …',
     passwordSubmit: 'Alterar senha',
     deleteTitle: 'Excluir conta',

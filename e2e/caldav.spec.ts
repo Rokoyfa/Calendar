@@ -133,7 +133,7 @@ const accountsSection = (page: Page) => page.locator('section[data-section="cale
 const signInWithProvider = async (page: Page, button: string, choice: string) => {
   await page.goto('/settings?tab=connections')
   await accountsSection(page).getByRole('button', { name: button }).click()
-  await page.getByRole('link', { name: choice, exact: true }).click()
+  await page.getByRole('button', { name: choice, exact: true }).click()
   await expect(page).toHaveURL(/\/settings\?tab=connections/)
   await expect(page).not.toHaveURL(/caldavOAuth=/)
 }
@@ -179,7 +179,7 @@ test('reconnects a Google account after the access expired', async ({ browser })
   await card.getByRole('button', { name: 'Jetzt abgleichen' }).click()
   await expect(card).toContainText('Der Zugriff ist abgelaufen oder wurde widerrufen.')
   await card.getByRole('button', { name: 'Erneut verbinden' }).click()
-  await page.getByRole('link', { name: 'Allow', exact: true }).click()
+  await page.getByRole('button', { name: 'Allow', exact: true }).click()
   await expect(accountsSection(page)).toContainText('Das Konto wurde verbunden.')
   await expect(card).not.toContainText('Der Zugriff ist abgelaufen')
 })

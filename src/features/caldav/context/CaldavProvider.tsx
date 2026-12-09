@@ -1,15 +1,10 @@
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { SETTINGS_CALENDAR_ACCOUNTS_PATH } from '../../../config/routes.ts'
-import { useFeatures, useHost } from '../../../context/HostContext.ts'
-import { buildHostLink } from '../../../context/hostLink.ts'
+import { useFeatures } from '../../../context/HostContext.ts'
+import { useOAuthRedirect } from '../../../hooks/useOAuthRedirect.ts'
 import { useAsyncResource } from '../../../hooks/useAsyncResource.ts'
-import type {
-  CaldavAccount,
-  CaldavAccountChanges,
-  CaldavAccountInput,
-  CaldavCalendarChanges,
-  OAuthProvider,
-} from '../utils/caldav.ts'
+import type { CaldavAccount, CaldavAccountChanges, CaldavAccountInput, CaldavCalendarChanges } from '../utils/caldav.ts'
+import type { OAuthProvider } from '../../../utils/oauth.ts'
 import { useAuth } from '../../authorization/index.ts'
 import { useStorage, type CaldavEventSource, type CaldavRepository } from '../../storage/index.ts'
 import { CaldavContext, NO_CALDAV, type CaldavCalendarEntry, type CaldavContextValue } from './CaldavContext.ts'
@@ -42,7 +37,7 @@ type ActiveProviderProps = { repository: CaldavRepository; source: CaldavEventSo
 
 function ActiveProvider({ repository, source, children }: ActiveProviderProps) {
   const { invalidate } = useStorage()
-  const { links } = useHost()
+  const redirect = useOAuthRedirect()
   const load = useCallback(() => repository.list(), [repository])
   const { data: accounts, error, isLoading, update: updateList } = useAsyncResource(load, NO_ACCOUNTS)
   const loadProviders = useCallback(() => repository.listOAuthProviders(), [repository])
@@ -83,11 +78,11 @@ function ActiveProvider({ repository, source, children }: ActiveProviderProps) {
       isLoading,
       error,
       providers,
-      connect: async (provider: OAuthProvider, accountId?: string) => {
-        const returnUrl =
-          buildHostLink(SETTINGS_CALENDAR_ACCOUNTS_PATH, links, window.location.href) ?? window.location.href
-        window.location.assign(await repository.startOAuth({ provider, accountId, returnUrl }))
-      },
+      connect: (provider: OAuthProvider, accountId?: string) =>
+        redirect(
+          (returnUrl) => repository.startOAuth({ provider, accountId, returnUrl }),
+          SETTINGS_CALENDAR_ACCOUNTS_PATH,
+        ),
       create: async (input: CaldavAccountInput) => replace(await repository.create(input)),
       update: async (id: string, changes: CaldavAccountChanges) => replace(await repository.update(id, changes)),
       remove: async (id: string) => {
@@ -107,7 +102,7 @@ function ActiveProvider({ repository, source, children }: ActiveProviderProps) {
         )
       },
     }),
-    [accounts, calendars, isLoading, error, providers, links, repository, apply, replace],
+    [accounts, calendars, isLoading, error, providers, redirect, repository, apply, replace],
   )
 
   return <CaldavContext value={value}>{children}</CaldavContext>

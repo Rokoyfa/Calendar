@@ -1,4 +1,6 @@
 import type { EventReply, EventResponse } from '../../../domain/event.ts'
+import type { OAuthProvider } from '../../../utils/oauth.ts'
+
 export type User = {
   id: string
   email: string
@@ -14,7 +16,7 @@ export type TwoFactorChallenge = {
 }
 
 export type TwoFactorLoginInput = {
-  challenge: string
+  challenge?: string
   code?: string
   recoveryCode?: string
 }
@@ -30,8 +32,11 @@ export type TwoFactorSetup = {
   otpauthUri: string
 }
 
-export type TwoFactorDisableInput = {
-  password: string
+export type ReauthInput = {
+  password?: string
+}
+
+export type TwoFactorDisableInput = ReauthInput & {
   code?: string
   recoveryCode?: string
 }
@@ -48,13 +53,37 @@ export type UserSession = {
 
 export type SecurityActions = {
   getTwoFactorState(): Promise<TwoFactorState>
-  startTwoFactorSetup(password: string): Promise<TwoFactorSetup>
+  startTwoFactorSetup(input: ReauthInput): Promise<TwoFactorSetup>
   confirmTwoFactor(code: string): Promise<string[]>
-  renewRecoveryCodes(password: string): Promise<string[]>
+  renewRecoveryCodes(input: ReauthInput): Promise<string[]>
   disableTwoFactor(input: TwoFactorDisableInput): Promise<void>
   listSessions(): Promise<UserSession[]>
   endSession(id: string): Promise<void>
   endOtherSessions(): Promise<void>
+}
+
+export type SocialPurpose = 'signIn' | 'link' | 'reauth'
+
+export type SocialStart = ReauthInput & {
+  provider: OAuthProvider
+  purpose: SocialPurpose
+  returnUrl: string
+  calendars?: boolean
+}
+
+export type SignInIdentity = {
+  id: string
+  provider: OAuthProvider
+  email: string
+  createdAt: string
+  lastUsedAt: string | null
+}
+
+export type SocialActions = {
+  listProviders(): Promise<OAuthProvider[]>
+  start(input: SocialStart): Promise<string>
+  listIdentities(): Promise<SignInIdentity[]>
+  removeIdentity(id: string, input: ReauthInput): Promise<void>
 }
 
 export type LoginInput = {
@@ -69,7 +98,7 @@ export type RegisterInput = LoginInput & {
 export type ProfileInput = Pick<User, 'name'>
 
 export type PasswordChangeInput = {
-  currentPassword: string
+  currentPassword?: string
   newPassword: string
 }
 
@@ -80,9 +109,7 @@ export type PasswordResetInput = {
   password: string
 }
 
-export type AccountDeletionInput = {
-  password: string
-}
+export type AccountDeletionInput = ReauthInput
 
 export type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
 
@@ -96,6 +123,7 @@ export interface AuthRepository {
   login(input: LoginInput): Promise<User | TwoFactorChallenge>
   completeTwoFactorLogin?(input: TwoFactorLoginInput): Promise<User>
   security?: SecurityActions
+  social?: SocialActions
   register(input: RegisterInput): Promise<User>
   logout(): Promise<void>
   updateProfile(input: ProfileInput): Promise<User>
@@ -126,6 +154,7 @@ type AccountActions = Pick<
 export type AuthContextValue = AccountActions & {
   completeTwoFactorLogin: (input: TwoFactorLoginInput) => Promise<User>
   security: SecurityActions | null
+  social: SocialActions | null
   refreshUser: () => Promise<void>
   respondToEvent: (token: string, status: EventReply) => Promise<EventResponse>
   exportData: (() => Promise<Blob>) | null

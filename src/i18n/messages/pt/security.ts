@@ -16,6 +16,8 @@ export const security: Messages['security'] = {
     unavailable: 'O login em duas etapas não está disponível para esta conta.',
     setUpTitle: 'Configurar',
     setUpDescription: 'Confirme com sua senha para iniciar a configuração.',
+    setUpDescriptionWithoutPassword:
+      'Inicie a configuração. Talvez você precise confirmar antes com o Google ou a Microsoft que é você.',
     start: 'Iniciar',
     preparing: 'Preparando …',
     scanTitle: 'Escaneie o código QR',
@@ -49,6 +51,26 @@ export const security: Messages['security'] = {
     loginRecoveryDescription: 'Digite um dos seus códigos de recuperação. Cada código funciona só uma vez.',
     loginSubmit: 'Entrar',
     backToLogin: 'Voltar para o login',
+  },
+  signInMethods: {
+    title: 'Entrar com Google ou Microsoft',
+    description: 'Com uma conta vinculada você entra sem senha.',
+    empty: 'Nenhuma conta vinculada ainda.',
+    linkWith: { google: 'Vincular Google', microsoft: 'Vincular Microsoft' },
+    linkTitle: 'Vincular conta',
+    linkMessage: (provider) =>
+      `Você será levado para ${provider} para entrar. Depois também poderá entrar aqui com essa conta.`,
+    link: 'Continuar',
+    removeTitle: 'Remover vínculo',
+    removeMessage: (provider, email) =>
+      `Você não poderá mais entrar com ${provider} (${email}). Os calendários conectados continuam.`,
+    remove: 'Remover',
+    removing: 'Removendo …',
+    linkedOn: (date) => `Vinculada em ${date}`,
+    lastUsed: (date) => `Último uso em ${date}`,
+    linked: 'A conta foi vinculada.',
+    reauthenticated: 'Confirmado. Você já pode continuar.',
+    confirmWith: { google: 'Confirmar com o Google', microsoft: 'Confirmar com a Microsoft' },
   },
   sessions: {
     title: 'Dispositivos conectados',

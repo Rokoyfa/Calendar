@@ -33,4 +33,4 @@ The public backend allows up to 1000 host events and 120 requests per minute and
 
 ---
 
-[← Previous](36-away-status.md) · [Contents](../../DEVELOPER_GUIDE.md)
+[← Previous](36-away-status.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](38-sign-in-with-google-and-microsoft.md)

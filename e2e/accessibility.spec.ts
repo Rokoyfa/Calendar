@@ -42,7 +42,7 @@ const auditor = () => {
 test('the sign-in and registration pages are accessible', async ({ page }) => {
   const { audit, verify } = auditor()
   await page.goto('/login')
-  await expect(page.getByRole('button', { name: 'Anmelden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toBeVisible()
   await audit(page, 'login')
   await page.goto('/register')
   await expect(page.getByRole('button', { name: 'Konto erstellen' })).toBeVisible()

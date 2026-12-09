@@ -28,6 +28,13 @@ export const auth = {
     hasAccount: 'Already have an account?',
     loginLink: 'Sign in',
   },
+  social: {
+    or: 'or',
+    signIn: { google: 'Sign in with Google', microsoft: 'Sign in with Microsoft' },
+    signUp: { google: 'Sign up with Google', microsoft: 'Sign up with Microsoft' },
+    redirecting: 'Redirecting …',
+    connectCalendars: 'Connect my calendars too',
+  },
   forgot: {
     title: 'Forgot password',
     remembered: 'Remembered it?',
@@ -83,6 +90,9 @@ export const auth = {
     currentPassword: 'Current password',
     newPassword: 'New password',
     passwordChanged: 'Your password has been changed.',
+    setPasswordTitle: 'Set a password',
+    setPasswordDescription: 'With a password you can also sign in with your email address.',
+    setPasswordSubmit: 'Set password',
     passwordPending: 'Changing …',
     passwordSubmit: 'Change password',
     deleteTitle: 'Delete account',

@@ -8,21 +8,34 @@ import { PageLayout } from '../../../components/PageLayout.tsx'
 import { ActionFeedback } from '../../../components/StatusMessage.tsx'
 import { ROUTES, withRedirect } from '../../../config/routes.ts'
 import { useForm } from '../../../hooks/useForm.ts'
+import { useUrlResult } from '../../../hooks/useUrlResult.ts'
+import { isErrorCode } from '../../../utils/appError.ts'
+import { SIGN_IN_RESULT_PARAM } from '../../../utils/oauth.ts'
 import { useAuth } from '../hooks/useAuth.ts'
 import { useRedirectTarget } from '../hooks/useRedirectTarget.ts'
 import type { LoginInput } from '../types/auth.ts'
 import { normalizeEmail, validateLogin } from '../utils/validation.ts'
 import { CurrentPasswordField, EmailField } from './AuthFields.tsx'
+import { SocialSignIn } from './SocialSignIn.tsx'
 import { TwoFactorLoginStep } from './security/TwoFactorLoginStep.tsx'
 
 const EMPTY_LOGIN: LoginInput = { email: '', password: '' }
+
+const TWO_FACTOR = 'twoFactor'
+const SUCCESS_RESULTS = new Set(['signedIn', 'signedUp', TWO_FACTOR])
+const COOKIE_CHALLENGE = ''
 
 export function LoginPage() {
   const { m } = useI18n()
   const { login } = useAuth()
   const { registration } = useFeatures()
   const { redirectTo, continueToTarget } = useRedirectTarget()
-  const [challenge, setChallenge] = useState<string | null>(null)
+  const socialResult = useUrlResult(SIGN_IN_RESULT_PARAM)
+  const [challenge, setChallenge] = useState<string | null>(socialResult === TWO_FACTOR ? COOKIE_CHALLENGE : null)
+  const socialError =
+    socialResult === null || SUCCESS_RESULTS.has(socialResult)
+      ? null
+      : m.errors[isErrorCode(socialResult) ? socialResult : 'oauthFailed']
   const { bind, handleSubmit, isPending, error } = useForm({
     initialValues: EMPTY_LOGIN,
     validate: (input) => validateLogin(input, m),
@@ -37,10 +50,14 @@ export function LoginPage() {
     },
   })
 
-  if (challenge)
+  if (challenge !== null)
     return (
       <PageLayout title={m.security.twoFactor.loginTitle}>
-        <TwoFactorLoginStep challenge={challenge} onDone={continueToTarget} onRestart={() => setChallenge(null)} />
+        <TwoFactorLoginStep
+          challenge={challenge || undefined}
+          onDone={continueToTarget}
+          onRestart={() => setChallenge(null)}
+        />
       </PageLayout>
     )
 
@@ -67,6 +84,7 @@ export function LoginPage() {
           {m.auth.login.submit}
         </Button>
       </Form>
+      <SocialSignIn mode="signIn" error={socialError} />
     </PageLayout>
   )
 }

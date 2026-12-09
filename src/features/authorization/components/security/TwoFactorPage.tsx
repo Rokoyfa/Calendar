@@ -8,6 +8,7 @@ import { useAsyncResource } from '../../../../hooks/useAsyncResource.ts'
 import { useI18n } from '../../../../i18n/index.ts'
 import { useAuth } from '../../hooks/useAuth.ts'
 import type { TwoFactorState } from '../../types/auth.ts'
+import { SocialResultNotice } from './SocialResultNotice.tsx'
 import { TwoFactorManage } from './TwoFactorManage.tsx'
 import { TwoFactorSetup } from './TwoFactorSetup.tsx'
 
@@ -31,6 +32,7 @@ export function TwoFactorPage() {
   return (
     <PageLayout title={text.pageTitle} variant="full" back={{ to: SETTINGS_SECURITY_PATH, label: text.backToSettings }}>
       <p className="formHint pageIntro">{text.intro}</p>
+      <SocialResultNotice />
       <ErrorMessage message={error} />
       {isLoading && !state ? (
         <p className="formHint">{m.common.loading}</p>

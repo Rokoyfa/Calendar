@@ -18,6 +18,7 @@ import type {
 } from '../types/auth.ts'
 import { AppError } from '../../../utils/appError.ts'
 import { AuthContext } from './AuthContext.ts'
+import { useFeatures } from '../../../context/HostContext.ts'
 
 type AuthProviderProps = {
   repository: AuthRepository | null
@@ -56,6 +57,7 @@ export function AuthProvider({ repository: configuredRepository, children }: Aut
   const enabled = configuredRepository !== null
   const repository = configuredRepository ?? DISABLED_AUTH
   const method = repository.method ?? 'password'
+  const { socialSignIn } = useFeatures()
   const [session, setSession] = useState<Session>(enabled ? { status: 'loading', user: null } : ANONYMOUS)
 
   useEffect(() => {
@@ -143,8 +145,9 @@ export function AuthProvider({ repository: configuredRepository, children }: Aut
         repository.respondToEvent ? repository.respondToEvent(token, status) : unavailable(),
       exportData: repository.exportData ? () => repository.exportData!() : null,
       security: repository.security ?? null,
+      social: socialSignIn && method === 'password' ? (repository.social ?? null) : null,
     }),
-    [repository],
+    [repository, socialSignIn, method],
   )
 
   const expireSession = useCallback(() => {

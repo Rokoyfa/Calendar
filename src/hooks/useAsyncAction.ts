@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { getErrorMessage, useI18n } from '../i18n/index.ts'
+import { errorCodeOf } from '../utils/apiError.ts'
 
 export function useAsyncAction<Args extends unknown[]>(action: (...args: Args) => Promise<void>) {
   const [isPending, setIsPending] = useState(false)
@@ -25,6 +26,7 @@ export function useAsyncAction<Args extends unknown[]>(action: (...args: Args) =
   )
 
   const error = failure ? getErrorMessage(failure.reason, m) : null
+  const errorCode = failure ? errorCodeOf(failure.reason) : null
 
-  return { run, isPending, isSuccess, error }
+  return { run, isPending, isSuccess, error, errorCode }
 }

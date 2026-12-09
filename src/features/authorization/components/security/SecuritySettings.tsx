@@ -9,6 +9,7 @@ import { useAuth } from '../../hooks/useAuth.ts'
 import type { SecurityActions, TwoFactorState } from '../../types/auth.ts'
 import { PasswordSection } from '../account/PasswordSection.tsx'
 import { SessionsSection } from './SessionsSection.tsx'
+import { SignInMethodsSection } from './SignInMethodsSection.tsx'
 
 const UNKNOWN: TwoFactorState | null = null
 
@@ -37,12 +38,13 @@ function TwoFactorSummary({ security }: { security: SecurityActions }) {
 
 export function SecuritySettings() {
   const { twoFactor } = useFeatures()
-  const { security, user } = useAuth()
+  const { security, social, user } = useAuth()
   if (!user) return null
   return (
     <>
       <PasswordSection />
-      {security && twoFactor && user.hasPassword !== false && <TwoFactorSummary security={security} />}
+      {social && <SignInMethodsSection social={social} />}
+      {security && twoFactor && <TwoFactorSummary security={security} />}
       {security && <SessionsSection security={security} />}
     </>
   )

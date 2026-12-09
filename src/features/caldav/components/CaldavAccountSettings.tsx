@@ -17,11 +17,10 @@ import {
   CALDAV_USERNAME_MAX_LENGTH,
   isServerUrl,
   MAX_CALDAV_ACCOUNTS,
-  OAUTH_CONNECTED,
   type CaldavAccount,
   type CaldavCalendar,
-  type OAuthProvider,
 } from '../utils/caldav.ts'
+import { OAUTH_CONNECTED, type OAuthProvider } from '../../../utils/oauth.ts'
 import { useOAuthResult } from '../hooks/useOAuthResult.ts'
 import { getEventColorAttributes } from '../../../domain/event.ts'
 import { formatTimestamp } from '../../../utils/timestamp.ts'
@@ -31,6 +30,7 @@ import { ItemList } from '../../../components/ItemList.tsx'
 import { FormActions } from '../../../components/FormActions.tsx'
 import { AsyncSwitch } from '../../../components/AsyncSwitch.tsx'
 import { ManagedListSection } from '../../../components/ManagedListSection.tsx'
+import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 
 type AddValues = { serverUrl: string; username: string; password: string; name: string }
 
@@ -165,6 +165,7 @@ function CaldavAccountCard({ account, onRemove }: { account: CaldavAccount; onRe
                   pendingLabel={text.connecting}
                   onClick={() => void reconnect.run(provider)}
                 >
+                  <ProviderLogo provider={provider} />
                   {text.reconnect}
                 </Button>
               )}
@@ -193,6 +194,7 @@ function OAuthConnect() {
       <div className="formActions">
         {providers.map((provider) => (
           <Button key={provider} variant="outline" disabled={start.isPending} onClick={() => void start.run(provider)}>
+            <ProviderLogo provider={provider} />
             {start.isPending ? text.connecting : text.connectWith[provider]}
           </Button>
         ))}

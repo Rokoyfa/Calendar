@@ -109,6 +109,17 @@ export const errors: Record<ErrorCode, string> & {
   oauthScopeMissing: 'Please allow access to your calendars.',
   oauthAccountMismatch: 'Please sign in with the account that was connected before.',
   oauthExpired: 'The access has expired or was revoked. Please connect the account again.',
+  providerApiDisabled:
+    'Google or Microsoft refused the access because the calendar interface is not turned on for this app. Please contact the operator.',
+  oauthAccountExists:
+    'An account with this email address already exists. Sign in with your password and link the account in the settings under “Security”.',
+  oauthEmailUnverified:
+    'The provider has not confirmed this email address. Please sign up with email address and password.',
+  oauthNoAccount: 'There is no account for this sign-in, and new accounts cannot be created right now.',
+  oauthIdentityTaken: 'This account is already linked to another user.',
+  tooManyIdentities: 'You can link at most 10 accounts.',
+  lastSignInMethod: 'This is your only way to sign in. Set a password or link another account first.',
+  reauthRequired: 'Please confirm that it is you first.',
   recurrenceUnsupported: 'This calendar does not support this kind of repetition.',
   tooManyBookingPages: 'A calendar can have at most 10 booking pages.',
   bookingPageNotFound: 'This booking page does not exist or was turned off.',

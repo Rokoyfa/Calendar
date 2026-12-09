@@ -125,6 +125,8 @@ src/
 │  ├─ useConfirm.ts            Ziel einer Bestätigung merken (ask/close), passend zu ConfirmModal
 │  ├─ useActionError.ts        Fehler einer Aktion als Meldung, attempt(action) leert und setzt ihn
 │  ├─ useLocationUrl.ts        Kartenlink zu einem Ort
+│  ├─ useUrlResult.ts          Ergebnis aus der Adresse lesen und entfernen (z. B. nach Google oder Microsoft)
+│  ├─ useOAuthRedirect.ts      Zur Seite eines Anbieters weiterleiten, mit Rückkehradresse über buildHostLink
 │  └─ useRequiredContext.ts    Context lesen und Fehler werfen, wenn der Provider fehlt
 ├─ domain/                     Fachliches Modell ohne React und ohne Features, von allen Features genutzt
 │  ├─ event.ts                 Termin-Typen, Farben, Validierung, Vorkommen eines Termins
@@ -155,6 +157,7 @@ src/
 │  ├─ localStorageValue.ts     Ein Wert im localStorage, localStorageList.ts eine Liste
 │  ├─ liveSocket.ts            WebSocket für Live-Änderungen mit Wiederverbindung
 │  ├─ logoutHooks.ts           Aufräumen beim Abmelden
+│  ├─ oauth.ts                 Google und Microsoft: Anbieterliste, Anmeldeadresse prüfen, Namen der Ergebnis-Parameter
 │  └─ validation.ts            Fehler je Feld, gemeinsame Prüfung „gibt es Fehler?“, E-Mail prüfen
 └─ features/
    ├─ calendar/                Anzeige: Tag, Woche, Monat, Jahr
@@ -224,13 +227,14 @@ src/
    └─ authorization/           Anmeldung, Registrierung, Abmeldung, Konto, Passwort, E-Mail
       ├─ components/           LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage,
       │                        AccountMenu, AuthGate, AuthFields, ContinueLink, ResendVerificationButton,
-      │                        EmailVerificationBanner
+      │                        EmailVerificationBanner, SocialSignIn
+      │  ├─ security/          Zwei-Faktor, Sitzungen, SignInMethodsSection, ReauthPrompt, StepUp*
       │  └─ account/           AccountSettings mit Profil, E-Mail, Passwort, Konto löschen
       ├─ context/              AuthContext, AuthProvider (Sitzung und alle Konto-Aktionen)
-      ├─ hooks/                useAuth
+      ├─ hooks/                useAuth, useRedirectTarget, useStepUp
       ├─ repositories/         RemoteAuthRepository (/auth-Endpunkte)
       ├─ types/
-      └─ utils/                Prüfung der Formulare, Datenexport
+      └─ utils/                Prüfung der Formulare, Datenexport, verknüpfte Konten
 ```
 
 ## Schichten

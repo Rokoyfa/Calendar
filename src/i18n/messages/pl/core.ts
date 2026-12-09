@@ -103,6 +103,16 @@ export const errors: Messages['errors'] = {
   oauthScopeMissing: 'Zezwól na dostęp do swoich kalendarzy.',
   oauthAccountMismatch: 'Zaloguj się na konto, które było wcześniej połączone.',
   oauthExpired: 'Dostęp wygasł lub został cofnięty. Połącz konto ponownie.',
+  providerApiDisabled:
+    'Google lub Microsoft odmówił dostępu, bo interfejs kalendarza nie jest włączony dla tej aplikacji. Skontaktuj się z operatorem.',
+  oauthAccountExists:
+    'Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem i połącz konto w ustawieniach w sekcji „Bezpieczeństwo”.',
+  oauthEmailUnverified: 'Dostawca nie potwierdził tego adresu e-mail. Zarejestruj się adresem e-mail i hasłem.',
+  oauthNoAccount: 'Nie ma konta dla tego logowania, a nowych kont nie można teraz tworzyć.',
+  oauthIdentityTaken: 'To konto jest już połączone z innym użytkownikiem.',
+  tooManyIdentities: 'Możesz połączyć najwyżej 10 kont.',
+  lastSignInMethod: 'To twój jedyny sposób logowania. Najpierw ustaw hasło lub połącz inne konto.',
+  reauthRequired: 'Najpierw potwierdź, że to ty.',
   recurrenceUnsupported: 'Ten kalendarz nie obsługuje tego rodzaju powtarzania.',
   tooManyBookingPages: 'Kalendarz może mieć najwyżej 10 stron rezerwacji.',
   bookingPageNotFound: 'Ta strona rezerwacji nie istnieje lub została wyłączona.',

@@ -4,23 +4,23 @@ import { Button } from '../../../../components/Button.tsx'
 import { Form } from '../../../../components/Form.tsx'
 import { Modal } from '../../../../components/Modal.tsx'
 import { PageSection } from '../../../../components/PageSection.tsx'
-import { ActionFeedback } from '../../../../components/StatusMessage.tsx'
 import { useForm } from '../../../../hooks/useForm.ts'
 import { useAuth } from '../../hooks/useAuth.ts'
-import type { AccountDeletionInput } from '../../types/auth.ts'
-import { validateAccountDeletion } from '../../utils/validation.ts'
-import { CurrentPasswordField } from '../AuthFields.tsx'
+import { useStepUp } from '../../hooks/useStepUp.ts'
+import { StepUpFeedback } from '../security/StepUpFeedback.tsx'
+import { StepUpPasswordField } from '../security/StepUpPasswordField.tsx'
 import { FormActions } from '../../../../components/FormActions.tsx'
 
-const EMPTY_DELETION: AccountDeletionInput = { password: '' }
+const EMPTY_DELETION = { password: '' }
 
 function DeleteAccountModal({ onClose }: { onClose: () => void }) {
   const { m } = useI18n()
   const { deleteAccount } = useAuth()
-  const { bind, handleSubmit, isPending, error } = useForm({
+  const stepUp = useStepUp()
+  const { bind, handleSubmit, isPending, error, errorCode } = useForm({
     initialValues: EMPTY_DELETION,
-    validate: (input) => validateAccountDeletion(input, m),
-    onSubmit: deleteAccount,
+    validate: ({ password }) => ({ password: stepUp.validate(password) }),
+    onSubmit: ({ password }) => deleteAccount(stepUp.input(password)),
   })
 
   return (
@@ -31,8 +31,8 @@ function DeleteAccountModal({ onClose }: { onClose: () => void }) {
           <strong>{m.auth.account.deleteWarningStrong}</strong>
           {m.auth.account.deleteWarningAfter}
         </p>
-        <CurrentPasswordField label={m.auth.account.deletePassword} {...bind('password')} data-autofocus />
-        <ActionFeedback error={error} />
+        <StepUpPasswordField label={m.auth.account.deletePassword} {...bind('password')} data-autofocus />
+        <StepUpFeedback error={error} errorCode={errorCode} />
         <FormActions
           isPending={isPending}
           onCancel={onClose}

@@ -16,6 +16,8 @@ export const security: Messages['security'] = {
     unavailable: 'Logowanie dwuetapowe nie jest dostępne dla tego konta.',
     setUpTitle: 'Konfiguracja',
     setUpDescription: 'Potwierdź hasłem, aby rozpocząć konfigurację.',
+    setUpDescriptionWithoutPassword:
+      'Rozpocznij konfigurację. Być może najpierw potwierdzisz przez Google lub Microsoft, że to ty.',
     start: 'Rozpocznij',
     preparing: 'Przygotowywanie …',
     scanTitle: 'Zeskanuj kod QR',
@@ -49,6 +51,26 @@ export const security: Messages['security'] = {
     loginRecoveryDescription: 'Wpisz jeden ze swoich kodów odzyskiwania. Każdy kod działa tylko raz.',
     loginSubmit: 'Zaloguj się',
     backToLogin: 'Wróć do logowania',
+  },
+  signInMethods: {
+    title: 'Logowanie przez Google lub Microsoft',
+    description: 'Z połączonym kontem logujesz się bez hasła.',
+    empty: 'Nie połączono jeszcze żadnego konta.',
+    linkWith: { google: 'Połącz Google', microsoft: 'Połącz Microsoft' },
+    linkTitle: 'Połącz konto',
+    linkMessage: (provider) =>
+      `Przejdziesz do ${provider}, żeby się zalogować. Potem możesz logować się nim także tutaj.`,
+    link: 'Dalej',
+    removeTitle: 'Usuń połączenie',
+    removeMessage: (provider, email) =>
+      `Nie zalogujesz się już przez ${provider} (${email}). Połączone kalendarze zostaną.`,
+    remove: 'Usuń',
+    removing: 'Usuwanie …',
+    linkedOn: (date) => `Połączono ${date}`,
+    lastUsed: (date) => `Ostatnio użyto ${date}`,
+    linked: 'Konto zostało połączone.',
+    reauthenticated: 'Potwierdzono. Możesz kontynuować.',
+    confirmWith: { google: 'Potwierdź przez Google', microsoft: 'Potwierdź przez Microsoft' },
   },
   sessions: {
     title: 'Zalogowane urządzenia',

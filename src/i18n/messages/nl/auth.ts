@@ -30,6 +30,13 @@ export const auth: Messages['auth'] = {
     hasAccount: 'Heb je al een account?',
     loginLink: 'Inloggen',
   },
+  social: {
+    or: 'of',
+    signIn: { google: 'Inloggen met Google', microsoft: 'Inloggen met Microsoft' },
+    signUp: { google: 'Registreren met Google', microsoft: 'Registreren met Microsoft' },
+    redirecting: 'Doorsturen …',
+    connectCalendars: 'Ook mijn agenda’s koppelen',
+  },
   forgot: {
     title: 'Wachtwoord vergeten',
     remembered: 'Weet je het weer?',
@@ -85,6 +92,9 @@ export const auth: Messages['auth'] = {
     currentPassword: 'Huidig wachtwoord',
     newPassword: 'Nieuw wachtwoord',
     passwordChanged: 'Je wachtwoord is gewijzigd.',
+    setPasswordTitle: 'Wachtwoord instellen',
+    setPasswordDescription: 'Met een wachtwoord kun je ook inloggen met je e-mailadres.',
+    setPasswordSubmit: 'Wachtwoord instellen',
     passwordPending: 'Wijzigen …',
     passwordSubmit: 'Wachtwoord wijzigen',
     deleteTitle: 'Account verwijderen',

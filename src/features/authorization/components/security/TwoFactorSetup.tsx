@@ -6,7 +6,9 @@ import { useForm } from '../../../../hooks/useForm.ts'
 import { useI18n } from '../../../../i18n/index.ts'
 import type { SecurityActions, TwoFactorSetup as Setup } from '../../types/auth.ts'
 import { formatSecret, isTwoFactorCode, normalizeTwoFactorCode } from '../../utils/twoFactor.ts'
-import { CurrentPasswordField } from '../AuthFields.tsx'
+import { useStepUp } from '../../hooks/useStepUp.ts'
+import { StepUpFeedback } from './StepUpFeedback.tsx'
+import { StepUpPasswordField } from './StepUpPasswordField.tsx'
 import { QrCode } from './QrCode.tsx'
 import { RecoveryCodeList } from './RecoveryCodeList.tsx'
 import { TwoFactorCodeField } from './TwoFactorCodeField.tsx'
@@ -23,10 +25,11 @@ export function TwoFactorSetup({ security, onEnabled }: TwoFactorSetupProps) {
   const [setup, setSetup] = useState<Setup | null>(null)
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null)
 
+  const stepUp = useStepUp()
   const start = useForm({
     initialValues: { password: '' },
-    validate: ({ password }) => (password ? {} : { password: m.auth.validation.passwordRequired }),
-    onSubmit: async ({ password }) => setSetup(await security.startTwoFactorSetup(password)),
+    validate: ({ password }) => ({ password: stepUp.validate(password) }),
+    onSubmit: async ({ password }) => setSetup(await security.startTwoFactorSetup(stepUp.input(password))),
   })
 
   const confirm = useForm({
@@ -72,10 +75,13 @@ export function TwoFactorSetup({ security, onEnabled }: TwoFactorSetupProps) {
     )
 
   return (
-    <PageSection title={text.setUpTitle} description={text.setUpDescription}>
+    <PageSection
+      title={text.setUpTitle}
+      description={stepUp.needsPassword ? text.setUpDescription : text.setUpDescriptionWithoutPassword}
+    >
       <Form onSubmit={start.handleSubmit}>
-        <CurrentPasswordField {...start.bind('password')} autoFocus />
-        <ActionFeedback error={start.error} />
+        <StepUpPasswordField {...start.bind('password')} autoFocus />
+        <StepUpFeedback error={start.error} errorCode={start.errorCode} />
         <FormActions isPending={start.isPending} submitLabel={text.start} pendingLabel={text.preparing} />
       </Form>
     </PageSection>

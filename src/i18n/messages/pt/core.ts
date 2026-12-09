@@ -104,6 +104,16 @@ export const errors: Messages['errors'] = {
   oauthScopeMissing: 'Permita o acesso aos seus calendários.',
   oauthAccountMismatch: 'Entre com a conta que estava conectada antes.',
   oauthExpired: 'O acesso expirou ou foi revogado. Conecte a conta de novo.',
+  providerApiDisabled:
+    'O Google ou a Microsoft recusou o acesso porque a interface de calendário não está ativada para este app. Entre em contato com o operador.',
+  oauthAccountExists:
+    'Já existe uma conta com este endereço de e-mail. Entre com sua senha e vincule a conta nas configurações, em “Segurança”.',
+  oauthEmailUnverified: 'O provedor não confirmou este endereço de e-mail. Cadastre-se com e-mail e senha.',
+  oauthNoAccount: 'Não existe conta para este login e não é possível criar contas novas no momento.',
+  oauthIdentityTaken: 'Esta conta já está vinculada a outro usuário.',
+  tooManyIdentities: 'Você pode vincular no máximo 10 contas.',
+  lastSignInMethod: 'Esta é sua única forma de entrar. Defina uma senha ou vincule outra conta primeiro.',
+  reauthRequired: 'Confirme primeiro que é você.',
   recurrenceUnsupported: 'Este calendário não aceita este tipo de repetição.',
   tooManyBookingPages: 'Um calendário pode ter no máximo 10 páginas de reserva.',
   bookingPageNotFound: 'Esta página de reserva não existe ou foi desativada.',

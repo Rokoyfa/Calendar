@@ -166,7 +166,12 @@
         "twoFactor": {
           "type": "boolean",
           "default": true,
-          "description": "Two-factor sign-in with codes from an authenticator app, for accounts with a password. Adds the page /two-factor and asks for the code after the password. Needs the /auth/two-factor endpoints; not available in local mode or with getUserToken."
+          "description": "Two-factor sign-in with codes from an authenticator app. Adds the page /two-factor and asks for the code after the password or after signing in with Google or Microsoft. Needs the /auth/two-factor endpoints; not available in local mode or with getUserToken."
+        },
+        "socialSignIn": {
+          "type": "boolean",
+          "default": true,
+          "description": "Signing in and signing up with Google or Microsoft, with an option to connect the calendars of that account right away, and linking these accounts under Settings › Security. Remote mode with the password sign-in only, needs GET /auth/oauth-providers and POST /auth/oauth."
         },
         "externalCalendars": {
           "type": "boolean",

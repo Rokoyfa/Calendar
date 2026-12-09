@@ -22,6 +22,6 @@ export {
   type CaldavObject,
   type CalendarProvider,
   type CreatedAppPassword,
-  type OAuthProvider,
   type OAuthStart,
 } from './utils/caldav.ts'
+export type { OAuthProvider } from '../../utils/oauth.ts'

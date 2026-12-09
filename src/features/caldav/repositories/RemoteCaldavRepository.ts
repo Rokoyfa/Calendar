@@ -5,13 +5,12 @@ import {
   parseCaldavCalendar,
   parseCaldavObject,
   parseCaldavObjects,
-  parseAuthorizationUrl,
-  parseOAuthProviders,
   type OAuthStart,
   type CaldavAccountChanges,
   type CaldavAccountInput,
   type CaldavCalendarChanges,
 } from '../utils/caldav.ts'
+import { parseAuthorizationUrl, parseOAuthProviders } from '../../../utils/oauth.ts'
 import type { CaldavRepository } from '../../storage/index.ts'
 import { requireValue } from '../../../utils/parse.ts'
 

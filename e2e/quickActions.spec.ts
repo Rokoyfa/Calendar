@@ -130,7 +130,7 @@ test('lists the keyboard shortcuts', async ({ browser }) => {
 test('switches the period with a swipe', async ({ browser }) => {
   const user = await createUser('Anna')
   const page = await openAs(browser, user)
-  await showView(page, 'Woche')
+  await showView(page, 'Monat')
   const title = page.locator('.headerTitleButton')
   const before = await title.textContent()
   await swipe(page, -150)

@@ -16,6 +16,8 @@ export const security: Messages['security'] = {
     unavailable: 'Für dieses Konto gibt es keine Zwei-Faktor-Anmeldung.',
     setUpTitle: 'Einrichten',
     setUpDescription: 'Bestätige mit deinem Passwort, um die Einrichtung zu starten.',
+    setUpDescriptionWithoutPassword:
+      'Starte die Einrichtung. Eventuell bestätigst du vorher mit Google oder Microsoft, dass du es bist.',
     start: 'Einrichtung starten',
     preparing: 'Wird vorbereitet …',
     scanTitle: 'QR-Code scannen',
@@ -49,6 +51,26 @@ export const security: Messages['security'] = {
     loginRecoveryDescription: 'Gib einen deiner Wiederherstellungscodes ein. Jeder Code funktioniert nur einmal.',
     loginSubmit: 'Anmelden',
     backToLogin: 'Zurück zur Anmeldung',
+  },
+  signInMethods: {
+    title: 'Anmelden mit Google oder Microsoft',
+    description: 'Mit einem verknüpften Konto meldest du dich ohne Passwort an.',
+    empty: 'Noch kein Konto verknüpft.',
+    linkWith: { google: 'Google verknüpfen', microsoft: 'Microsoft verknüpfen' },
+    linkTitle: 'Konto verknüpfen',
+    linkMessage: (provider) =>
+      `Du wirst zu ${provider} weitergeleitet und meldest dich dort an. Danach kannst du dich auch damit bei uns anmelden.`,
+    link: 'Weiter',
+    removeTitle: 'Verknüpfung entfernen',
+    removeMessage: (provider, email) =>
+      `Du kannst dich dann nicht mehr mit ${provider} (${email}) anmelden. Verbundene Kalender bleiben erhalten.`,
+    remove: 'Entfernen',
+    removing: 'Wird entfernt …',
+    linkedOn: (date) => `Verknüpft am ${date}`,
+    lastUsed: (date) => `Zuletzt genutzt am ${date}`,
+    linked: 'Das Konto wurde verknüpft.',
+    reauthenticated: 'Bestätigt. Du kannst jetzt fortfahren.',
+    confirmWith: { google: 'Mit Google bestätigen', microsoft: 'Mit Microsoft bestätigen' },
   },
   sessions: {
     title: 'Angemeldete Geräte',

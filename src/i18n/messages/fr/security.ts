@@ -16,6 +16,8 @@ export const security: Messages['security'] = {
     unavailable: 'La connexion en deux étapes n’est pas disponible pour ce compte.',
     setUpTitle: 'Configurer',
     setUpDescription: 'Confirmez avec votre mot de passe pour commencer la configuration.',
+    setUpDescriptionWithoutPassword:
+      'Commencez la configuration. Il se peut que vous deviez d’abord confirmer votre identité avec Google ou Microsoft.',
     start: 'Commencer',
     preparing: 'Préparation …',
     scanTitle: 'Scanner le code QR',
@@ -50,6 +52,26 @@ export const security: Messages['security'] = {
     loginRecoveryDescription: 'Saisissez l’un de vos codes de récupération. Chaque code ne fonctionne qu’une fois.',
     loginSubmit: 'Se connecter',
     backToLogin: 'Retour à la connexion',
+  },
+  signInMethods: {
+    title: 'Connexion avec Google ou Microsoft',
+    description: 'Avec un compte associé, vous vous connectez sans mot de passe.',
+    empty: 'Aucun compte associé pour le moment.',
+    linkWith: { google: 'Associer Google', microsoft: 'Associer Microsoft' },
+    linkTitle: 'Associer un compte',
+    linkMessage: (provider) =>
+      `Vous serez redirigé vers ${provider} pour vous connecter. Ensuite, vous pourrez aussi l’utiliser pour vous connecter ici.`,
+    link: 'Continuer',
+    removeTitle: 'Supprimer l’association',
+    removeMessage: (provider, email) =>
+      `Vous ne pourrez plus vous connecter avec ${provider} (${email}). Les calendriers connectés sont conservés.`,
+    remove: 'Supprimer',
+    removing: 'Suppression …',
+    linkedOn: (date) => `Associé le ${date}`,
+    lastUsed: (date) => `Dernière utilisation le ${date}`,
+    linked: 'Le compte a été associé.',
+    reauthenticated: 'Confirmé. Vous pouvez continuer.',
+    confirmWith: { google: 'Confirmer avec Google', microsoft: 'Confirmer avec Microsoft' },
   },
   sessions: {
     title: 'Appareils connectés',

@@ -120,9 +120,13 @@
     // The backend must refuse POST /auth/register as well.
     "registration": true,
 
-    // Two-factor sign-in with codes from an authenticator app, for accounts with a password: the page
-    // /two-factor and a code step after the password. Needs the /auth/two-factor endpoints.
+    // Two-factor sign-in with codes from an authenticator app: the page /two-factor and a code step after
+    // the password or after signing in with Google or Microsoft. Needs the /auth/two-factor endpoints.
     "twoFactor": true,
+
+    // Signing in and up with Google or Microsoft, optionally connecting that account's calendars right away,
+    // and linking these accounts under Settings › Security. Needs GET /auth/oauth-providers and POST /auth/oauth.
+    "socialSignIn": true,
 
     // Subscribing to calendars of other services (.ics addresses), shown read-only next to the own ones.
     // Needs the /external-calendars endpoints.

@@ -5,8 +5,8 @@ import type {
   CaldavAccountInput,
   CaldavCalendar,
   CaldavCalendarChanges,
-  OAuthProvider,
 } from '../utils/caldav.ts'
+import type { OAuthProvider } from '../../../utils/oauth.ts'
 
 export type CaldavCalendarEntry = CaldavCalendar & { accountId: string; accountName: string }
 

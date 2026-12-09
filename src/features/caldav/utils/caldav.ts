@@ -1,6 +1,7 @@
 import { addDaysToISODate } from '../../../utils/date.ts'
 import { isEventColor, type CalendarEvent, type EventColor } from '../../../domain/event.ts'
 import { asRecord, parseList, textOrNull } from '../../../utils/parse.ts'
+import { isOAuthProvider, type OAuthProvider } from '../../../utils/oauth.ts'
 
 export const CALDAV_CALENDAR_PREFIX = 'caldav:'
 export const MAX_CALDAV_ACCOUNTS = 5
@@ -9,11 +10,6 @@ export const CALDAV_NAME_MAX_LENGTH = 80
 export const CALDAV_URL_MAX_LENGTH = 2000
 export const CALDAV_USERNAME_MAX_LENGTH = 255
 export const CALDAV_PASSWORD_MAX_LENGTH = 500
-export const OAUTH_PROVIDERS = ['google', 'microsoft'] as const
-export const OAUTH_RESULT_PARAM = 'caldavOAuth'
-export const OAUTH_CONNECTED = 'connected'
-
-export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number]
 
 export type CalendarProvider = 'caldav' | OAuthProvider
 
@@ -112,19 +108,6 @@ export const parseCaldavAccount = (value: unknown): CaldavAccount | null => {
 }
 
 export const parseCaldavAccounts = (value: unknown) => parseList(value, parseCaldavAccount)
-
-export const isOAuthProvider = (value: unknown): value is OAuthProvider =>
-  OAUTH_PROVIDERS.includes(value as OAuthProvider)
-
-export const parseOAuthProviders = (value: unknown): OAuthProvider[] =>
-  Array.isArray(value) ? OAUTH_PROVIDERS.filter((provider) => value.includes(provider)) : []
-
-export const parseAuthorizationUrl = (value: unknown) => {
-  const url = textOrNull(asRecord(value).url)
-  if (!url || !URL.canParse(url)) return null
-  const { protocol } = new URL(url)
-  return protocol === 'https:' || protocol === 'http:' ? url : null
-}
 
 export const parseCaldavObject = (value: unknown): CaldavObject | null => {
   const record = asRecord(value)

@@ -39,8 +39,17 @@ Angemeldet zeigt `/settings` zusätzlich:
 - **E-Mail-Adresse:** Status „Bestätigt“ oder „Nicht bestätigt“, Bestätigungslink erneut senden
 - **Passwort ändern:** aktuelles Passwort und neues Passwort zweimal. Das neue muss sich vom aktuellen unterscheiden.
 - **Konto löschen:** Bestätigung im Fenster mit Passwort, danach zurück zum Kalender (abgemeldet)
+- **Ohne Passwort** (`hasPassword: false`, nach Anmeldung mit Google oder Microsoft): `PasswordSection` zeigt **Passwort festlegen** ohne aktuelles Passwort. Wo sonst das Passwort abgefragt wird, blendet `StepUpPasswordField` das Feld aus (`useStepUp` liefert Prüfung und Eingabe); antwortet das Backend mit `reauthRequired`, zeigt `StepUpFeedback` über `ReauthPrompt` **Mit Google bestätigen** bzw. **Mit Microsoft bestätigen** für die verknüpften Anbieter.
 
-Der Tab **Sicherheit** (nur mit Passwort-Anmeldung) zeigt den Stand der Zwei-Faktor-Anmeldung mit Link auf `/two-factor` und die angemeldeten Geräte (`SessionsSection.tsx`): Browser und System aus dem User-Agent, letzte Nutzung, gekürzte IP, einzeln oder alle anderen abmelden. Code: `features/authorization/components/security/`.
+Der Tab **Sicherheit** (nur mit Passwort-Anmeldung) zeigt mit `socialSignIn` die verknüpften Google- und Microsoft-Konten (`SignInMethodsSection.tsx`, Verknüpfen und Entfernen im Fenster mit Passwort), den Stand der Zwei-Faktor-Anmeldung mit Link auf `/two-factor` und die angemeldeten Geräte (`SessionsSection.tsx`): Browser und System aus dem User-Agent, letzte Nutzung, gekürzte IP, einzeln oder alle anderen abmelden. Code: `features/authorization/components/security/`.
+
+## Anmeldung mit Google und Microsoft
+
+- **Schalter** `socialSignIn`; `AuthProvider` gibt `social` (aus `RemoteAuthRepository.social`) nur bei Passwort-Anmeldung weiter, mit `getUserToken` und lokal gibt es nichts davon.
+- **Seiten:** `SocialSignIn.tsx` steht unter den Formularen von `/login` und `/register`, lädt `GET /auth/oauth-providers` und startet mit `POST /auth/oauth` (`purpose: 'signIn'`, `calendars` aus dem Häkchen, nur mit `caldavAccounts`). Die Rückkehradresse ist immer `/login` mit dem Weiterleitungsziel, gebaut von `useOAuthRedirect` (`hooks/`, auch von `CaldavProvider` genutzt) über `buildHostLink`.
+- **Ergebnis:** `useUrlResult` (`hooks/`) liest `signIn` aus der Adresse und entfernt es. Bei Erfolg ist die Sitzung schon da, `AuthGate` leitet weiter; steht dabei `caldavOAuth` mit einem Fehler in der Adresse, geht es zu den Kalender-Konten, die den Fehler zeigen. `twoFactor` öffnet `TwoFactorLoginStep` ohne `challenge` (sie kommt als Cookie). Fehlercodes zeigt `SocialSignIn` unter den Knöpfen. `linked` und `reauthenticated` zeigt `SocialResultNotice` in Konto, Sicherheit und auf `/two-factor`.
+- **Gemeinsam:** `OAUTH_PROVIDERS`, `parseOAuthProviders`, `parseAuthorizationUrl` und die Namen der Adressparameter liegen in `utils/oauth.ts`.
+- **TestBE:** Die Testseite unter `/dev/oauth/authorize` fragt E-Mail-Adresse, Name und „Email verified“ ab, so lassen sich auch neue und unbestätigte Konten testen.
 
 ## Zwei-Faktor-Anmeldung
 
