@@ -2,7 +2,7 @@
 
 All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
-## 3.2.0 – unreleased
+## 3.2.0 – 2026-12-10
 
 ### Upgrading from 3.1
 
