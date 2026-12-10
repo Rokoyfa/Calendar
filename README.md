@@ -13,7 +13,8 @@ An embeddable calendar for React apps and any other website. It runs in three wa
 - Day, week, month, year and agenda views on desktop and phone
 - Moving and resizing events with the mouse or by holding a finger on them
 - A preview on click and a quick entry right in the grid
-- Recurring and all-day events, time zones, reminders, locations, links and attachments
+- Recurring and all-day events, time zones with an optional second time column, reminders, locations, links and attachments
+- Google Meet and Microsoft Teams links for events, created only when asked for
 - Categories with a filter, public holidays for over 200 countries, search, undo and a trash
 - Templates, printing, overlap warnings and keyboard shortcuts
 - A short tour for new users
@@ -32,18 +33,21 @@ An embeddable calendar for React apps and any other website. It runs in three wa
 - Booking pages where others book a free time, confirmed by email
 - Scheduling polls, finding a common time from the busy times of a team, and sharing the personal calendar with chosen people, who see busy time or the events you mark as visible
 - Read-only mode and public links
+- Announcements of the host for all users, such as a livestream, shown read-only in every calendar
+- An away status that pauses emails and push notifications of team calendars and sends a summary afterwards
 
 **Sync and accounts**
 
-- Two-way sync with other calendar apps over CalDAV, iCalendar import and export, subscription links and subscribed calendars
-- The calendar's own accounts with email confirmation, two-factor sign-in and a list of signed-in devices, or sign-in through your page
+- Google and Outlook calendars with one sign-in, and other calendar apps over CalDAV, all in both directions
+- iCalendar import and export, subscription links and subscribed calendars
+- The calendar's own accounts with email confirmation, sign-in with Google or Microsoft, two-factor sign-in and a list of signed-in devices, or sign-in through your page
 - A daily overview by email, push notifications and installation as an app
 - A data export and fixed retention periods for privacy
 
 **For your page**
 
 - English, German, French, Spanish, Italian, Dutch, Polish and Portuguese built in, more through your own texts
-- Styles isolated in a Shadow DOM, built for WCAG 2.2 AA
+- Styles isolated in a Shadow DOM, built for WCAG 2.2 AA, no inline scripts or styles for a strict Content-Security-Policy
 - Your page can steer it (`goToDate()`, `setView()`, `openEvent()`, `createEvent()`) and match it to your design with CSS variables
 - Every optional feature can be switched off, and your backend only needs the endpoints of the features that are on
 
@@ -112,9 +116,31 @@ Commented example files with every option: [`demo/calendar.config.yaml`](demo/ca
 
 **With a tenant** most settings come from the backend instead, and the calendar only starts once the host has stored its imprint and privacy policy there.
 
-## Updating from 2.x
+## Updating
 
-Version 3 changes three things for existing pages: a click on an event opens a preview and a click in the grid the quick entry, several new features are on by default and need endpoints of their own, and tenants need legal links and accepted terms. Details and how to keep the old behaviour are at the top of the [CHANGELOG](CHANGELOG.md).
+The calendar follows [Semantic Versioning](https://semver.org/). Every version in the [CHANGELOG](CHANGELOG.md) starts with **Upgrading from …**: what your page, your backend or your own adapters have to do. Read these sections for every version you skip.
+
+**Within 3.x** a page usually keeps working without changes; the few exceptions are listed in the table below and in the CHANGELOG. A minor version may bring new features that are on by default and need new endpoints. A backend without them keeps working: the calendar shows no buttons for the missing feature, or a short hint. To hide a feature from the start, turn it off:
+
+```html
+<calendar-widget feature-meeting-links="false"></calendar-widget>
+```
+
+```tsx
+<Calendar features={{ meetingLinks: false }} />
+```
+
+The REST contract carries the matching version in `info.version` of [`api/openapi.yaml`](api/openapi.yaml), so you can see which version your backend serves. With a tenant of the public Calverdo backend there is nothing to do: the backend is always up to date.
+
+| Version | What changes |
+| --- | --- |
+| 3.3 | Online meetings (`meetingLinks`): `meeting` on events, meeting permission for Google and Microsoft accounts |
+| 3.2 | Host events (`hostEvents`), sign-in with Google and Microsoft (`socialSignIn`). For your page: with `tenant` and without `apiBaseUrl` the calendar talks to `https://api.calverdo.com/v3`, own backends for several tenants set `apiBaseUrl`. For own auth adapters: `startTwoFactorSetup` and `renewRecoveryCodes` take `{ password? }` |
+| 3.1 | Away (`absence`), Google and Outlook calendar accounts, a second time zone in the preferences |
+
+**From 2.x to 3** three things change for existing pages: a click on an event opens a preview and a click in the grid the quick entry, several new features are on by default and need endpoints of their own (push, free/busy, polls, templates), and tenants need legal links and accepted terms. Details and how to keep the old behaviour are under [3.0.0 in the CHANGELOG](CHANGELOG.md#300--2026-12-03).
+
+**Pinning a version:** the CDN address with `@3` always loads the newest 3.x. To update only when you decide, pin it, for example `@rokoyfa/calendar@3.3.0`, and with npm use `npm install @rokoyfa/calendar@3.3.0`.
 
 ## Documentation
 
