@@ -2,6 +2,16 @@
 
 All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.3.1 – 2026-12-10
+
+### Upgrading from 3.3
+
+- Nothing to do for pages and backends. The REST contract stays version 3.3; it now also states that disconnecting a Google or Microsoft account or deleting the user removes the online meetings of that account from all events.
+
+### Changed
+
+- The README has a reworked **Updating** section with what changes per 3.x version and how to pin a version, and its feature list covers everything up to 3.3
+
 ## 3.3.0 – 2026-12-10
 
 ### Upgrading from 3.2
