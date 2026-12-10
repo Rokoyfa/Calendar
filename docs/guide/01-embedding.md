@@ -53,6 +53,27 @@ import { Calendar } from '@rokoyfa/calendar'
 - **Several calendars** on one page are independent, each with its own view and dialogs. In local mode they share the browser's storage.
 - **Address bar.** By default (`routing: memory`) the calendar never touches the address of your page.
 
+## Content-Security-Policy
+
+The calendar runs without inline scripts, inline styles or `eval`, so it works with a strict policy. Its styles are constructed style sheets, which `style-src` does not restrict. Allow:
+
+| Directive | Value | Why |
+| --- | --- | --- |
+| `script-src` | your origin, or `https://cdn.jsdelivr.net` with the CDN script | the script and the parts it loads on demand |
+| `connect-src` | the backend, for example `https://api.calverdo.com wss://api.calverdo.com` | requests and live updates |
+| `img-src` | `'self' data:` | Google and Microsoft logos and the QR code for two-factor sign-in |
+| `worker-src` | `'self'` | only with push messages or the installable app |
+
+Google and Microsoft sign-in only navigates the page to the provider and back, which needs no entry. The calendar's own website ships this policy:
+
+```
+default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self';
+connect-src 'self' https://api.calverdo.com wss://api.calverdo.com; worker-src 'self'; manifest-src 'self';
+frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+```
+
+`vite preview` sends it for the website, built by `src/config/csp.ts` from the configured API address. The end-to-end tests fail on every violation of it.
+
 ---
 
 [Contents](../../DEVELOPER_GUIDE.md) · [Next →](02-options.md)

@@ -20,7 +20,13 @@ All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning
 
 ### Changed
 
+- The calendar needs no inline scripts or styles; [Embedding](docs/guide/01-embedding.md#content-security-policy) lists the Content-Security-Policy for host pages, and the website sends it.
 - A tenant of the public Calverdo backend only needs its id: `<calendar-widget tenant="acme"></calendar-widget>`
+
+### Fixed
+
+- Printing works under a strict Content-Security-Policy: the print view no longer uses inline styles.
+- A notification that arrives while the list is loading no longer disappears until the next reload.
 
 ## 3.1.0 – 2026-12-04
 

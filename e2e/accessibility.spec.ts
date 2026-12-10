@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import {
+  addDays,
   api,
   createTeamCalendar,
   createUser,
@@ -11,6 +12,7 @@ import {
   showView,
   test,
   today,
+  uniqueEmail,
 } from './helpers.ts'
 
 test.describe.configure({ timeout: 120_000 })
@@ -135,5 +137,76 @@ test('the settings pages are accessible', async ({ browser }) => {
   await page.goto('/calendars/new')
   await expect(page.locator('h1, h2').first()).toBeVisible()
   await audit(page, 'create calendar')
+  verify()
+})
+
+test('the public pages and the account pages are accessible', async ({ browser, page }) => {
+  const { audit, verify } = auditor()
+  const anna = await createUser('Anna')
+  const { data: calendars } = await api<{ id: string }[]>(anna, 'GET', '/calendars')
+  await api(anna, 'POST', '/events', eventInput('personal', { title: 'Öffentlich' }))
+  const { data: share } = await api<{ token: string }>(anna, 'POST', `/calendars/${calendars[0].id}/share`)
+  const { data: booking } = await api<{ token: string }>(anna, 'POST', `/calendars/${calendars[0].id}/booking-pages`, {
+    title: 'Sprechstunde',
+    durationMinutes: 30,
+    timeZone: 'Europe/Berlin',
+    minNoticeMinutes: 0,
+    hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, start: '10:00', end: '11:00' })),
+  })
+  const { data: poll } = await api<{ token: string }>(anna, 'POST', '/polls', {
+    calendarId: 'personal',
+    title: 'Treffen',
+    durationMinutes: 30,
+    timeZone: 'Europe/Berlin',
+    options: [1, 2].map((days) => ({ date: addDays(today(), days), start: '09:00' })),
+  })
+
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto('/login')
+    await expect(page.getByRole('button', { name: 'Mit Google anmelden' })).toBeVisible()
+    await audit(page, `${scheme} login with Google and Microsoft`)
+    await page.goto('/forgot-password')
+    await expect(page.locator('h1, h2').first()).toBeVisible()
+    await audit(page, `${scheme} forgot password`)
+    await page.goto(`/shared/${share.token}`)
+    await expect(page.getByText('Öffentlich').first()).toBeVisible()
+    await audit(page, `${scheme} shared calendar`)
+    await page.goto(`/book/${booking.token}`)
+    await expect(page.getByRole('heading', { name: 'Sprechstunde' })).toBeVisible()
+    await audit(page, `${scheme} booking page`)
+    await page.goto(`/poll/${poll.token}`)
+    await expect(page.getByRole('heading', { name: 'Treffen' })).toBeVisible()
+    await audit(page, `${scheme} poll page`)
+  }
+
+  const account = await openAs(browser, anna)
+  await account.goto('/two-factor')
+  await expect(account.locator('h1, h2').first()).toBeVisible()
+  await audit(account, 'two-factor page')
+  await account.goto('/settings?tab=security')
+  await account.getByRole('button', { name: 'Google verknüpfen' }).click()
+  await expect(account.getByRole('dialog', { name: 'Konto verknüpfen' })).toBeVisible()
+  await audit(account, 'link account dialog')
+  await account.keyboard.press('Escape')
+  await account.goto('/settings?tab=account')
+  await account.getByRole('button', { name: 'Konto löschen …' }).click()
+  await expect(account.getByRole('dialog')).toBeVisible()
+  await audit(account, 'delete account dialog')
+  await account.keyboard.press('Escape')
+  await account.goto('/')
+  await account.locator('.notificationButton').click()
+  await expect(account.locator('.notificationPanel, [popover]:popover-open').first()).toBeVisible()
+  await audit(account, 'notifications')
+
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/register')
+  await page.getByRole('button', { name: 'Mit Microsoft registrieren' }).click()
+  await page.getByLabel('Email', { exact: true }).fill(uniqueEmail('Mira'))
+  await page.getByRole('button', { name: 'Allow', exact: true }).click()
+  await expect(page.locator('.accountButton')).toBeVisible()
+  await page.goto('/settings?tab=security')
+  await expect(page.getByRole('heading', { name: 'Passwort festlegen' })).toBeVisible()
+  await audit(page, 'security settings without a password')
   verify()
 })

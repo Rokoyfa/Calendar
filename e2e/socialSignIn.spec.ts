@@ -18,7 +18,7 @@ const decide = async (
 const securitySection = (page: Page) =>
   page.locator('section', { has: page.getByRole('heading', { name: 'Anmelden mit Google oder Microsoft' }) })
 
-test('signs up with Google and connects the calendars right away', async ({ page }) => {
+test('signs up with Google and connects the calendars right away', { tag: '@engines' }, async ({ page }) => {
   const email = uniqueEmail('Gina')
   await page.goto('/register')
   await expect(page.getByRole('checkbox', { name: 'Kalender gleich mitverbinden' })).toBeChecked()

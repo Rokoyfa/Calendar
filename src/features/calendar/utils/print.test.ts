@@ -41,7 +41,9 @@ const options = (overrides: Partial<PrintOptions> = {}): PrintOptions => ({
 
 describe('buildPrintDocument', () => {
   it('lists the days with events, escapes text and leaves out an end at midnight', () => {
-    const html = buildPrintDocument(options())
+    const { html, css } = buildPrintDocument(options())
+    expect(html).not.toMatch(/<style|style=/)
+    expect(css).toMatch(/\.c-[0-9a-f]{6} \{ background: #[0-9a-f]{6}; \}/)
     expect(html).toContain('<strong>&#60;Training&#62;</strong> · Halle 2 · Verein')
     expect(html).toContain('10:00–11:30')
     expect(html).toContain('22:00–')
@@ -50,7 +52,7 @@ describe('buildPrintDocument', () => {
   })
 
   it('says when there is nothing to print', () => {
-    expect(buildPrintDocument(options({ occurrences: [], holidays: new Map() }))).toContain('Keine Termine.')
+    expect(buildPrintDocument(options({ occurrences: [], holidays: new Map() })).html).toContain('Keine Termine.')
   })
 
   it('draws a grid for the month view', () => {
@@ -58,7 +60,7 @@ describe('buildPrintDocument', () => {
       { length: 35 },
       (_, index) => `2026-${index < 30 ? '11' : '12'}-${String((index % 30) + 1).padStart(2, '0')}`,
     )
-    const html = buildPrintDocument(options({ view: 'month', dates }))
+    const { html } = buildPrintDocument(options({ view: 'month', dates }))
     expect(html).toContain('<table class="month">')
     expect(html.match(/<tr>/g)).toHaveLength(6)
   })

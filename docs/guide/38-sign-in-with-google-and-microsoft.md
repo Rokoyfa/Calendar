@@ -30,7 +30,7 @@ The provider returns to the callback, which redirects to the page the sign-in st
 
 The backend uses PKCE, a single-use `state` valid for 10 minutes, a `nonce` and a cookie that binds the sign-in to the browser it started in. Return addresses must belong to an allowed origin. Sign-ins without calendars keep no provider tokens; the backend keeps only the link to the provider account and its email address. Details are in the [REST contract](../../api/openapi.yaml).
 
-The buttons show the official Google and Microsoft logos, embedded as `data:` images; a Content-Security-Policy on your page needs `img-src data:`.
+The buttons show the official Google and Microsoft logos, embedded as `data:` images; a Content-Security-Policy on your page needs `img-src data:` (see [Embedding](01-embedding.md#content-security-policy)).
 
 Not available in local mode and with `getUserToken`, where the host signs users in. Turn it off with `features: { socialSignIn: false }`; tenants can turn it off for their users in the dashboard.
 

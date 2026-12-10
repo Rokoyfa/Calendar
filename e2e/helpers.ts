@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { test as base, expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
-import { API_URL } from './env.ts'
+import { API_URL, APP_URL } from './env.ts'
 
 export const PASSWORD = 'Passwort123!'
 
@@ -39,12 +39,20 @@ export const createUser = async (name: string): Promise<TestUser> => {
 }
 
 const openPages = new Set<Page>()
+const policyViolations: string[] = []
+
+const watchPolicy = (page: Page) =>
+  page.on('console', (message) => {
+    if (page.url().startsWith(APP_URL) && /Content[- ]Security[- ]Policy/i.test(message.text()))
+      policyViolations.push(message.text())
+  })
 
 export const newPageAs = async (browser: Browser, user: TestUser, options: BrowserContextOptions = {}) => {
   const context = await browser.newContext({ acceptDownloads: true, ...options })
   const [name, value] = user.cookie.split('=')
   await context.addCookies([{ name, value, domain: 'localhost', path: '/' }])
   const page = await context.newPage()
+  watchPolicy(page)
   openPages.add(page)
   return page
 }
@@ -70,13 +78,16 @@ const closeOpenPages = async () => {
 
 export const test = base.extend<{ page: Page; closesOpenPages: void }>({
   page: async ({ page }, provide) => {
+    watchPolicy(page)
     await provide(page)
     await leave(page)
   },
   closesOpenPages: [
     async ({}, provide) => {
+      policyViolations.length = 0
       await provide()
       await closeOpenPages()
+      expect(policyViolations, 'Content-Security-Policy violations').toEqual([])
     },
     { auto: true },
   ],

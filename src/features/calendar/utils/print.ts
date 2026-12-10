@@ -34,6 +34,13 @@ const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.
 
 const colorOf = (color: string) => PRESET_COLORS[color] ?? (/^#[0-9a-f]{6}$/i.test(color) ? color : PRESET_COLORS.blue)
 
+const colorClass = (hex: string) => `c-${hex.slice(1).toLowerCase()}`
+
+const colorRules = (occurrences: readonly EventOccurrence[]) =>
+  [...new Set(occurrences.map((occurrence) => colorOf(occurrence.color).toLowerCase()))]
+    .map((hex) => `.${colorClass(hex)} { background: ${hex}; }`)
+    .join('\n')
+
 const onDate = (occurrences: readonly EventOccurrence[], date: string) =>
   occurrences
     .filter(
@@ -56,7 +63,7 @@ const timeOf = (occurrence: EventOccurrence, date: string, { format, texts }: Pr
 const eventLine = (occurrence: EventOccurrence, date: string, options: PrintOptions, withDetails: boolean) => {
   const calendar = options.calendarName(occurrence.calendarId)
   const details = withDetails ? [occurrence.location, calendar].filter((part): part is string => Boolean(part)) : []
-  return `<li><span class="dot" style="background:${colorOf(occurrence.color)}"></span><span class="time">${escape(
+  return `<li><span class="dot ${colorClass(colorOf(occurrence.color))}"></span><span class="time">${escape(
     timeOf(occurrence, date, options),
   )}</span> <strong>${escape(occurrence.title)}</strong>${details.map((part) => ` · ${escape(part)}`).join('')}</li>`
 }
@@ -131,9 +138,13 @@ table.month { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .month li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 `
 
-export const buildPrintDocument = (options: PrintOptions) =>
-  `<!doctype html><html lang="${escape(options.language)}"><head><meta charset="utf-8"><title>${escape(
+export type PrintDocument = { html: string; css: string }
+
+export const buildPrintDocument = (options: PrintOptions): PrintDocument => ({
+  html: `<!doctype html><html lang="${escape(options.language)}"><head><meta charset="utf-8"><title>${escape(
     options.title,
-  )}</title><style>${STYLE}</style></head><body><header><h1>${escape(options.title)}</h1>${
+  )}</title></head><body><header><h1>${escape(options.title)}</h1>${
     options.subtitle ? `<p class="subtitle">${escape(options.subtitle)}</p>` : ''
-  }</header>${options.view === 'month' ? monthBody(options) : listBody(options)}</body></html>`
+  }</header>${options.view === 'month' ? monthBody(options) : listBody(options)}</body></html>`,
+  css: `${STYLE}\n${colorRules(options.occurrences)}`,
+})
