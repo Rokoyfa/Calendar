@@ -389,7 +389,8 @@ paths:
       summary: Delete account
       description: |
         Deletes the account, sessions, preferences, linked sign-in accounts, the personal team and teams the user was
-        alone in. Confirmed as in `StepUp`.
+        alone in. Online meetings created with the user's Google or Microsoft accounts are removed from all events,
+        Teams meetings are deleted at Microsoft. Confirmed as in `StepUp`.
       requestBody:
         required: true
         content:
@@ -1977,7 +1978,8 @@ paths:
       summary: Disconnect an account
       description: |
         Removes the account and the copies of its calendars. Nothing is deleted on the other server. For Google the
-        backend also revokes the access.
+        backend also revokes the access. Online meetings created with the account are removed from all events and
+        trash entries first; Teams meetings are deleted at Microsoft.
       responses:
         '204': { description: Disconnected }
         '401': { $ref: '#/components/responses/Problem' }
@@ -4353,6 +4355,7 @@ components:
             are only created when asked for, never automatically. Errors: `404` for foreign or unknown accounts,
             `409 meetingUnsupported` or `meetingScopeMissing`, `502 meetingFailed`. A Teams meeting that no event and no
             trash entry uses any more is deleted at Microsoft; Google Meet spaces cannot be deleted and expire at Google.
+            Disconnecting the account or deleting its user removes its meetings from all events.
     EventMeeting:
       type: object
       required: [provider, accountId, joinUrl]

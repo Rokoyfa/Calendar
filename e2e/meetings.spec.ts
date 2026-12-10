@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { api, createUser, eventInput, expect, openAs, openEvent, test, type TestUser } from './helpers.ts'
+import { api, createUser, eventInput, expect, openAs, openEvent, PASSWORD, test, type TestUser } from './helpers.ts'
 
 type Account = { id: string; provider: string; meetings: string | null; calendars: { id: string }[] }
 
@@ -41,6 +41,27 @@ const flip = async (toggle: Locator, checked: boolean) => {
   await toggle.focus()
   await toggle.press('Space')
   await expect(toggle).toBeChecked({ checked })
+}
+
+const deletedMeetings = async () => (await api<{ deleted: string[] }>(null, 'GET', '/dev/oauth/meetings')).data.deleted
+
+const meetingIdOf = (joinUrl: string) => joinUrl.split('/').pop()!
+
+const withTeamsMeeting = async (page: Page, user: TestUser) => {
+  await connect(page, 'Mit Microsoft verbinden')
+  await unlock(page, 'Outlook')
+  const accounts = (await api<Account[]>(user, 'GET', '/caldav-accounts')).data
+  const microsoft = accounts.find((account) => account.provider === 'microsoft')!
+  const calendarId = (await api<{ id: string }[]>(user, 'GET', '/calendars')).data[0].id
+  const created = await api<StoredEvent>(
+    user,
+    'POST',
+    '/events',
+    eventInput(calendarId, { title: 'Planung', meeting: { accountId: microsoft.id } }),
+  )
+  expect(created.status).toBe(201)
+  expect(created.data.meeting).toMatchObject({ provider: 'microsoft', accountId: microsoft.id })
+  return { microsoft, event: created.data, meetingId: meetingIdOf(created.data.meeting!.joinUrl) }
 }
 
 const save = (dialog: Locator) => dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
@@ -106,10 +127,7 @@ test('adds an online meeting only when asked and removes it again', async ({ bro
   await expect(dialog).toBeHidden()
   const meet = (await storedEvent(user, created.data.id)).meeting!
   expect(meet).toMatchObject({ provider: 'google', accountId: google.id })
-  const teamsId = teams.joinUrl.split('/').pop()!
-  await expect
-    .poll(async () => (await api<{ deleted: string[] }>(null, 'GET', '/dev/oauth/meetings')).data.deleted)
-    .toContain(teamsId)
+  await expect.poll(deletedMeetings).toContain(meetingIdOf(teams.joinUrl))
 
   dialog = await openEvent(page, 'Planung neu')
   await dialog.getByRole('tab', { name: 'Details' }).click()
@@ -123,4 +141,43 @@ test('adds an online meeting only when asked and removes it again', async ({ bro
     'aria-label',
     /Online-Besprechung/,
   )
+})
+
+test('removing the account removes its online meetings', async ({ browser }) => {
+  test.slow()
+  const user = await createUser('Mats')
+  const page = await openAs(browser, user)
+  const { microsoft, event, meetingId } = await withTeamsMeeting(page, user)
+
+  expect((await api(user, 'DELETE', `/caldav-accounts/${microsoft.id}`)).status).toBe(204)
+  expect(await deletedMeetings()).toContain(meetingId)
+  expect((await storedEvent(user, event.id)).meeting).toBeNull()
+})
+
+test('deleting the user removes the online meetings of the user', async ({ browser }) => {
+  test.slow()
+  const user = await createUser('Mira')
+  const page = await openAs(browser, user)
+  const { meetingId } = await withTeamsMeeting(page, user)
+
+  expect((await api(user, 'DELETE', '/auth/me', { password: PASSWORD })).status).toBe(204)
+  expect(await deletedMeetings()).toContain(meetingId)
+})
+
+test('turned off online meetings show no controls', async ({ browser }) => {
+  test.slow()
+  const user = await createUser('Malte')
+  const page = await openAs(browser, user)
+  await withTeamsMeeting(page, user)
+
+  await page.goto(
+    `/e2e/harness/features.html?features=auth,caldavAccounts&path=${encodeURIComponent('/settings?tab=connections')}`,
+  )
+  await expect(card(page, 'Outlook')).toBeVisible()
+  await expect(card(page, 'Outlook').getByRole('heading', { name: 'Online-Besprechungen' })).toHaveCount(0)
+
+  await page.goto('/e2e/harness/features.html?features=auth,caldavAccounts')
+  const dialog = await meetingsTab(page)
+  await expect(dialog.getByRole('switch', { name: 'Online-Besprechung hinzufügen' })).toHaveCount(0)
+  await expect(dialog).not.toContainText('Online-Besprechung')
 })

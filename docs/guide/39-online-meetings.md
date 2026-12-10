@@ -10,6 +10,7 @@ Events can get a Google Meet or Microsoft Teams link, created with one of the us
 - Without an enabled account the details tab only shows a hint where to enable online meetings.
 - Detached occurrences of a series keep the link of the series. Moving an event to another calendar keeps its link. Duplicates get a new link of the same account.
 - Members of a team calendar see and use the link of a team event, also when another member created it; they can only create new links with their own accounts.
+- Disconnecting a Google or Microsoft account, or deleting the user, removes the links of that account from all events, also from team events.
 - Public links never show the link. Calendar feeds contain it as `CONFERENCE`, invitation mails as an own line.
 
 **For the host**
@@ -25,7 +26,7 @@ With `tenant` and the public backend everything is set up. With your own backend
 | `POST /caldav-accounts/oauth` | With `accountId` and `meetings: true` asks for the meeting permission |
 | `POST /events`, `PUT /events/{id}` | `meeting`: left out keeps the meeting, `null` removes it, `{ accountId }` creates or keeps one |
 
-Events return `meeting` as `{ provider, accountId, joinUrl }` or `null`. The backend creates Google Meet spaces (`POST /spaces`) and Teams meetings (`POST /me/onlineMeetings`) with the stored, encrypted tokens of the account; the browser never sees them. A Teams meeting that no event and no trash entry uses any more is deleted at Microsoft. Google Meet spaces cannot be deleted through the API and expire at Google. Error codes: `meetingUnsupported`, `meetingScopeMissing` and `meetingFailed`. Details are in the [REST contract](../../api/openapi.yaml).
+Events return `meeting` as `{ provider, accountId, joinUrl }` or `null`. The backend creates Google Meet spaces (`POST /spaces`) and Teams meetings (`POST /me/onlineMeetings`) with the stored, encrypted tokens of the account; the browser never sees them. A Teams meeting that no event and no trash entry uses any more is deleted at Microsoft. Disconnecting an account or deleting the user removes the meetings of that account from all events and trash entries and deletes its Teams meetings first, while the access is still valid. Google Meet spaces cannot be deleted through the API and expire at Google. Error codes: `meetingUnsupported`, `meetingScopeMissing` and `meetingFailed`. Details are in the [REST contract](../../api/openapi.yaml).
 
 Not available in local mode. Turn it off with `features: { meetingLinks: false }`; tenants can turn it off for their users in the dashboard.
 
