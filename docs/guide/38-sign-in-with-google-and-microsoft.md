@@ -22,7 +22,7 @@ With `tenant` and the public backend everything is set up. With your own backend
 | Request | Meaning |
 | --- | --- |
 | `GET /auth/oauth-providers` | Providers that are set up; empty when the feature is off |
-| `POST /auth/oauth` | Starts `signIn` (optionally with `calendars`), `link` (with `password`) or `reauth` and returns the provider's page as `url` |
+| `POST /auth/oauth` | Starts `signIn` (optionally with `calendars`), `link` (with `password`) or `reauth` and returns the provider's page as `url`; rate limited per IP address (`429`) |
 | `GET /auth/identities` | Linked accounts of the user |
 | `DELETE /auth/identities/{id}` | Removes a link (with `password`) |
 

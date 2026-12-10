@@ -205,7 +205,7 @@ type ChatPage = { messages: ChatMessage[]; hasMore: boolean }
 type ChatUnread = ChatKey & { count: number }
 ```
 
-`AuthRepository` has an optional `exportData(): Promise<Blob>` for the data export. The other interfaces (`CalendarRepository`, `AuthRepository`, `ColorRepository`, `PreferencesRepository`, `HolidayRepository`) are best read in your editor from the package's type definitions.
+`AuthRepository` has an optional `exportData(): Promise<Blob>` for the data export and an optional `social` for sign-in with Google and Microsoft (list providers, start a sign-in, link or confirmation, list and remove linked accounts); without it the buttons stay hidden. `SecurityActions.startTwoFactorSetup` and `renewRecoveryCodes` take `{ password? }`, which is empty for accounts without a password. The other interfaces (`CalendarRepository`, `AuthRepository`, `ColorRepository`, `PreferencesRepository`, `HolidayRepository`) are best read in your editor from the package's type definitions.
 
 ---
 

@@ -54,7 +54,8 @@ info:
       `__Host-` prefix. Only its hash is stored.
     - A new session is created on every sign-in; any session sent along is ended.
     - A session from a host token ends after 30 minutes without use and after 12 hours at the latest; the component
-      then signs in again by itself. A password session ends after 7 days without use and after 30 days at the latest.
+      then signs in again by itself. A session from a password or from Google or Microsoft ends after 7 days without
+      use and after 30 days at the latest.
     - A session belongs to the tenant it was created in. A request whose session belongs to another tenant than
       `X-Calendar-Tenant` gets `401` as if there were no session.
 
@@ -67,8 +68,8 @@ info:
     - The WebSocket (`/chat/socket`) checks `Origin`, the session and its tenant on connect, and closes when the
       session ends.
     - CORS headers are only sent for allowed origins. CORS only limits browsers; it is not access control.
-    - `POST /auth/token`, `POST /auth/login`, `POST /auth/register` and the password reset are rate limited per
-      tenant, IP address and account (`429`).
+    - `POST /auth/token`, `POST /auth/login`, `POST /auth/register`, `POST /auth/oauth` and the password reset are
+      rate limited per tenant, IP address and account (`429`).
     - Links in emails, public links and feed addresses carry random tokens of at least 256 bits. Only their hash is
       used for look-ups.
     - Attachments are only served after a malware scan, by the backend itself (never through a direct storage
@@ -79,10 +80,26 @@ info:
     the component's `apiBaseUrl` (`api-base-url`) to it; a later major version can then run next to it. Changes within
     a major version only add endpoints, fields or optional parameters.
 
-    **Two-factor sign-in** (`twoFactor`): accounts with a password can turn on codes from an authenticator app. The
-    page for this is part of the component (`#calendar-security` opens it, see the Developer Guide), so a backend only
-    needs the endpoints. The confirmation mail after registration links to that page. Secrets are stored encrypted,
-    recovery codes and the sign-in challenge only as hashes. A used code (its 30-second step) is not accepted again.
+    **Two-factor sign-in** (`twoFactor`): accounts with a password or with Google or Microsoft can turn on codes from
+    an authenticator app. The page for this is part of the component (`#calendar-security` opens it, see the Developer
+    Guide), so a backend only needs the endpoints. The confirmation mail after registration links to that page. Secrets
+    are stored encrypted, recovery codes and the sign-in challenge only as hashes. A used code (its 30-second step) is
+    not accepted again.
+
+    **Sign-in with Google and Microsoft** (`socialSignIn`, see `POST /auth/oauth`).
+    - Authorization code flow with PKCE (`S256`), a random single-use `state` valid for 10 minutes, a `nonce` that the
+      ID token must carry, and an `HttpOnly` cookie set at the start that the callback checks, so a sign-in cannot be
+      completed in another browser. The code is exchanged on the server with the client secret; check `aud`, `nonce`
+      and `exp` of the ID token.
+    - Accounts are found only by the provider and its account id (Google `sub`, Microsoft `tid` and `oid`), stored as a
+      hash. Never by the email address: an existing account with the same address answers `409` `oauthAccountExists`
+      and is linked only after signing in with its password.
+    - New accounts need an address the provider confirmed (Google `email_verified`, Microsoft personal accounts or the
+      claim `xms_edov`); they start without a password and with a confirmed address.
+    - Linking and removing a link, deleting the account, the two-factor settings and setting a password need the
+      password or, for accounts without one, a sign-in with the provider in the last 10 minutes (`reauthRequired`).
+      The only way to sign in of an account cannot be removed. Two-factor sign-in applies after the provider too.
+    - Without calendar access keep no provider tokens. Return addresses must belong to an allowed origin.
 
     **Rate limits.** Any endpoint may answer `429` with a `Retry-After` header (seconds or HTTP date). Send `code`
     `rateLimited`, or a more specific one. The component then shows how long to wait. Cross-origin backends must list
