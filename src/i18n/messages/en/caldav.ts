@@ -11,6 +11,13 @@ export const caldav = {
     connectWith: { google: 'Connect with Google', microsoft: 'Connect with Microsoft' },
     connecting: 'Redirecting …',
     reconnect: 'Reconnect',
+    meetings: {
+      title: 'Online meetings',
+      ready: 'Online meetings can be added to events.',
+      available: (service: string) => `Allow creating ${service} links for your events.`,
+      unlock: 'Enable online meetings',
+      unsupported: 'Teams meetings are only available for work or school accounts.',
+    },
     providers: { google: 'Google', microsoft: 'Microsoft' },
     serverUrl: 'Server address',
     serverUrlHint:

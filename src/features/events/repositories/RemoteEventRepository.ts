@@ -11,6 +11,11 @@ const EVENTS_PATH = '/events'
 const ifMatch = (version: number | undefined): HeadersInit | undefined =>
   version === undefined || version < 1 ? undefined : { 'If-Match': `"${version}"` }
 
+const toBody = ({ meeting, ...input }: EventInput) => ({
+  ...input,
+  ...(meeting === undefined ? {} : { meeting: meeting && { accountId: meeting.accountId } }),
+})
+
 const parseEvents = (values: unknown) => parseList(values, parseCalendarEvent)
 
 const parseEvent = (value: unknown) => requireValue(parseCalendarEvent(value))
@@ -44,11 +49,11 @@ export class RemoteEventRepository implements EventRepository {
   }
 
   async create(calendarId: string, input: EventInput) {
-    return parseEvent(await this.#api.post<unknown>(EVENTS_PATH, { ...input, calendarId }))
+    return parseEvent(await this.#api.post<unknown>(EVENTS_PATH, { ...toBody(input), calendarId }))
   }
 
   async update(id: string, input: EventInput, version?: number) {
-    return parseEvent(await this.#api.put<unknown>(this.#eventPath(id), input, { headers: ifMatch(version) }))
+    return parseEvent(await this.#api.put<unknown>(this.#eventPath(id), toBody(input), { headers: ifMatch(version) }))
   }
 
   async move(id: string, calendarId: string, version?: number) {

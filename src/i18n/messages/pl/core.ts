@@ -105,6 +105,10 @@ export const errors: Messages['errors'] = {
   oauthExpired: 'Dostęp wygasł lub został cofnięty. Połącz konto ponownie.',
   providerApiDisabled:
     'Google lub Microsoft odmówił dostępu, bo interfejs kalendarza nie jest włączony dla tej aplikacji. Skontaktuj się z operatorem.',
+  meetingUnsupported:
+    'To konto nie może tworzyć spotkań online. Spotkania w Teams są dostępne tylko dla kont służbowych lub szkolnych.',
+  meetingScopeMissing: 'Najpierw włącz spotkania online dla tego konta w ustawieniach.',
+  meetingFailed: 'Nie udało się utworzyć spotkania online. Spróbuj ponownie.',
   oauthAccountExists:
     'Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem i połącz konto w ustawieniach w sekcji „Bezpieczeństwo”.',
   oauthEmailUnverified: 'Dostawca nie potwierdził tego adresu e-mail. Zarejestruj się adresem e-mail i hasłem.',

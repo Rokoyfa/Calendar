@@ -104,6 +104,10 @@ export const errors: Messages['errors'] = {
   oauthExpired: 'L’accesso è scaduto o è stato revocato. Ricollega l’account.',
   providerApiDisabled:
     'Google o Microsoft ha rifiutato l’accesso perché l’interfaccia del calendario non è attiva per questa app. Contatta il gestore.',
+  meetingUnsupported:
+    'Con questo account non è possibile creare riunioni online. Le riunioni Teams sono disponibili solo per account aziendali o scolastici.',
+  meetingScopeMissing: 'Attiva prima le riunioni online per questo account nelle impostazioni.',
+  meetingFailed: 'Non è stato possibile creare la riunione online. Riprova.',
   oauthAccountExists:
     'Esiste già un account con questo indirizzo email. Accedi con la tua password e collega l’account nelle impostazioni, in «Sicurezza».',
   oauthEmailUnverified: 'Il provider non ha confermato questo indirizzo email. Registrati con email e password.',

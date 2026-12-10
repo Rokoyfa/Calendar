@@ -105,6 +105,10 @@ export const errors: Messages['errors'] = {
   oauthExpired: 'L’accès a expiré ou a été révoqué. Veuillez reconnecter le compte.',
   providerApiDisabled:
     'Google ou Microsoft a refusé l’accès, car l’interface de calendrier n’est pas activée pour cette application. Veuillez contacter l’exploitant.',
+  meetingUnsupported:
+    'Ce compte ne peut pas créer de réunions en ligne. Les réunions Teams ne sont disponibles que pour les comptes professionnels ou scolaires.',
+  meetingScopeMissing: 'Veuillez d’abord activer les réunions en ligne pour ce compte dans les paramètres.',
+  meetingFailed: 'La réunion en ligne n’a pas pu être créée. Veuillez réessayer.',
   oauthAccountExists:
     'Un compte existe déjà avec cette adresse e-mail. Connectez-vous avec votre mot de passe et associez le compte dans les paramètres, sous «\u00a0Sécurité\u00a0».',
   oauthEmailUnverified:

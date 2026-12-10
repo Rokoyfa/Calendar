@@ -26,6 +26,7 @@ import type { EventModalMode, EventTab } from '../types/eventModal.ts'
 import { useEventForm } from '../hooks/useEventForm.ts'
 import { hasTabErrors, isValidPeriod, LIVE_TABS, periodMinutes } from '../utils/eventForm.ts'
 import { EventDetailsFields } from './EventDetailsFields.tsx'
+import type { MeetingOptions } from './MeetingField.tsx'
 import { EventGeneralFields } from './EventGeneralFields.tsx'
 import { EventSaveConflict } from './EventSaveConflict.tsx'
 import { getScopeOptions } from '../utils/scopeOptions.ts'
@@ -97,6 +98,7 @@ type EventModalProps = {
   planConflicts?: { check: PlanConflictCheck; onReplan: (taskId: string) => void }
   requestTo?: string
   showVisibility?: boolean
+  meetings?: MeetingOptions
   decision?: RequestDecisionOptions
   onSwitchToTask?: (draft: { title: string; date: string | null }) => void
   onClose: () => void
@@ -132,6 +134,7 @@ export function EventModal({
   planConflicts,
   requestTo,
   showVisibility = false,
+  meetings,
   decision,
   onSwitchToTask,
   onClose,
@@ -316,7 +319,15 @@ export function EventModal({
     {
       value: 'details',
       label: m.events.tabs.details,
-      content: <EventDetailsFields values={values} errors={errors} isRequest={isRequest} setField={setField} />,
+      content: (
+        <EventDetailsFields
+          values={values}
+          errors={errors}
+          isRequest={isRequest}
+          meeting={meetings && { ...meetings, saved: occurrence?.meeting ?? null }}
+          setField={setField}
+        />
+      ),
       after: attachmentRepository && showAttachments && !isRequest && (
         <AttachmentsField
           eventId={occurrence?.id ?? null}

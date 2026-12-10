@@ -25,6 +25,7 @@ import {
   type RecurrenceValidationErrors,
 } from './recurrence.ts'
 import { asRecord, isRecord, parseList, textOrEmpty } from '../utils/parse.ts'
+import { isOAuthProvider, type OAuthProvider } from '../utils/oauth.ts'
 
 export const PRESET_EVENT_COLORS = ['blue', 'red', 'green', 'yellow'] as const
 
@@ -50,6 +51,8 @@ export type AttendeeStatus = (typeof ATTENDEE_STATUSES)[number]
 export type Attendee = { email: string; name: string; status: AttendeeStatus }
 
 export type EventLink = { url: string; label: string }
+
+export type EventMeeting = { provider: OAuthProvider; accountId: string; joinUrl: string }
 
 export const EVENT_VISIBILITIES = ['private', 'public'] as const
 
@@ -91,6 +94,7 @@ export type CalendarEvent = {
   builtinCategories?: BuiltinCategory[]
   taskId?: string | null
   request?: EventRequest | null
+  meeting?: EventMeeting | null
   attachmentCount: number
   version: number
   createdBy: string | null
@@ -121,6 +125,7 @@ const EVENT_INPUT_KEYS = [
   'visibility',
   'builtinCategories',
   'taskId',
+  'meeting',
 ] as const satisfies readonly (keyof CalendarEvent)[]
 
 export type EventInput = Pick<CalendarEvent, (typeof EVENT_INPUT_KEYS)[number]>
@@ -199,6 +204,18 @@ export const normalizeLinkUrl = (value: string) => {
 }
 
 export const getLinkName = ({ url, label }: EventLink) => label || url.replace(/^https?:\/\//i, '').replace(/\/$/, '')
+
+const parseMeeting = (value: unknown): EventMeeting | null => {
+  if (!isRecord(value)) return null
+  const { provider, accountId, joinUrl } = value
+  return isOAuthProvider(provider) &&
+    typeof accountId === 'string' &&
+    accountId !== '' &&
+    typeof joinUrl === 'string' &&
+    isWebUrl(joinUrl)
+    ? { provider, accountId, joinUrl }
+    : null
+}
 
 const parseLinks = (value: unknown): EventLink[] =>
   Array.isArray(value)
@@ -317,6 +334,7 @@ export const parseCalendarEvent = (value: unknown): CalendarEvent | null => {
     builtinCategories: parseBuiltinCategories(rest.builtinCategories),
     taskId: typeof rest.taskId === 'string' && rest.taskId !== '' && !recurrence ? rest.taskId : null,
     request: parseRequest(rest.request),
+    meeting: parseMeeting(rest.meeting),
     version: Number.isInteger(rest.version) && (rest.version as number) > 0 ? (rest.version as number) : 0,
     createdBy: typeof rest.createdBy === 'string' && rest.createdBy !== '' ? rest.createdBy : null,
     attachmentCount:
@@ -355,6 +373,7 @@ export const createEventInputForSlots = (first: HourSlot, last: HourSlot, timeZo
     visibility: 'private',
     builtinCategories: [],
     taskId: null,
+    meeting: null,
   }
 }
 

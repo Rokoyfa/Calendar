@@ -3,7 +3,7 @@ import { useHost } from '../../../context/HostContext.ts'
 import type { Category } from '../../../domain/category.ts'
 import type { CalendarEvent, EditScope, EventInput, EventOccurrence } from '../../../domain/event.ts'
 import { useI18n } from '../../../i18n/index.ts'
-import { isCaldavCalendarId } from '../../caldav/index.ts'
+import { isCaldavCalendarId, useCaldav } from '../../caldav/index.ts'
 import { getChatKey, type ChatAccess } from '../../chat/index.ts'
 import { HOST_EVENTS_CALENDAR_ID } from '../../hostEvents/index.ts'
 import {
@@ -94,6 +94,7 @@ export function CalendarEventEditor({
   const { features } = useHost()
   const { invalidate, personalSharing } = useStorage()
   const peers = usePeerCalendars()
+  const caldav = useCaldav()
   const closeEditor = editor.close
   const occurrence = shown.occurrence
   const source = occurrence ? eventSources.get(occurrence.calendarId) : undefined
@@ -152,6 +153,15 @@ export function CalendarEventEditor({
           },
         }
       : undefined
+  const meetings =
+    features.meetingLinks && caldav.isAvailable && !isForeign && !peerShareId && !isCaldavCalendarId(calendarId)
+      ? {
+          accounts: caldav.accounts.flatMap(({ id, name, provider, meetings: status }) =>
+            status === 'ready' && provider !== 'caldav' ? [{ id, name, provider }] : [],
+          ),
+          canUnlock: caldav.accounts.some((account) => account.meetings === 'available'),
+        }
+      : undefined
   const requesterNotice =
     !isPeer && request?.status === 'accepted' && request.requester
       ? i18n.m.peers.decision.acceptedBy(request.requester.name)
@@ -193,6 +203,7 @@ export function CalendarEventEditor({
         }
         requestTo={peerOwner}
         showVisibility={features.personalSharing && Boolean(personalSharing) && canSetVisibility(calendarId)}
+        meetings={meetings}
         decision={decision}
         onSwitchToTask={
           onSwitchToTask && !occurrence && !isPeer && !isCaldavCalendarId(calendarId) ? onSwitchToTask : undefined

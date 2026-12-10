@@ -103,6 +103,18 @@ describe('event', () => {
     expect(parseCalendarEvent(null)).toBeNull()
   })
 
+  it('reads online meetings and drops broken ones', () => {
+    const meeting = { provider: 'microsoft', accountId: 'a1', joinUrl: 'https://teams.example/join' }
+    expect(parseCalendarEvent({ ...calendarEvent({ id: 'a' }), meeting })?.meeting).toEqual(meeting)
+    expect(
+      parseCalendarEvent({ ...calendarEvent({ id: 'a' }), meeting: { ...meeting, provider: 'zoom' } })?.meeting,
+    ).toBeNull()
+    expect(
+      parseCalendarEvent({ ...calendarEvent({ id: 'a' }), meeting: { ...meeting, joinUrl: 'javascript:x' } })?.meeting,
+    ).toBeNull()
+    expect(parseCalendarEvent(calendarEvent({ id: 'a' }))?.meeting).toBeNull()
+  })
+
   it('expands series into occurrences, also multi-day ones starting before the range', () => {
     const series = calendarEvent({
       id: 's',

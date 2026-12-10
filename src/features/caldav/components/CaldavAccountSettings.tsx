@@ -4,6 +4,7 @@ import { Form } from '../../../components/Form.tsx'
 import { PasswordField } from '../../../components/PasswordField.tsx'
 import { ActionFeedback, ErrorMessage } from '../../../components/StatusMessage.tsx'
 import { TextField, UrlField } from '../../../components/TextField.tsx'
+import { useFeatures } from '../../../context/HostContext.ts'
 import { useViewerTimeZone } from '../../../context/TimeZoneContext.ts'
 import { useAsyncAction } from '../../../hooks/useAsyncAction.ts'
 import { useForm } from '../../../hooks/useForm.ts'
@@ -114,13 +115,51 @@ function CaldavAccountForm({ account, onDone }: { account: CaldavAccount; onDone
   )
 }
 
+function MeetingStatus({ account }: { account: CaldavAccount }) {
+  const { m } = useI18n()
+  const text = m.caldav.accounts.meetings
+  const { meetingLinks } = useFeatures()
+  const { connect } = useCaldav()
+  const unlock = useAsyncAction((provider: OAuthProvider) =>
+    connect(provider, { accountId: account.id, meetings: true }),
+  )
+  const { provider, meetings: status } = account
+
+  if (!meetingLinks || provider === 'caldav' || status === null) return null
+
+  return (
+    <div className="caldavMeetings">
+      <h3 className="formSubtitle">{text.title}</h3>
+      {status === 'ready' && <p className="formHint">{text.ready}</p>}
+      {status === 'unsupported' && <p className="formHint">{text.unsupported}</p>}
+      {status === 'available' && (
+        <>
+          <p className="formHint">{text.available(m.events.meeting.services[provider])}</p>
+          <div className="formActions">
+            <Button
+              variant="outline"
+              isPending={unlock.isPending}
+              pendingLabel={m.caldav.accounts.connecting}
+              onClick={() => void unlock.run(provider)}
+            >
+              <ProviderLogo provider={provider} />
+              {text.unlock}
+            </Button>
+          </div>
+          <ErrorMessage message={unlock.error} />
+        </>
+      )}
+    </div>
+  )
+}
+
 function CaldavAccountCard({ account, onRemove }: { account: CaldavAccount; onRemove: () => void }) {
   const { m, locale } = useI18n()
   const text = m.caldav.accounts
   const timeZone = useViewerTimeZone()
   const { sync, connect } = useCaldav()
   const syncNow = useAsyncAction(() => sync(account.id))
-  const reconnect = useAsyncAction((provider: OAuthProvider) => connect(provider, account.id))
+  const reconnect = useAsyncAction((provider: OAuthProvider) => connect(provider, { accountId: account.id }))
   const syncError = account.syncError && isErrorCode(account.syncError) ? account.syncError : null
   const { provider } = account
 
@@ -144,6 +183,7 @@ function CaldavAccountCard({ account, onRemove }: { account: CaldavAccount; onRe
         <ItemList items={account.calendars} empty={text.noCalendars} className="caldavCalendarList">
           {(calendar) => <CaldavCalendarRow key={calendar.id} calendar={calendar} />}
         </ItemList>
+        <MeetingStatus account={account} />
         <EditToggle
           editLabel={text.edit}
           removeLabel={text.remove}

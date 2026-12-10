@@ -13,6 +13,13 @@ export const caldav: Messages['caldav'] = {
     connectWith: { google: 'Conectar com o Google', microsoft: 'Conectar com a Microsoft' },
     connecting: 'Redirecionando …',
     reconnect: 'Conectar de novo',
+    meetings: {
+      title: 'Reuniões on-line',
+      ready: 'Você pode adicionar reuniões on-line aos eventos.',
+      available: (service) => `Permita criar links do ${service} para seus eventos.`,
+      unlock: 'Ativar reuniões on-line',
+      unsupported: 'Reuniões do Teams só estão disponíveis para contas corporativas ou de estudante.',
+    },
     providers: { google: 'Google', microsoft: 'Microsoft' },
     serverUrl: 'Endereço do servidor',
     serverUrlHint:

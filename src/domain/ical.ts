@@ -169,6 +169,7 @@ export const eventLines = (
   event.links.forEach(({ url, label }, index) =>
     lines.push(`${index === 0 ? 'URL' : 'ATTACH'}${quoteParam('LABEL', label)}:${url}`),
   )
+  if (event.meeting?.joinUrl) lines.push(`CONFERENCE;VALUE=URI;FEATURE=VIDEO:${event.meeting.joinUrl}`)
   const rrule = toRRule(event)
   if (rrule) lines.push(`RRULE:${rrule}`)
   for (const date of event.recurrence?.dates ?? []) {

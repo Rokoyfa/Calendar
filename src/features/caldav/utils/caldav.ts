@@ -13,7 +13,13 @@ export const CALDAV_PASSWORD_MAX_LENGTH = 500
 
 export type CalendarProvider = 'caldav' | OAuthProvider
 
-export type OAuthStart = { provider: OAuthProvider; accountId?: string; returnUrl: string }
+export type OAuthStart = { provider: OAuthProvider; accountId?: string; returnUrl: string; meetings?: boolean }
+
+export const MEETING_STATUSES = ['ready', 'available', 'unsupported'] as const
+
+export type MeetingStatus = (typeof MEETING_STATUSES)[number]
+
+const isMeetingStatus = (value: unknown): value is MeetingStatus => MEETING_STATUSES.includes(value as MeetingStatus)
 
 export type AppPassword = { id: string; name: string; createdAt: string; lastUsedAt: string | null }
 
@@ -39,6 +45,7 @@ export type CaldavAccount = {
   username: string
   syncedAt: string | null
   syncError: string | null
+  meetings: MeetingStatus | null
   calendars: CaldavCalendar[]
 }
 
@@ -103,6 +110,7 @@ export const parseCaldavAccount = (value: unknown): CaldavAccount | null => {
     username: textOrNull(record.username) ?? '',
     syncedAt: textOrNull(record.syncedAt),
     syncError: textOrNull(record.syncError),
+    meetings: isMeetingStatus(record.meetings) ? record.meetings : null,
     calendars: parseList(record.calendars, parseCaldavCalendar).sort((a, b) => a.position - b.position),
   }
 }

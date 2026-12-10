@@ -137,6 +137,17 @@ export const events: Messages['events'] = {
   openLink: (name) => `Otwórz ${name}`,
   removeLink: (name) => `Usuń ${name}`,
   openMap: (location) => `Otwórz „${location}” na mapie`,
+  meeting: {
+    add: 'Dodaj spotkanie online',
+    account: 'Konto dla spotkania',
+    services: { google: 'Google Meet', microsoft: 'Microsoft Teams' },
+    label: (service) => `Spotkanie online (${service})`,
+    join: (service) => `Dołącz przez ${service}`,
+    created: 'Link zostanie utworzony przy zapisie.',
+    removed: 'Link zostanie usunięty przy zapisie.',
+    unlockHint:
+      'Włącz spotkania online dla swojego konta Google lub Microsoft w ustawieniach, w sekcji „Konta kalendarzy”.',
+  },
   chat: {
     tab: 'Czat',
     empty: 'Brak wiadomości. Napisz pierwszą!',

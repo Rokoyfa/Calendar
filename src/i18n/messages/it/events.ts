@@ -135,6 +135,17 @@ export const events: Messages['events'] = {
   openLink: (name) => `Apri ${name}`,
   removeLink: (name) => `Rimuovi ${name}`,
   openMap: (location) => `Apri «${location}» nella mappa`,
+  meeting: {
+    add: 'Aggiungi riunione online',
+    account: 'Account per la riunione',
+    services: { google: 'Google Meet', microsoft: 'Microsoft Teams' },
+    label: (service) => `Riunione online (${service})`,
+    join: (service) => `Partecipa con ${service}`,
+    created: 'Il link viene creato al salvataggio.',
+    removed: 'Il link viene rimosso al salvataggio.',
+    unlockHint:
+      'Attiva le riunioni online per il tuo account Google o Microsoft nelle impostazioni, in «Account di calendario».',
+  },
   chat: {
     tab: 'Chat',
     empty: 'Ancora nessun messaggio. Scrivi il primo!',

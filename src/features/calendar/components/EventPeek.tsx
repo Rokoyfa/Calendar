@@ -12,6 +12,7 @@ import { useEventSource } from '../hooks/useEventSource.ts'
 import { getRecurrenceText, getSourceText } from '../utils/eventLabels.ts'
 import { EVENT_ACTION_KEYS, getEventKeyAction } from '../utils/eventKeys.ts'
 import { EventLinks } from './EventLinks.tsx'
+import { MeetingJoinLink } from '../../events/index.ts'
 
 type EventPeekProps = {
   occurrence: EventOccurrence
@@ -71,6 +72,11 @@ export function EventPeek({
         <p className="eventPeekLine eventPeekLocation">
           <MapPinIcon size={14} />
           {locationUrl ? <ExternalLink href={locationUrl}>{occurrence.location}</ExternalLink> : occurrence.location}
+        </p>
+      )}
+      {occurrence.meeting && (
+        <p className="eventPeekLine">
+          <MeetingJoinLink meeting={occurrence.meeting} />
         </p>
       )}
       {occurrence.links.length > 0 && <EventLinks links={occurrence.links} lines={occurrence.links.length} />}

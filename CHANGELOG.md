@@ -2,6 +2,17 @@
 
 All notable changes to `@rokoyfa/calendar`. Versions follow [Semantic Versioning](https://semver.org/). From 1.0 on, breaking changes to props, attributes, DOM events, exported types, the data adapter and the REST contract only come with a new major version.
 
+## 3.3.0 – 2026-12-10
+
+### Upgrading from 3.2
+
+- The REST contract is version 3.3. The new feature `meetingLinks` is on by default and needs `meeting` in `POST /events` and `PUT /events/:id` and in the returned events, `meetings` in `GET /caldav-accounts`, `meetings` in `POST /caldav-accounts/oauth` and the error codes `meetingUnsupported`, `meetingScopeMissing` and `meetingFailed`. A backend without them shows no switch. `CalendarEvent` and `EventInput` gain an optional `meeting`, `CaldavAccount` a `meetings` state.
+
+### Added
+
+- **Online meetings** (feature `meetingLinks`): the switch **Add online meeting** in the event dialog creates a Google Meet or Microsoft Teams link with a connected account, only when asked for. The preview and the dialog show a join button, feeds and invitation mails contain the link. Online meetings are enabled per account under Settings › Connections; Teams meetings need a work or school account (see section 39 of the developer guide)
+- Events with an online meeting show a camera symbol before the title in all views; screen readers announce the meeting service
+
 ## 3.2.0 – 2026-12-10
 
 ### Upgrading from 3.1

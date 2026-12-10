@@ -111,6 +111,10 @@ export const errors: Record<ErrorCode, string> & {
   oauthExpired: 'The access has expired or was revoked. Please connect the account again.',
   providerApiDisabled:
     'Google or Microsoft refused the access because the calendar interface is not turned on for this app. Please contact the operator.',
+  meetingUnsupported:
+    'This account cannot create online meetings. Teams meetings are only available for work or school accounts.',
+  meetingScopeMissing: 'Please enable online meetings for this account in the settings first.',
+  meetingFailed: 'The online meeting could not be created. Please try again.',
   oauthAccountExists:
     'An account with this email address already exists. Sign in with your password and link the account in the settings under “Security”.',
   oauthEmailUnverified:

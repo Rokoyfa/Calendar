@@ -147,6 +147,10 @@
     // Needs the /caldav-accounts and /caldav-calendars endpoints.
     "caldavAccounts": true,
 
+    // Online meetings: a switch in the event dialog adds a Google Meet or Microsoft Teams link,
+    // created with a connected Google or Microsoft account. Needs caldavAccounts.
+    "meetingLinks": true,
+
     // Warning in the event dialog when the time overlaps other events of the shown calendars.
     "overlapWarnings": true,
 

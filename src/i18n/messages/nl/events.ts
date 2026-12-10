@@ -140,6 +140,17 @@ export const events: Messages['events'] = {
   openLink: (name) => `${name} openen`,
   removeLink: (name) => `${name} verwijderen`,
   openMap: (location) => `‘${location}’ openen in kaart`,
+  meeting: {
+    add: 'Onlinevergadering toevoegen',
+    account: 'Account voor de vergadering',
+    services: { google: 'Google Meet', microsoft: 'Microsoft Teams' },
+    label: (service) => `Onlinevergadering (${service})`,
+    join: (service) => `Deelnemen via ${service}`,
+    created: 'De link wordt gemaakt bij het opslaan.',
+    removed: 'De link wordt verwijderd bij het opslaan.',
+    unlockHint:
+      'Schakel onlinevergaderingen voor je Google- of Microsoft-account in bij de instellingen onder ‘Agenda-accounts’.',
+  },
   chat: {
     tab: 'Chat',
     empty: 'Nog geen berichten. Schrijf het eerste!',

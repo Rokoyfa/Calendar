@@ -7,7 +7,13 @@ import type { CaldavAccount, CaldavAccountChanges, CaldavAccountInput, CaldavCal
 import type { OAuthProvider } from '../../../utils/oauth.ts'
 import { useAuth } from '../../authorization/index.ts'
 import { useStorage, type CaldavEventSource, type CaldavRepository } from '../../storage/index.ts'
-import { CaldavContext, NO_CALDAV, type CaldavCalendarEntry, type CaldavContextValue } from './CaldavContext.ts'
+import {
+  CaldavContext,
+  NO_CALDAV,
+  type CaldavCalendarEntry,
+  type CaldavContextValue,
+  type ConnectOptions,
+} from './CaldavContext.ts'
 import { removeById, replaceById, upsertById } from '../../../utils/list.ts'
 
 const NO_ACCOUNTS: CaldavAccount[] = []
@@ -78,9 +84,9 @@ function ActiveProvider({ repository, source, children }: ActiveProviderProps) {
       isLoading,
       error,
       providers,
-      connect: (provider: OAuthProvider, accountId?: string) =>
+      connect: (provider: OAuthProvider, options: ConnectOptions = {}) =>
         redirect(
-          (returnUrl) => repository.startOAuth({ provider, accountId, returnUrl }),
+          (returnUrl) => repository.startOAuth({ provider, ...options, returnUrl }),
           SETTINGS_CALENDAR_ACCOUNTS_PATH,
         ),
       create: async (input: CaldavAccountInput) => replace(await repository.create(input)),

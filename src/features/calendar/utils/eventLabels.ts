@@ -41,6 +41,7 @@ export const getEventLabel = (
     getRecurrenceText(event, i18n),
     source && getSourceText(source, i18n),
     attendance && i18n.m.calendar.ownResponse(i18n.m.events.attendeeStatus[attendance]),
+    event.meeting && i18n.m.events.meeting.label(i18n.m.events.meeting.services[event.meeting.provider]),
     event.attachmentCount > 0 && i18n.m.events.attachments.count(event.attachmentCount),
   ]
     .filter(Boolean)

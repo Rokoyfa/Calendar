@@ -8,6 +8,8 @@ import type {
 } from '../utils/caldav.ts'
 import type { OAuthProvider } from '../../../utils/oauth.ts'
 
+export type ConnectOptions = { accountId?: string; meetings?: boolean }
+
 export type CaldavCalendarEntry = CaldavCalendar & { accountId: string; accountName: string }
 
 export type CaldavContextValue = {
@@ -17,7 +19,7 @@ export type CaldavContextValue = {
   isLoading: boolean
   error: string | null
   providers: readonly OAuthProvider[]
-  connect: (provider: OAuthProvider, accountId?: string) => Promise<void>
+  connect: (provider: OAuthProvider, options?: ConnectOptions) => Promise<void>
   create: (input: CaldavAccountInput) => Promise<void>
   update: (id: string, changes: CaldavAccountChanges) => Promise<void>
   remove: (id: string) => Promise<void>

@@ -104,6 +104,10 @@ export const errors: Messages['errors'] = {
   oauthExpired: 'Der Zugriff ist abgelaufen oder wurde widerrufen. Bitte verbinde das Konto erneut.',
   providerApiDisabled:
     'Google oder Microsoft lässt den Zugriff nicht zu, weil die Kalender-Schnittstelle für diese App nicht eingeschaltet ist. Bitte wende dich an den Betreiber.',
+  meetingUnsupported:
+    'Mit diesem Konto lassen sich keine Online-Besprechungen erstellen. Teams-Besprechungen gibt es nur für Geschäfts- und Schulkonten.',
+  meetingScopeMissing: 'Bitte schalte zuerst in den Einstellungen Online-Besprechungen für dieses Konto frei.',
+  meetingFailed: 'Die Online-Besprechung konnte nicht erstellt werden. Bitte versuche es noch einmal.',
   oauthAccountExists:
     'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich mit deinem Passwort an und verknüpfe das Konto in den Einstellungen unter „Sicherheit“.',
   oauthEmailUnverified:

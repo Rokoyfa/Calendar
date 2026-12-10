@@ -104,6 +104,10 @@ export const errors: Messages['errors'] = {
   oauthExpired: 'De toegang is verlopen of ingetrokken. Koppel het account opnieuw.',
   providerApiDisabled:
     'Google of Microsoft heeft de toegang geweigerd, omdat de agenda-interface voor deze app niet is ingeschakeld. Neem contact op met de beheerder.',
+  meetingUnsupported:
+    'Met dit account kunnen geen onlinevergaderingen worden gemaakt. Teams-vergaderingen zijn alleen beschikbaar voor werk- of schoolaccounts.',
+  meetingScopeMissing: 'Schakel eerst onlinevergaderingen voor dit account in bij de instellingen.',
+  meetingFailed: 'De onlinevergadering kon niet worden gemaakt. Probeer het opnieuw.',
   oauthAccountExists:
     'Er bestaat al een account met dit e-mailadres. Log in met je wachtwoord en koppel het account in de instellingen onder ‘Beveiliging’.',
   oauthEmailUnverified:

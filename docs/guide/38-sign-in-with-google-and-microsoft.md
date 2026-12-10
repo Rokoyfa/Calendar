@@ -36,4 +36,4 @@ Not available in local mode and with `getUserToken`, where the host signs users 
 
 ---
 
-[← Previous](37-host-events.md) · [Contents](../../DEVELOPER_GUIDE.md)
+[← Previous](37-host-events.md) · [Contents](../../DEVELOPER_GUIDE.md) · [Next →](39-online-meetings.md)

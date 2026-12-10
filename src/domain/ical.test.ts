@@ -114,6 +114,14 @@ describe('iCalendar', () => {
     expect(parseICalendar(text)!.events[0].input.recurrence?.until).toBe('2026-12-10')
   })
 
+  it('exports the online meeting as a conference link', () => {
+    const meeting = { provider: 'google', accountId: 'a1', joinUrl: 'https://meet.example/abc' } as const
+    expect(toICalendar([calendarEvent({ meeting })], 'Test')).toContain(
+      'CONFERENCE;VALUE=URI;FEATURE=VIDEO:https://meet.example/abc',
+    )
+    expect(toICalendar([calendarEvent({ meeting: null })], 'Test')).not.toContain('CONFERENCE')
+  })
+
   it('writes categories by name and reads them back', () => {
     const event = calendarEvent({ categoryIds: ['a', 'b', 'gone'] })
     const categoryNames = new Map([

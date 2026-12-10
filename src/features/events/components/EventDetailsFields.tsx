@@ -7,22 +7,25 @@ import {
   EVENT_DESCRIPTION_MAX_LENGTH,
   EVENT_LOCATION_MAX_LENGTH,
   type EventInput,
+  type EventMeeting,
   type EventValidationErrors,
 } from '../../../domain/event.ts'
 import { useLocationUrl } from '../../../hooks/useLocationUrl.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import type { EventFieldSetter } from '../hooks/useEventForm.ts'
 import { LinksField } from './LinksField.tsx'
+import { MeetingField, type MeetingOptions } from './MeetingField.tsx'
 import { TextArea } from '../../../components/Input.tsx'
 
 type EventDetailsFieldsProps = {
   values: EventInput
   errors: EventValidationErrors
   isRequest: boolean
+  meeting?: MeetingOptions & { saved: EventMeeting | null }
   setField: EventFieldSetter
 }
 
-export function EventDetailsFields({ values, errors, isRequest, setField }: EventDetailsFieldsProps) {
+export function EventDetailsFields({ values, errors, isRequest, meeting, setField }: EventDetailsFieldsProps) {
   const { m } = useI18n()
   const features = useFeatures()
   const locationUrl = useLocationUrl()(values.location)
@@ -45,6 +48,10 @@ export function EventDetailsFields({ values, errors, isRequest, setField }: Even
           )
         }
       />
+
+      {meeting && !isRequest && (
+        <MeetingField {...meeting} value={values.meeting} onChange={(next) => setField('meeting', next)} />
+      )}
 
       {features.links && !isRequest && (
         <LinksField links={values.links} error={errors.links} onChange={(links) => setField('links', links)} />

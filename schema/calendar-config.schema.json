@@ -198,6 +198,11 @@
           "default": true,
           "description": "Lets users connect Google, Microsoft and other CalDAV accounts (Nextcloud, iCloud …) and show and edit their calendars next to their own. Needs the /caldav-accounts and /caldav-calendars endpoints; not available in local mode."
         },
+        "meetingLinks": {
+          "type": "boolean",
+          "default": true,
+          "description": "A switch in the event dialog that adds a Google Meet or Microsoft Teams link to the event, created with one of the user's connected Google or Microsoft accounts, and a button to unlock online meetings for these accounts in the settings. Needs caldavAccounts and the meeting field of /events; not available in local mode."
+        },
         "overlapWarnings": {
           "type": "boolean",
           "default": true,

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Calendar API
-  version: 3.2.0
+  version: 3.3.0
   description: |
     REST contract between the calendar component (`restDataSource`) and a backend.
     The test backend (`TestBE`) is the reference implementation.
@@ -144,6 +144,9 @@ info:
     | `oauthAccountMismatch` | 409 | A reconnect signed in with a different Google or Microsoft account |
     | `oauthExpired` | 400 | Google or Microsoft no longer accepts the access; the user has to reconnect |
     | `providerApiDisabled` | 502 | Google or Microsoft refused the access because the calendar interface is not turned on for the operator's app |
+    | `meetingUnsupported` | 409 | The chosen account cannot create online meetings (Teams meetings need a work or school account) |
+    | `meetingScopeMissing` | 409 | Online meetings are not enabled for the chosen account; reconnect it with `meetings: true` |
+    | `meetingFailed` | 502 | Google or Microsoft did not create the online meeting |
     | `oauthAccountExists` | 409 | A sign-in with Google or Microsoft found an account with the same email address that is not linked |
     | `oauthEmailUnverified` | 403 | The provider has not confirmed the email address of a new account |
     | `oauthNoAccount` | 403 | No account is linked to the provider account and `registration` is off |
@@ -1895,6 +1898,11 @@ paths:
         synchronizes once and redirects to `returnUrl` with `caldavOAuth=connected` or `caldavOAuth=<error code>`.
         `returnUrl` must belong to an allowed origin of the component (`APP_URL` or `CORS_ORIGINS`).
         Access and refresh tokens are stored encrypted and never leave the backend.
+
+        With `meetings: true` (feature `meetingLinks`) the backend also asks for the permission to create online
+        meetings: `https://www.googleapis.com/auth/meetings.space.created` for Google, `OnlineMeetings.ReadWrite` for
+        Microsoft. It is only asked for when the user requests it, never for a plain connect, and is ignored for
+        accounts whose `meetings` is `unsupported`. A reconnect keeps the permission once it was granted.
       requestBody:
         required: true
         content:
@@ -1906,6 +1914,7 @@ paths:
                 provider: { $ref: '#/components/schemas/OAuthProvider' }
                 accountId: { type: string, description: Reconnect this account instead of adding a new one }
                 returnUrl: { type: string, format: uri, maxLength: 2000 }
+                meetings: { type: boolean, default: false, description: 'Also ask for the permission to create online meetings (feature `meetingLinks`)' }
       responses:
         '200':
           description: Sign-in page
@@ -4107,6 +4116,12 @@ components:
         username: { type: string, description: User name, or the email address of the Google or Microsoft account }
         syncedAt: { oneOf: [{ type: string, format: date-time }, { type: 'null' }] }
         syncError: { oneOf: [{ type: string }, { type: 'null' }], description: 'Error code of the last synchronization, for example `caldavAuthFailed` or `oauthExpired`' }
+        meetings:
+          oneOf: [{ type: string, enum: [ready, available, unsupported] }, { type: 'null' }]
+          description: |
+            Online meetings with this account (feature `meetingLinks`): `ready` can create them, `available` needs a
+            reconnect with `meetings: true`, `unsupported` cannot create them (personal Microsoft accounts; Teams
+            meetings need a work or school account). `null` for CalDAV accounts or with the feature off. Missing counts as `null`.
         calendars: { type: array, items: { $ref: '#/components/schemas/CaldavCalendar' } }
     CaldavObjectInput:
       type: object
@@ -4323,6 +4338,28 @@ components:
             task must be visible to the user (`400 taskNotFound` otherwise). When the task becomes done or is deleted,
             blocks that have not started yet go to the trash; on delete the others are cleared to `null`. Left out of
             public links and shared personal calendars.
+        meeting:
+          oneOf:
+            - type: object
+              required: [accountId]
+              properties:
+                accountId: { type: string, maxLength: 200, description: 'Own Google or Microsoft account with `meetings: ready`' }
+            - { type: 'null' }
+          description: |
+            x-feature meetingLinks. Online meeting of the event. Left out: the meeting stays as it is. `null`: the event has no meeting (an
+            existing one is removed). `{ accountId }`: the event gets a meeting of this account; if it already has one of
+            the same account, or it is a detached occurrence and the series has one, that link is kept. Otherwise the
+            backend creates a Google Meet space or a Microsoft Teams meeting with the event's title and time. Meetings
+            are only created when asked for, never automatically. Errors: `404` for foreign or unknown accounts,
+            `409 meetingUnsupported` or `meetingScopeMissing`, `502 meetingFailed`. A Teams meeting that no event and no
+            trash entry uses any more is deleted at Microsoft; Google Meet spaces cannot be deleted and expire at Google.
+    EventMeeting:
+      type: object
+      required: [provider, accountId, joinUrl]
+      properties:
+        provider: { type: string, enum: [google, microsoft] }
+        accountId: { type: string, description: Account the meeting was created with; may belong to another member }
+        joinUrl: { type: string, format: uri, maxLength: 2000, description: 'https address to join the meeting' }
     BuiltinCategory:
       type: string
       enum: [work, leisure, household, family, health, sport, learning]
@@ -4433,6 +4470,11 @@ components:
               minimum: 0
               default: 0
               description: Number of attachments of this event. Read-only, ignored on input. 0 in public links.
+            meeting:
+              description: |
+                Online meeting of the event, `null` without one. Always `null` in public links. Feeds and invitation
+                mails contain the join address (`CONFERENCE;VALUE=URI;FEATURE=VIDEO`).
+              oneOf: [{ $ref: '#/components/schemas/EventMeeting' }, { type: 'null' }]
             request:
               description: |
                 Set when someone who can see the personal calendar requested this event. `pending` until the owner

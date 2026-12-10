@@ -54,6 +54,7 @@ export default defineConfig({
         GOOGLE_REVOKE_URL: `${API_URL}/dev/oauth/revoke`,
         GOOGLE_CALENDAR_API_URL: `${API_URL}/dev/oauth/google`,
         GOOGLE_CALDAV_URL: `${API_URL}/dav/calendars/{id}/`,
+        GOOGLE_MEET_API_URL: `${API_URL}/dev/oauth/meet`,
         MICROSOFT_CLIENT_ID: 'e2e-microsoft',
         MICROSOFT_CLIENT_SECRET: 'e2e-microsoft-secret',
         MICROSOFT_AUTHORITY: `${API_URL}/dev/oauth`,

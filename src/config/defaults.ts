@@ -41,6 +41,7 @@ export const DEFAULT_FEATURES = {
   notifications: true,
   caldav: true,
   caldavAccounts: true,
+  meetingLinks: true,
   overlapWarnings: true,
   print: true,
   bookingPages: true,
